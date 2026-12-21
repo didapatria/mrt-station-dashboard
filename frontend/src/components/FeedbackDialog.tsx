@@ -135,6 +135,7 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
               rows={4}
               placeholder={t("feedback.messagePlaceholder")}
               value={message}
+              maxLength={2000}
               onChange={(e) => setMessage(e.target.value)}
             />
           </div>

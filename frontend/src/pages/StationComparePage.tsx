@@ -217,11 +217,11 @@ export default function StationComparePage() {
               </div>
 
               <div className="flex flex-col items-center gap-1 shrink-0 pt-5">
-                <div className="w-px h-5 bg-[rgba(59,130,246,0.3)]" />
+                <div className="w-px h-5 bg-[rgba(28,148,156,0.3)]" />
                 <span className="font-display text-[22px] text-[rgba(148,163,184,0.4)] tracking-widest">
                   VS
                 </span>
-                <div className="w-px h-5 bg-[rgba(59,130,246,0.3)]" />
+                <div className="w-px h-5 bg-[rgba(28,148,156,0.3)]" />
               </div>
 
               <div>

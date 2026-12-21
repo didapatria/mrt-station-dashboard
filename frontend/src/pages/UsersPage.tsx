@@ -51,8 +51,8 @@ import { usePageMeta } from "@/hooks/use-page-meta";
 import type { User } from "@/types";
 
 const PROTECTED_EMAILS = [
-  "admin@mrtjakarta.co.id",
-  "operator@mrtjakarta.co.id",
+  "admin@example.com",
+  "operator@example.com",
 ];
 
 export default function UsersPage() {
@@ -244,7 +244,7 @@ export default function UsersPage() {
                           transition: "background 0.12s ease",
                           borderLeft:
                             user.role === "ADMIN"
-                              ? "2px solid rgba(59,130,246,0.3)"
+                              ? "2px solid rgba(28,148,156,0.3)"
                               : undefined,
                         }}
                       >
@@ -264,11 +264,11 @@ export default function UsersPage() {
                                   background:
                                     user.role === "ADMIN"
                                       ? "rgba(16,185,129,0.15)"
-                                      : "rgba(59,130,246,0.15)",
+                                      : "rgba(28,148,156,0.15)",
                                   color:
                                     user.role === "ADMIN"
                                       ? "#10b981"
-                                      : "#60a5fa",
+                                      : "#5bc4c9",
                                 }}
                               >
                                 {user.name.charAt(0).toUpperCase()}

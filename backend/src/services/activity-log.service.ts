@@ -21,7 +21,7 @@ export const activityLogService = {
     const log = await prisma.activityLog.create({
       data: { userId, action, entity, entityId, details },
       include: {
-        user: { select: { id: true, name: true, email: true, role: true } },
+        user: { select: { id: true, name: true, role: true } },
       },
     });
     sseService.broadcast("activity", {
@@ -49,7 +49,7 @@ export const activityLogService = {
         where,
         include: {
           user: {
-            select: { id: true, name: true, email: true, role: true },
+            select: { id: true, name: true, role: true },
           },
         },
         orderBy: { createdAt: "desc" },

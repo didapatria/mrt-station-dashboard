@@ -243,7 +243,7 @@ export default function CommandCenterPage() {
       >
         <div>
           <div className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase mb-1">
-            Operations Terminal · N–S Line · Jakarta MRT
+            Operations Terminal · N–S Line · Demo
           </div>
           <h1 className="font-display text-[34px] leading-none tracking-[0.04em]">
             {t("nav.commandCenter").toUpperCase()}

@@ -71,7 +71,7 @@ export default function LoginPage() {
         <div className="auth-mobile-logo">
           <Train className="w-3.5 h-3.5 text-white" />
         </div>
-        <span className="auth-brand-name">MRT JAKARTA</span>
+        <span className="auth-brand-name">STATION DEMO</span>
       </div>
 
       {/* Heading */}
@@ -109,7 +109,7 @@ export default function LoginPage() {
           <input
             id="email"
             type="email"
-            placeholder="admin@mrtjakarta.co.id"
+            placeholder="admin@example.com"
             className="auth-input"
             {...register("email")}
           />

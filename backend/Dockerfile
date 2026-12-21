@@ -1,8 +1,8 @@
-FROM node:22-alpine AS base
+FROM node:24-alpine AS base
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 COPY . .
 RUN npx prisma generate --schema=src/prisma/schema.prisma
@@ -11,11 +11,11 @@ RUN cp -r src/prisma dist/
 RUN rm -rf dist/prisma/migrations && cp -r prisma/migrations dist/prisma/migrations
 
 # Production stage
-FROM node:22-alpine AS production
+FROM node:24-alpine AS production
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 
 COPY --from=base /app/dist ./dist
 COPY --from=base /app/node_modules/.prisma ./node_modules/.prisma

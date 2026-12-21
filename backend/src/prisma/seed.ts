@@ -3,17 +3,25 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
+// Outside development and tests the demo accounts need passwords of their own: the defaults are public.
+function seedPassword(name: string, devDefault: string): string {
+  const value = process.env[name];
+  if (value) return value;
+  if (process.env.NODE_ENV === "production") throw new Error(`${name} is required`);
+  return devDefault;
+}
+
 async function main() {
   console.log("Seeding database...");
 
   // Create admin user
-  const adminPassword = await bcrypt.hash("admin123", 12);
+  const adminPassword = await bcrypt.hash(seedPassword("SEED_ADMIN_PASSWORD", "admin123"), 12);
   const admin = await prisma.user.upsert({
-    where: { email: "admin@mrtjakarta.co.id" },
+    where: { email: "admin@example.com" },
     update: {},
     create: {
-      name: "Admin MRT",
-      email: "admin@mrtjakarta.co.id",
+      name: "Demo Admin",
+      email: "admin@example.com",
       password: adminPassword,
       role: "ADMIN",
     },
@@ -21,23 +29,23 @@ async function main() {
   console.log("Created admin user:", admin.email);
 
   // Create operator user
-  const operatorPassword = await bcrypt.hash("operator123", 12);
+  const operatorPassword = await bcrypt.hash(seedPassword("SEED_OPERATOR_PASSWORD", "operator123"), 12);
   const operator = await prisma.user.upsert({
-    where: { email: "operator@mrtjakarta.co.id" },
+    where: { email: "operator@example.com" },
     update: {},
     create: {
-      name: "Operator MRT",
-      email: "operator@mrtjakarta.co.id",
+      name: "Demo Operator",
+      email: "operator@example.com",
       password: operatorPassword,
       role: "OPERATOR",
     },
   });
   console.log("Created operator user:", operator.email);
 
-  // Create MRT Jakarta stations (North-South Line)
+  // Public station names without their naming-rights sponsors; the timetable and the incidents are made up
   const stationsData = [
     {
-      name: "Lebak Bulus Bank Syariah Indonesia",
+      name: "Lebak Bulus",
       code: "LBB",
       location: "Lebak Bulus, Jakarta Selatan",
       latitude: -6.2893,
@@ -45,7 +53,7 @@ async function main() {
       order: 1,
     },
     {
-      name: "Fatmawati Indomaret",
+      name: "Fatmawati",
       code: "FTM",
       location: "Fatmawati, Jakarta Selatan",
       latitude: -6.2925,
@@ -53,7 +61,7 @@ async function main() {
       order: 2,
     },
     {
-      name: "Cipete Raya Tuku",
+      name: "Cipete Raya",
       code: "CPR",
       location: "Cipete, Jakarta Selatan",
       latitude: -6.2782,
@@ -77,7 +85,7 @@ async function main() {
       order: 5,
     },
     {
-      name: "Blok M BCA",
+      name: "Blok M",
       code: "BLM",
       location: "Blok M, Jakarta Selatan",
       latitude: -6.2441,
@@ -85,7 +93,7 @@ async function main() {
       order: 6,
     },
     {
-      name: "ASEAN Headquarters",
+      name: "ASEAN",
       code: "ASN",
       location: "Jl. Sisingamangaraja, Jakarta Selatan",
       latitude: -6.2384,
@@ -93,7 +101,7 @@ async function main() {
       order: 7,
     },
     {
-      name: "Senayan Mastercard",
+      name: "Senayan",
       code: "SNY",
       location: "Senayan, Jakarta Selatan",
       latitude: -6.2271,
@@ -101,7 +109,7 @@ async function main() {
       order: 8,
     },
     {
-      name: "Istora Mandiri",
+      name: "Istora",
       code: "IST",
       location: "Istora, Jakarta Pusat",
       latitude: -6.2222,
@@ -117,7 +125,7 @@ async function main() {
       order: 10,
     },
     {
-      name: "Setiabudi Astra",
+      name: "Setiabudi",
       code: "STB",
       location: "Setiabudi, Jakarta Selatan",
       latitude: -6.2095,
@@ -125,7 +133,7 @@ async function main() {
       order: 11,
     },
     {
-      name: "Dukuh Atas BNI",
+      name: "Dukuh Atas",
       code: "DKA",
       location: "Dukuh Atas, Jakarta Pusat",
       latitude: -6.2006,
@@ -133,7 +141,7 @@ async function main() {
       order: 12,
     },
     {
-      name: "Bundaran HI Bank Jakarta",
+      name: "Bundaran HI",
       code: "BHI",
       location: "Bundaran HI, Jakarta Pusat",
       latitude: -6.1921,
@@ -265,11 +273,11 @@ async function main() {
 
   // Seed incidents
   const incidentSeedData = [
-    { title: "Signal failure at Bundaran HI", severity: "CRITICAL" as const, status: "OPEN" as const, stationCode: "BHI" },
-    { title: "Platform overcrowding — weekend peak", severity: "HIGH" as const, status: "MONITORING" as const, stationCode: "IST" },
-    { title: "Escalator maintenance delay", severity: "MEDIUM" as const, status: "MONITORING" as const, stationCode: "BLM" },
-    { title: "Ticketing system slowdown", severity: "LOW" as const, status: "RESOLVED" as const, stationCode: null },
-    { title: "Track inspection — North segment", severity: "HIGH" as const, status: "OPEN" as const, stationCode: null },
+    { title: "Simulated: signal fault", severity: "CRITICAL" as const, status: "OPEN" as const, stationCode: "BHI" },
+    { title: "Simulated: crowded platform", severity: "HIGH" as const, status: "MONITORING" as const, stationCode: "IST" },
+    { title: "Simulated: escalator maintenance", severity: "MEDIUM" as const, status: "MONITORING" as const, stationCode: "BLM" },
+    { title: "Simulated: slow ticket gate", severity: "LOW" as const, status: "RESOLVED" as const, stationCode: null },
+    { title: "Simulated: track inspection", severity: "HIGH" as const, status: "OPEN" as const, stationCode: null },
   ];
 
   let incidentCount = 0;

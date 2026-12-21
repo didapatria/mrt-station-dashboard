@@ -500,8 +500,8 @@ export default function StationsPage() {
                             : "3px solid transparent",
                           background: isSelected
                             ? isDark
-                              ? "rgba(29,111,232,0.06)"
-                              : "rgba(29,111,232,0.04)"
+                              ? "rgba(11,122,130,0.06)"
+                              : "rgba(11,122,130,0.04)"
                             : undefined,
                         }}
                       >
@@ -533,7 +533,7 @@ export default function StationsPage() {
                                   ? "white"
                                   : "var(--color-muted-foreground)",
                                 boxShadow: isTerminal
-                                  ? "0 0 10px rgba(29,111,232,0.45)"
+                                  ? "0 0 10px rgba(11,122,130,0.45)"
                                   : "none",
                               }}
                             >
@@ -709,7 +709,7 @@ export default function StationsPage() {
               transform: "translateX(-50%)",
               background: isDark ? "#0f172a" : "white",
               boxShadow:
-                "0 -4px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(59,130,246,0.1)",
+                "0 -4px 32px rgba(0,0,0,0.4), 0 0 0 1px rgba(28,148,156,0.1)",
             }}
           >
             <span className="font-mono text-[11px] text-foreground tracking-[0.06em]">

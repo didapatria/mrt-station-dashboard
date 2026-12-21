@@ -204,7 +204,7 @@ test.describe("Mobile — Auth", () => {
       return;
     }
 
-    await emailInput.fill("admin@mrtjakarta.co.id");
+    await emailInput.fill("admin@example.com");
     await page.locator("input[type='password']").first().fill("admin123");
     await page.locator("button[type='submit']").first().tap();
     await page.waitForTimeout(3000);

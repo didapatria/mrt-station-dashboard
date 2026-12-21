@@ -5,10 +5,10 @@ const options: swaggerJsdoc.Options = {
   definition: {
     openapi: "3.0.0",
     info: {
-      title: "MRT Jakarta - Station Management API",
+      title: "MRT Station Dashboard API (concept/demo)",
       version: "2.18.0",
       description:
-        "REST API for managing MRT Jakarta stations and train schedules. Features JWT authentication, Spatie-style 5-table RBAC (roles, permissions, model_has_roles, model_has_permissions, role_has_permissions), activity logging, incident tracking, real-time SSE notifications, CSV/PDF export, and rate limiting. Built with Express.js 5, TypeScript, Prisma ORM, and PostgreSQL. Frontend: React 19 + Vite 8, Operations Terminal design system (Bebas Neue + JetBrains Mono + Sora), 15 pages, 121 E2E tests.",
+        "Concept/demo — not an official MRT Jakarta product. All operational data is simulated. REST API for managing stations and train schedules. Features JWT authentication, Spatie-style 5-table RBAC (roles, permissions, model_has_roles, model_has_permissions, role_has_permissions), activity logging, incident tracking, real-time SSE notifications, CSV/PDF export, and rate limiting. Built with Express.js 5, TypeScript, Prisma ORM, and PostgreSQL. Frontend: React 19 + Vite 8, Operations Terminal design system (Bebas Neue + JetBrains Mono + Sora), 15 pages, 121 E2E tests.",
       contact: {
         name: "Dida",
         email: "didapatria3@gmail.com",
@@ -36,10 +36,6 @@ const options: swaggerJsdoc.Options = {
     ],
     servers: [
       {
-        url: "https://mrt-station-backend.fly.dev/api",
-        description: "Production (Fly.io)",
-      },
-      {
         url: "/api",
         description: "Local",
       },
@@ -62,7 +58,7 @@ const options: swaggerJsdoc.Options = {
             email: {
               type: "string",
               format: "email",
-              example: "admin@mrtjakarta.co.id",
+              example: "admin@example.com",
             },
             role: { type: "string", enum: ["ADMIN", "OPERATOR"] },
             createdAt: { type: "string", format: "date-time" },
@@ -72,7 +68,7 @@ const options: swaggerJsdoc.Options = {
           type: "object",
           properties: {
             id: { type: "string", format: "uuid" },
-            name: { type: "string", example: "Lebak Bulus Bank Syariah Indonesia" },
+            name: { type: "string", example: "Lebak Bulus" },
             code: { type: "string", example: "LBB" },
             location: {
               type: "string",
@@ -142,7 +138,7 @@ const options: swaggerJsdoc.Options = {
             id: { type: "string", format: "uuid" },
             name: {
               type: "string",
-              example: "Lebak Bulus Bank Syariah Indonesia",
+              example: "Lebak Bulus",
             },
             code: { type: "string", example: "LBB" },
             order: { type: "integer", example: 1 },
@@ -191,7 +187,7 @@ const options: swaggerJsdoc.Options = {
             email: {
               type: "string",
               format: "email",
-              example: "admin@mrtjakarta.co.id",
+              example: "admin@example.com",
             },
             password: { type: "string", example: "admin123" },
           },
@@ -204,7 +200,7 @@ const options: swaggerJsdoc.Options = {
             email: {
               type: "string",
               format: "email",
-              example: "john@mrtjakarta.co.id",
+              example: "john@example.com",
             },
             password: {
               type: "string",
@@ -294,7 +290,7 @@ const options: swaggerJsdoc.Options = {
           type: "object",
           properties: {
             id: { type: "string", format: "uuid" },
-            title: { type: "string", example: "Signal failure at Bundaran HI" },
+            title: { type: "string", example: "Simulated: signal fault" },
             description: { type: "string", nullable: true },
             severity: { $ref: "#/components/schemas/IncidentSeverity" },
             status: { $ref: "#/components/schemas/IncidentStatus" },
@@ -351,7 +347,7 @@ const options: swaggerJsdoc.Options = {
             entityId: { type: "string", format: "uuid" },
             details: {
               type: "string",
-              example: "Created station Lebak Bulus Bank Syariah Indonesia (LBB)",
+              example: "Created station Lebak Bulus (LBB)",
             },
             createdAt: { type: "string", format: "date-time" },
             user: { $ref: "#/components/schemas/User" },

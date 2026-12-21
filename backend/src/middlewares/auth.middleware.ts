@@ -1,6 +1,6 @@
 import { Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
-import { AuthRequest, JwtPayload } from "../types";
+import { verifyToken } from "../config/jwt";
+import { AuthRequest } from "../types";
 
 export const authMiddleware = (
   req: AuthRequest,
@@ -20,12 +20,7 @@ export const authMiddleware = (
   const token = authHeader.split(" ")[1];
 
   try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "fallback-secret",
-    ) as JwtPayload;
-
-    req.user = decoded;
+    req.user = verifyToken(token);
     next();
   } catch {
     res.status(401).json({

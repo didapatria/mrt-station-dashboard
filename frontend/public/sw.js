@@ -1,4 +1,4 @@
-const CACHE_NAME = "mrt-jakarta-v1";
+const CACHE_NAME = "station-demo-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());

@@ -5,6 +5,17 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Nothing is deployed on push. Pick a target by hand.
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: What to deploy
+        type: choice
+        default: none
+        options: [none, report, backend, frontend]
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -16,21 +27,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: lts/*
+          node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         working-directory: frontend
-        run: npm install
+        run: npm ci
 
       - name: Lint
         working-directory: frontend
-        run: npm run lint || true
+        run: npm run lint
 
       - name: Type check
         working-directory: frontend
@@ -54,17 +65,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: lts/*
+          node-version: 24
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         working-directory: backend
-        run: npm install
+        run: npm ci
 
       - name: Generate Prisma client
         working-directory: backend
@@ -106,11 +117,11 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: lts/*
+          node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -119,7 +130,7 @@ jobs:
 
       - name: Cache Playwright browsers
         id: playwright-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ hashFiles('package-lock.json') }}-chromium
@@ -134,7 +145,7 @@ jobs:
 
       - name: Install backend dependencies
         working-directory: backend
-        run: npm install
+        run: npm ci
 
       - name: Setup database
         working-directory: backend
@@ -158,7 +169,7 @@ jobs:
 
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm install
+        run: npm ci
 
       - name: Start frontend
         working-directory: frontend
@@ -181,7 +192,7 @@ jobs:
         run: npx playwright test
 
       - name: Upload Playwright report artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playwright-report
@@ -189,7 +200,7 @@ jobs:
           retention-days: 30
 
       - name: Upload test results (traces, videos) artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-results
@@ -218,7 +229,7 @@ jobs:
           fi
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         if: always() && github.ref == 'refs/heads/main' && steps.report-check.outputs.found == 'true'
         with:
           path: playwright-report/
@@ -227,7 +238,7 @@ jobs:
     name: Deploy Playwright Report to GitHub Pages
     runs-on: ubuntu-latest
     needs: [e2e]
-    if: always() && github.ref == 'refs/heads/main' && needs.e2e.outputs.report-found == 'true'
+    if: always() && github.ref == 'refs/heads/main' && inputs.deploy == 'report' && needs.e2e.outputs.report-found == 'true'
     permissions:
       pages: write
       id-token: write
@@ -237,18 +248,18 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
   deploy-backend:
     name: Deploy Backend to Fly.io
     runs-on: ubuntu-latest
     needs: [backend, e2e]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.deploy == 'backend'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - uses: superfly/flyctl-actions/setup-flyctl@1.5
 
       - name: Verify Fly Auth
         env:
@@ -265,14 +276,14 @@ jobs:
     name: Deploy Frontend to Vercel
     runs-on: ubuntu-latest
     needs: [frontend, e2e]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.deploy == 'frontend'
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: lts/*
+          node-version: 24
 
       - name: Deploy to Vercel
         working-directory: frontend
@@ -286,10 +297,10 @@ jobs:
     name: Docker Build
     runs-on: ubuntu-latest
     needs: [frontend, backend]
-    if: github.ref == 'refs/heads/main'
-
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build Docker images
+        env:
+          JWT_SECRET: build-only
         run: docker compose build

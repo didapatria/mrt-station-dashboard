@@ -165,7 +165,7 @@ export default function MapPage() {
                       className="w-full text-left py-2.5 px-4 flex items-center gap-2.5 cursor-pointer transition-all duration-[0.12s] border-t-0 border-r-0 border-b border-b-border"
                       style={{
                         background: isSelected
-                          ? "rgba(29,111,232,0.06)"
+                          ? "rgba(11,122,130,0.06)"
                           : "transparent",
                         borderLeft: isSelected
                           ? "3px solid var(--color-primary)"

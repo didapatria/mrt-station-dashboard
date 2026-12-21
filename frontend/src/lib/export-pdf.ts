@@ -1,5 +1,6 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import i18n from "@/i18n";
 import type { Station, Schedule } from "@/types";
 import type { DashboardStats } from "@/services/dashboard.service";
 
@@ -20,12 +21,13 @@ export function exportDashboardPDF(
   // Title
   doc.setFontSize(20);
   doc.setFont("helvetica", "bold");
-  doc.text("MRT Jakarta - Dashboard Report", 14, 22);
+  doc.text("MRT Station Dashboard - Demo Report", 14, 22);
 
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(100);
   doc.text(`Generated: ${now}`, 14, 30);
+  doc.text(i18n.t("common.disclaimer"), 14, 36);
 
   // Stats
   doc.setFontSize(14);
@@ -48,7 +50,7 @@ export function exportDashboardPDF(
       ["Total Users", String(stats.totalUsers)],
     ],
     theme: "grid",
-    headStyles: { fillColor: [0, 102, 204] },
+    headStyles: { fillColor: [11, 122, 130] },
     styles: { fontSize: 9 },
   });
 
@@ -71,7 +73,7 @@ export function exportDashboardPDF(
       s.status,
     ]),
     theme: "grid",
-    headStyles: { fillColor: [0, 102, 204] },
+    headStyles: { fillColor: [11, 122, 130] },
     styles: { fontSize: 8 },
   });
 
@@ -101,9 +103,9 @@ export function exportDashboardPDF(
         s.status,
       ]),
     theme: "grid",
-    headStyles: { fillColor: [0, 102, 204] },
+    headStyles: { fillColor: [11, 122, 130] },
     styles: { fontSize: 7 },
   });
 
-  doc.save("mrt-jakarta-report.pdf");
+  doc.save("station-dashboard-demo-report.pdf");
 }

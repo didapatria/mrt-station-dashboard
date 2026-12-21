@@ -56,10 +56,7 @@ export function useRealtimeNotifications(): RealtimeResult {
   );
 
   useEffect(() => {
-    if (!token) {
-      setStatus("disconnected");
-      return;
-    }
+    if (!token) return;
 
     const state = stateRef.current;
     state.active = true;

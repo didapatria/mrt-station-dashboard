@@ -21,7 +21,7 @@ type Release = StructuredRelease;
 
 const CATEGORY_META: Record<ChangeCategory, { label: string; color: string }> =
   {
-    feat: { label: "feat", color: "#3b82f6" },
+    feat: { label: "feat", color: "#1c949c" },
     fix: { label: "fix", color: "#f97316" },
     ci: { label: "ci", color: "#a855f7" },
     refactor: { label: "refactor", color: "#eab308" },
@@ -631,7 +631,7 @@ const changelog: Release[] = [
       },
       {
         category: "feat",
-        text: "Sidebar logo — gradient glow + Bebas Neue 'MRT JAKARTA' wordmark",
+        text: "Sidebar logo — gradient glow + Bebas Neue wordmark",
       },
       {
         category: "ci",
@@ -1198,7 +1198,7 @@ function getVersionAccentColor(version: string): string {
   const minor = parts[1] ?? "0";
   const patch = parts[2] ?? "0";
   if (minor === "0" && patch === "0") return "#22c55e";
-  if (patch === "0") return "#3b82f6";
+  if (patch === "0") return "#1c949c";
   return "rgba(148,163,184,0.3)";
 }
 
@@ -1246,7 +1246,7 @@ export default function ChangelogPage() {
 
   return (
     <div>
-      <PageHeader title="CHANGELOG" subtitle="Release History · MRT Jakarta" />
+      <PageHeader title="CHANGELOG" subtitle="Release History" />
 
       <style>
         {"@keyframes pulse-led { 0%,100%{opacity:1} 50%{opacity:0.6} }"}

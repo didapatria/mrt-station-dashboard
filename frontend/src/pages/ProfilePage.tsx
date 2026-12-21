@@ -225,8 +225,8 @@ export default function ProfilePage() {
               className="ops-card"
               style={{
                 background: isDark
-                  ? "linear-gradient(135deg, rgba(59,130,246,0.06) 0%, rgba(59,130,246,0.02) 100%)"
-                  : "linear-gradient(135deg, rgba(59,130,246,0.04) 0%, transparent 100%)",
+                  ? "linear-gradient(135deg, rgba(28,148,156,0.06) 0%, rgba(28,148,156,0.02) 100%)"
+                  : "linear-gradient(135deg, rgba(28,148,156,0.04) 0%, transparent 100%)",
               }}
             >
               <div className="ops-accent-line" />
@@ -235,8 +235,8 @@ export default function ProfilePage() {
                   className="ops-card-header p-[20px_24px_16px]"
                   style={{
                     background: isDark
-                      ? "linear-gradient(135deg, rgba(59,130,246,0.06) 0%, rgba(59,130,246,0.02) 100%)"
-                      : "linear-gradient(135deg, rgba(59,130,246,0.04) 0%, transparent 100%)",
+                      ? "linear-gradient(135deg, rgba(28,148,156,0.06) 0%, rgba(28,148,156,0.02) 100%)"
+                      : "linear-gradient(135deg, rgba(28,148,156,0.04) 0%, transparent 100%)",
                   }}
                 >
                   <div className="flex items-center gap-4">

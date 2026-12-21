@@ -45,12 +45,12 @@ type OperationsStatus = "ACTIVE" | "DEGRADED" | "INCIDENT";
  *               success: true
  *               data:
  *                 - id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
- *                   name: "Lebak Bulus Bank Syariah Indonesia"
+ *                   name: "Lebak Bulus"
  *                   code: "LBB"
  *                   order: 1
  *                   status: "ACTIVE"
  *                 - id: "b2c3d4e5-f6a7-8901-bcde-f12345678901"
- *                   name: "Fatmawati Indomaret"
+ *                   name: "Fatmawati"
  *                   code: "FTM"
  *                   order: 2
  *                   status: "ACTIVE"
