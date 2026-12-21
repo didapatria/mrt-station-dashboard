@@ -77,7 +77,7 @@ export default function StationDetailPage() {
             <h1 className="font-display text-[40px] tracking-[0.04em] leading-none text-foreground m-0">
               {station.name}
             </h1>
-            <span className="bg-[rgba(29,111,232,0.12)] border border-[rgba(29,111,232,0.2)] rounded-lg px-3 py-1 font-display text-[16px] tracking-widest text-[#60a5fa] inline-block shadow-[0_0_12px_rgba(29,111,232,0.25)]">
+            <span className="bg-[rgba(11,122,130,0.12)] border border-[rgba(11,122,130,0.2)] rounded-lg px-3 py-1 font-display text-[16px] tracking-widest text-[#5bc4c9] inline-block shadow-[0_0_12px_rgba(11,122,130,0.25)]">
               {station.code}
             </span>
           </div>
@@ -288,7 +288,7 @@ export default function StationDetailPage() {
                       navigator.clipboard.writeText(station.code);
                       toast.success(`Copied: ${station.code}`);
                     }}
-                    className="w-full bg-[rgba(29,111,232,0.08)] border border-[rgba(29,111,232,0.2)] rounded-md py-2 px-4 cursor-pointer font-mono text-[11px] tracking-widest text-[#60a5fa] flex items-center justify-center gap-1.5"
+                    className="w-full bg-[rgba(11,122,130,0.08)] border border-[rgba(11,122,130,0.2)] rounded-md py-2 px-4 cursor-pointer font-mono text-[11px] tracking-widest text-[#5bc4c9] flex items-center justify-center gap-1.5"
                   >
                     <Navigation size={11} />
                     COPY STATION CODE — {station.code}

@@ -28,11 +28,11 @@ const ROLE_CONFIG: Record<
   }
 > = {
   ADMIN: {
-    accentColor: "#3b82f6",
-    bgColor: "rgba(59,130,246,0.1)",
+    accentColor: "#1c949c",
+    bgColor: "rgba(28,148,156,0.1)",
     description: "Full access to all features and management",
     glowShadow:
-      "0 0 0 1px rgba(59,130,246,0.15), inset 0 1px 0 rgba(59,130,246,0.1)",
+      "0 0 0 1px rgba(28,148,156,0.15), inset 0 1px 0 rgba(28,148,156,0.1)",
   },
   OPERATOR: {
     accentColor: "#10b981",

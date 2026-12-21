@@ -1,9 +1,9 @@
 import { test as base, expect, Page } from "@playwright/test";
 import path from "path";
 
-const ADMIN_EMAIL = "admin@mrtjakarta.co.id";
+const ADMIN_EMAIL = "admin@example.com";
 const ADMIN_PASSWORD = "admin123";
-const OPERATOR_EMAIL = "operator@mrtjakarta.co.id";
+const OPERATOR_EMAIL = "operator@example.com";
 const OPERATOR_PASSWORD = "operator123";
 const API_URL = "http://localhost:3000/api";
 

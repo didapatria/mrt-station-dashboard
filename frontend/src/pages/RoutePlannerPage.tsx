@@ -81,7 +81,7 @@ export default function RoutePlannerPage() {
               {/* FROM */}
               <div className="flex-1 min-w-50">
                 <div className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-muted-foreground mb-2 flex items-center gap-1.5">
-                  <span className="bg-[rgba(29,111,232,0.12)] border border-[rgba(29,111,232,0.2)] rounded-[3px] px-1.5 py-px text-[#60a5fa] text-[9px]">
+                  <span className="bg-[rgba(11,122,130,0.12)] border border-[rgba(11,122,130,0.2)] rounded-[3px] px-1.5 py-px text-[#5bc4c9] text-[9px]">
                     FROM
                   </span>
                   {t("schedules.departureStation")}
@@ -106,10 +106,10 @@ export default function RoutePlannerPage() {
                   {Array.from({ length: 4 }).map((_, i) => (
                     <div
                       key={i}
-                      className="w-px h-1 bg-[rgba(59,130,246,0.4)] rounded-[1px]"
+                      className="w-px h-1 bg-[rgba(28,148,156,0.4)] rounded-[1px]"
                     />
                   ))}
-                  <div className="text-[#3b82f6] text-[10px] leading-none">
+                  <div className="text-[#1c949c] text-[10px] leading-none">
                     ▼
                   </div>
                 </div>
@@ -140,8 +140,8 @@ export default function RoutePlannerPage() {
 
             {/* Route preview when both selected */}
             {fromStation && toStation && fromId !== toId && (
-              <div className="mt-4 p-[10px_16px] bg-[rgba(29,111,232,0.06)] border border-[rgba(29,111,232,0.15)] rounded-lg flex items-center gap-2.5">
-                <span className="font-display text-[14px] tracking-widest text-[#60a5fa]">
+              <div className="mt-4 p-[10px_16px] bg-[rgba(11,122,130,0.06)] border border-[rgba(11,122,130,0.15)] rounded-lg flex items-center gap-2.5">
+                <span className="font-display text-[14px] tracking-widest text-[#5bc4c9]">
                   {fromStation.code}
                 </span>
                 <span className="font-mono text-[10px] text-muted-foreground">
@@ -171,7 +171,7 @@ export default function RoutePlannerPage() {
                 <Clock size={14} className="text-muted-foreground" />
                 <p className="ops-card-title m-0 flex items-center gap-1.5">
                   <span>{fromStation?.code}</span>
-                  <span className="text-[#3b82f6] font-mono text-[13px]">
+                  <span className="text-[#1c949c] font-mono text-[13px]">
                     →
                   </span>
                   <span>{toStation?.code}</span>
@@ -235,7 +235,7 @@ export default function RoutePlannerPage() {
                               <span className="ops-station-ref">
                                 {fromStation?.name}
                               </span>
-                              <span className="text-[#3b82f6] mx-1.5 font-mono">
+                              <span className="text-[#1c949c] mx-1.5 font-mono">
                                 →
                               </span>
                               <span className="ops-station-ref">

@@ -53,110 +53,110 @@
     --radius: 0.625rem;
 
     /* Subtle blue-white background — not clinical pure white */
-    --background: oklch(0.974 0.007 248);
-    --foreground: oklch(0.13 0.02 248);
+    --background: oklch(0.974 0.007 200);
+    --foreground: oklch(0.13 0.02 200);
 
     /* Cards stay pure white for clean contrast against bg */
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.13 0.02 248);
+    --card-foreground: oklch(0.13 0.02 200);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.13 0.02 248);
+    --popover-foreground: oklch(0.13 0.02 200);
 
-    /* MRT Blue primary */
-    --primary: oklch(0.505 0.185 248);
+    /* Neutral teal, no operator's brand colour */
+    --primary: oklch(0.505 0.09 200);
     --primary-foreground: oklch(0.985 0 0);
 
-    --secondary: oklch(0.96 0.008 248);
-    --secondary-foreground: oklch(0.2 0.015 248);
-    --muted: oklch(0.96 0.008 248);
-    --muted-foreground: oklch(0.52 0.012 248);
-    --accent: oklch(0.96 0.008 248);
-    --accent-foreground: oklch(0.2 0.015 248);
+    --secondary: oklch(0.96 0.008 200);
+    --secondary-foreground: oklch(0.2 0.015 200);
+    --muted: oklch(0.96 0.008 200);
+    --muted-foreground: oklch(0.52 0.012 200);
+    --accent: oklch(0.96 0.008 200);
+    --accent-foreground: oklch(0.2 0.015 200);
 
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.985 0 0);
 
     /* Blue-tinted borders */
-    --border: oklch(0.9 0.01 248);
-    --input: oklch(0.9 0.01 248);
-    --ring: oklch(0.505 0.185 248);
+    --border: oklch(0.9 0.01 200);
+    --input: oklch(0.9 0.01 200);
+    --ring: oklch(0.505 0.09 200);
 
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.714);
-    --chart-3: oklch(0.398 0.07 227.392);
+    --chart-3: oklch(0.398 0.07 200);
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.067);
 
     /* Sidebar slightly more tinted than bg */
-    --sidebar: oklch(0.968 0.009 248);
-    --sidebar-foreground: oklch(0.13 0.02 248);
-    --sidebar-primary: oklch(0.505 0.185 248);
+    --sidebar: oklch(0.968 0.009 200);
+    --sidebar-foreground: oklch(0.13 0.02 200);
+    --sidebar-primary: oklch(0.505 0.09 200);
     --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.96 0.008 248);
-    --sidebar-accent-foreground: oklch(0.2 0.015 248);
-    --sidebar-border: oklch(0.9 0.01 248);
-    --sidebar-ring: oklch(0.505 0.185 248);
+    --sidebar-accent: oklch(0.96 0.008 200);
+    --sidebar-accent-foreground: oklch(0.2 0.015 200);
+    --sidebar-border: oklch(0.9 0.01 200);
+    --sidebar-ring: oklch(0.505 0.09 200);
 
     --success: oklch(0.627 0.194 149.214);
     --success-foreground: oklch(0.985 0 0);
     --warning: oklch(0.795 0.184 86.047);
     --warning-foreground: oklch(0.13 0 0);
-    --info: oklch(0.623 0.214 259.815);
+    --info: oklch(0.623 0.09 200);
     --info-foreground: oklch(0.985 0 0);
 }
 
 /* ─── Dark mode: Deep Transit Blue-Black ─────────────────── */
 .dark {
     /* Deep blue-black — matches auth panel aesthetic */
-    --background: oklch(0.115 0.022 245);
-    --foreground: oklch(0.92 0.008 240);
+    --background: oklch(0.115 0.022 200);
+    --foreground: oklch(0.92 0.008 200);
 
     /* Cards: slightly elevated layer */
-    --card: oklch(0.152 0.02 243);
-    --card-foreground: oklch(0.92 0.008 240);
-    --popover: oklch(0.152 0.02 243);
-    --popover-foreground: oklch(0.92 0.008 240);
+    --card: oklch(0.152 0.02 200);
+    --card-foreground: oklch(0.92 0.008 200);
+    --popover: oklch(0.152 0.02 200);
+    --popover-foreground: oklch(0.92 0.008 200);
 
     /* Brighter primary for dark mode */
-    --primary: oklch(0.62 0.22 258);
+    --primary: oklch(0.62 0.09 200);
     --primary-foreground: oklch(0.985 0 0);
 
-    --secondary: oklch(0.2 0.022 243);
-    --secondary-foreground: oklch(0.92 0.008 240);
-    --muted: oklch(0.2 0.022 243);
-    --muted-foreground: oklch(0.6 0.018 245);
-    --accent: oklch(0.2 0.022 243);
-    --accent-foreground: oklch(0.92 0.008 240);
+    --secondary: oklch(0.2 0.022 200);
+    --secondary-foreground: oklch(0.92 0.008 200);
+    --muted: oklch(0.2 0.022 200);
+    --muted-foreground: oklch(0.6 0.018 200);
+    --accent: oklch(0.2 0.022 200);
+    --accent-foreground: oklch(0.92 0.008 200);
 
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.985 0 0);
 
     /* Blue-tinted borders — subtle but distinctive */
-    --border: oklch(0.225 0.022 243);
-    --input: oklch(0.2 0.022 243);
-    --ring: oklch(0.62 0.22 258);
+    --border: oklch(0.225 0.022 200);
+    --input: oklch(0.2 0.022 200);
+    --ring: oklch(0.62 0.09 200);
 
-    --chart-1: oklch(0.488 0.243 264.376);
+    --chart-1: oklch(0.488 0.09 200);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.067);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
 
     /* Sidebar: deepest layer */
-    --sidebar: oklch(0.09 0.022 245);
-    --sidebar-foreground: oklch(0.92 0.008 240);
-    --sidebar-primary: oklch(0.62 0.22 258);
+    --sidebar: oklch(0.09 0.022 200);
+    --sidebar-foreground: oklch(0.92 0.008 200);
+    --sidebar-primary: oklch(0.62 0.09 200);
     --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.2 0.022 243);
-    --sidebar-accent-foreground: oklch(0.92 0.008 240);
-    --sidebar-border: oklch(0.2 0.018 243);
-    --sidebar-ring: oklch(0.62 0.22 258);
+    --sidebar-accent: oklch(0.2 0.022 200);
+    --sidebar-accent-foreground: oklch(0.92 0.008 200);
+    --sidebar-border: oklch(0.2 0.018 200);
+    --sidebar-ring: oklch(0.62 0.09 200);
 
     --success: oklch(0.527 0.194 149.214);
     --success-foreground: oklch(0.985 0 0);
     --warning: oklch(0.695 0.184 86.047);
     --warning-foreground: oklch(0.13 0 0);
-    --info: oklch(0.523 0.214 259.815);
+    --info: oklch(0.523 0.09 200);
     --info-foreground: oklch(0.985 0 0);
 }
 
@@ -199,7 +199,7 @@
     background: var(--muted-foreground);
 }
 .dark ::-webkit-scrollbar-thumb {
-    background: oklch(0.3 0.025 243);
+    background: oklch(0.3 0.025 200);
 }
 
 /* ─── Sidebar nav link — transit line indicator ───────────── */
@@ -256,8 +256,8 @@ tbody tr:hover::after {
 .dark .card-elevated {
     background: linear-gradient(
         145deg,
-        oklch(0.17 0.022 243),
-        oklch(0.14 0.018 245)
+        oklch(0.17 0.022 200),
+        oklch(0.14 0.018 200)
     );
 }
 
@@ -361,7 +361,7 @@ tbody tr:hover::after {
     background: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(29, 111, 232, 0.018) 50%,
+        rgba(11, 122, 130, 0.018) 50%,
         transparent 100%
     );
     animation: scanline-move 8s linear infinite;
@@ -389,8 +389,8 @@ tbody tr:hover::after {
     font-size: 13px;
 }
 .auth-input:focus {
-    border-bottom-color: #1d6fe8;
-    box-shadow: 0 1px 0 0 rgba(29, 111, 232, 0.5);
+    border-bottom-color: #0b7a82;
+    box-shadow: 0 1px 0 0 rgba(11, 122, 130, 0.5);
 }
 
 .auth-label {
@@ -427,7 +427,7 @@ tbody tr:hover::after {
     display: block;
     width: 100%;
     padding: 13px 24px;
-    background: #1d6fe8;
+    background: #0b7a82;
     border: none;
     border-radius: 4px;
     color: white;
@@ -440,11 +440,11 @@ tbody tr:hover::after {
         background 0.15s ease,
         box-shadow 0.15s ease,
         opacity 0.15s ease;
-    box-shadow: 0 0 24px rgba(29, 111, 232, 0.25);
+    box-shadow: 0 0 24px rgba(11, 122, 130, 0.25);
 }
 .auth-submit-btn:hover:not(:disabled) {
-    background: #2563eb;
-    box-shadow: 0 0 32px rgba(29, 111, 232, 0.4);
+    background: #0b7a82;
+    box-shadow: 0 0 32px rgba(11, 122, 130, 0.4);
 }
 .auth-submit-btn:active:not(:disabled) {
     background: #1a5cc7;
@@ -498,12 +498,12 @@ tbody tr:hover::after {
 
 /* Dark mode Leaflet zoom buttons */
 .dark .leaflet-control-zoom a {
-    background-color: oklch(0.152 0.02 243) !important;
+    background-color: oklch(0.152 0.02 200) !important;
     color: rgba(148, 163, 184, 0.9) !important;
-    border-color: rgba(59, 130, 246, 0.2) !important;
+    border-color: rgba(28, 148, 156, 0.2) !important;
 }
 .dark .leaflet-control-zoom a:hover {
-    background-color: oklch(0.18 0.025 243) !important;
+    background-color: oklch(0.18 0.025 200) !important;
     color: white !important;
 }
 
@@ -582,7 +582,7 @@ tbody tr:hover::after {
     height: 1px;
     background: linear-gradient(
         90deg,
-        rgba(59, 130, 246, 0.3) 0%,
+        rgba(28, 148, 156, 0.3) 0%,
         transparent 70%
     );
     margin-top: 14px;
@@ -597,11 +597,11 @@ tbody tr:hover::after {
     position: relative;
 }
 .ops-card-accent {
-    box-shadow: inset 3px 0 0 rgba(59, 130, 246, 0.55);
+    box-shadow: inset 3px 0 0 rgba(28, 148, 156, 0.55);
 }
 .ops-accent-line {
     height: 2px;
-    background: linear-gradient(90deg, #3b82f6 0%, transparent 100%);
+    background: linear-gradient(90deg, #1c949c 0%, transparent 100%);
     flex-shrink: 0;
 }
 .ops-card-header {
@@ -667,16 +667,16 @@ tbody tr:hover::after {
     font-family: "JetBrains Mono", monospace;
     font-size: 10.5px;
     color: var(--color-foreground);
-    background: rgba(29, 111, 232, 0.08);
-    border: 1px solid rgba(29, 111, 232, 0.15);
+    background: rgba(11, 122, 130, 0.08);
+    border: 1px solid rgba(11, 122, 130, 0.15);
     border-radius: 3px;
     padding: 3px 10px;
 }
 .ops-chip {
-    background: rgba(59, 130, 246, 0.1);
-    border: 1px solid rgba(59, 130, 246, 0.2);
+    background: rgba(28, 148, 156, 0.1);
+    border: 1px solid rgba(28, 148, 156, 0.2);
     border-radius: 4px;
-    color: #60a5fa;
+    color: #5bc4c9;
     font-family: "JetBrains Mono", monospace;
     font-size: 9.5px;
     letter-spacing: 0.08em;
@@ -694,11 +694,11 @@ tbody tr:hover::after {
 .commit-chip {
     font-family: "JetBrains Mono", monospace;
     font-size: 10px;
-    background: rgba(29, 111, 232, 0.1);
-    border: 1px solid rgba(29, 111, 232, 0.2);
+    background: rgba(11, 122, 130, 0.1);
+    border: 1px solid rgba(11, 122, 130, 0.2);
     border-radius: 3px;
     padding: 2px 6px;
-    color: #60a5fa;
+    color: #5bc4c9;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -706,7 +706,7 @@ tbody tr:hover::after {
     transition: background 0.15s;
 }
 .commit-chip:hover {
-    background: rgba(29, 111, 232, 0.18);
+    background: rgba(11, 122, 130, 0.18);
 }
 .ops-badge-latest {
     font-family: "JetBrains Mono", monospace;
@@ -773,7 +773,7 @@ tbody tr:hover::after {
     transition: all 0.15s ease;
 }
 .ops-stat-card:hover {
-    border-color: rgba(59, 130, 246, 0.3);
+    border-color: rgba(28, 148, 156, 0.3);
 }
 .ops-stat-label {
     font-family: "Bebas Neue", sans-serif;
@@ -808,14 +808,14 @@ tbody tr:hover::after {
     color: var(--color-foreground);
 }
 .ops-code-badge {
-    background: rgba(29, 111, 232, 0.12);
-    border: 1px solid rgba(29, 111, 232, 0.2);
+    background: rgba(11, 122, 130, 0.12);
+    border: 1px solid rgba(11, 122, 130, 0.2);
     border-radius: 4px;
     padding: 2px 8px;
     font-family: "JetBrains Mono", monospace;
     font-size: 13px;
     letter-spacing: 0.1em;
-    color: #60a5fa;
+    color: #5bc4c9;
 }
 .ops-copy-btn {
     background: none;
@@ -833,7 +833,7 @@ tbody tr:hover::after {
     transition: border-color 0.15s;
 }
 .ops-copy-btn:hover {
-    border-color: rgba(59, 130, 246, 0.3);
+    border-color: rgba(28, 148, 156, 0.3);
     color: var(--color-foreground);
 }
 .ops-status-chip {
@@ -966,23 +966,23 @@ tbody tr:hover::after {
 }
 .not-found-bracket--tl {
     top: 0; left: 0;
-    border-top: 1.5px solid rgba(29, 111, 232, 0.5);
-    border-left: 1.5px solid rgba(29, 111, 232, 0.5);
+    border-top: 1.5px solid rgba(11, 122, 130, 0.5);
+    border-left: 1.5px solid rgba(11, 122, 130, 0.5);
 }
 .not-found-bracket--tr {
     top: 0; right: 0;
-    border-top: 1.5px solid rgba(29, 111, 232, 0.5);
-    border-right: 1.5px solid rgba(29, 111, 232, 0.5);
+    border-top: 1.5px solid rgba(11, 122, 130, 0.5);
+    border-right: 1.5px solid rgba(11, 122, 130, 0.5);
 }
 .not-found-bracket--bl {
     bottom: 0; left: 0;
-    border-bottom: 1.5px solid rgba(29, 111, 232, 0.5);
-    border-left: 1.5px solid rgba(29, 111, 232, 0.5);
+    border-bottom: 1.5px solid rgba(11, 122, 130, 0.5);
+    border-left: 1.5px solid rgba(11, 122, 130, 0.5);
 }
 .not-found-bracket--br {
     bottom: 0; right: 0;
-    border-bottom: 1.5px solid rgba(29, 111, 232, 0.5);
-    border-right: 1.5px solid rgba(29, 111, 232, 0.5);
+    border-bottom: 1.5px solid rgba(11, 122, 130, 0.5);
+    border-right: 1.5px solid rgba(11, 122, 130, 0.5);
 }
 .not-found-404-ghost {
     position: absolute;
@@ -991,7 +991,7 @@ tbody tr:hover::after {
     transform: translateX(-50%);
     font-family: "Bebas Neue", sans-serif;
     font-size: clamp(80px, 15vw, 140px);
-    color: rgba(29, 111, 232, 0.06);
+    color: rgba(11, 122, 130, 0.06);
     filter: blur(20px);
     user-select: none;
     pointer-events: none;
@@ -1002,7 +1002,7 @@ tbody tr:hover::after {
     font-size: clamp(80px, 15vw, 140px);
     line-height: 1;
     color: transparent;
-    -webkit-text-stroke: 1.5px rgba(29, 111, 232, 0.5);
+    -webkit-text-stroke: 1.5px rgba(11, 122, 130, 0.5);
     letter-spacing: 0.05em;
     user-select: none;
 }
@@ -1016,7 +1016,7 @@ tbody tr:hover::after {
 .not-found-separator {
     width: 100%;
     height: 1px;
-    background: linear-gradient(to right, transparent, rgba(29, 111, 232, 0.3), transparent);
+    background: linear-gradient(to right, transparent, rgba(11, 122, 130, 0.3), transparent);
     margin: 20px 0;
     position: relative;
 }
@@ -1029,7 +1029,7 @@ tbody tr:hover::after {
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: rgba(29, 111, 232, 0.5);
+    background: rgba(11, 122, 130, 0.5);
 }
 .not-found-desc {
     font-family: "JetBrains Mono", monospace;
@@ -1051,8 +1051,8 @@ tbody tr:hover::after {
     transition: border-color 0.15s, background 0.15s;
 }
 .not-found-btn-outline:hover {
-    border-color: rgba(29, 111, 232, 0.4);
-    background: rgba(29, 111, 232, 0.05);
+    border-color: rgba(11, 122, 130, 0.4);
+    background: rgba(11, 122, 130, 0.05);
 }
 .not-found-btn-primary {
     font-family: "JetBrains Mono", monospace;
@@ -1061,15 +1061,15 @@ tbody tr:hover::after {
     padding: 9px 20px;
     border-radius: 6px;
     border: none;
-    background: #3b82f6;
+    background: #1c949c;
     color: white;
     cursor: pointer;
     transition: box-shadow 0.15s, background 0.15s;
-    box-shadow: 0 0 12px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 0 12px rgba(28, 148, 156, 0.3);
 }
 .not-found-btn-primary:hover {
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
-    background: #2563eb;
+    box-shadow: 0 0 20px rgba(28, 148, 156, 0.4);
+    background: #0b7a82;
 }
 
 /* ─── Settings page responsive grid ─────────────────────────── */
@@ -1091,11 +1091,11 @@ tbody tr:hover::after {
     width: 30px;
     height: 30px;
     border-radius: 6px;
-    background: linear-gradient(135deg, #1d6fe8, #0ea5e9);
+    background: linear-gradient(135deg, #0b7a82, #2aa7ae);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 0 16px rgba(29, 111, 232, 0.4);
+    box-shadow: 0 0 16px rgba(11, 122, 130, 0.4);
     flex-shrink: 0;
 }
 
@@ -1152,9 +1152,9 @@ tbody tr:hover::after {
 
 /* Inline link in auth pages */
 .auth-link {
-    color: #60a5fa;
+    color: #5bc4c9;
     text-decoration: none;
-    border-bottom: 1px solid rgba(96, 165, 250, 0.3);
+    border-bottom: 1px solid rgba(91, 196, 201, 0.3);
     padding-bottom: 1px;
 }
 
@@ -1226,7 +1226,7 @@ tbody tr:hover::after {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #1d6fe8;
+    background: #0b7a82;
     border: 2px solid var(--color-background);
     display: flex;
     align-items: center;
@@ -1264,14 +1264,14 @@ tbody tr:hover::after {
     padding: 2px 8px;
     border-radius: 5px;
     background: color-mix(in oklch, var(--color-primary) 10%, transparent);
-    border: 1px solid rgba(29, 111, 232, 0.2);
+    border: 1px solid rgba(11, 122, 130, 0.2);
     font-family: "Bebas Neue", sans-serif;
     font-size: 13px;
     color: var(--color-primary);
     letter-spacing: 0.06em;
     flex-shrink: 0;
     min-width: 36px;
-    box-shadow: 0 0 8px rgba(29, 111, 232, 0.15);
+    box-shadow: 0 0 8px rgba(11, 122, 130, 0.15);
 }
 
 /* Station name link with CSS hover */
@@ -1348,7 +1348,7 @@ tbody tr:hover::after {
     font-family: "JetBrains Mono", monospace;
     font-size: 12px;
     font-weight: 600;
-    background: rgba(59, 130, 246, 0.05);
+    background: rgba(28, 148, 156, 0.05);
 }
 
 /* Route arrow → separator */

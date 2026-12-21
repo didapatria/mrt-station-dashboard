@@ -20,6 +20,7 @@
     "system": "System"
   },
   "common": {
+    "disclaimer": "Concept/demo — not an official MRT Jakarta product. All operational data is simulated.",
     "search": "Search...",
     "save": "Save",
     "cancel": "Cancel",
@@ -52,7 +53,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Overview of MRT Jakarta station operations",
+    "subtitle": "Overview of station operations",
     "totalStations": "Total Stations",
     "activeStations": "Active Stations",
     "activeSchedules": "Active Schedules",
@@ -68,7 +69,7 @@
   },
   "stations": {
     "title": "Stations",
-    "manage": "Manage MRT Jakarta stations",
+    "manage": "Manage stations",
     "addStation": "Add Station",
     "editStation": "Edit Station",
     "deleteStation": "Delete Station",
@@ -126,7 +127,7 @@
   },
   "map": {
     "title": "Station Map",
-    "subtitle": "Interactive map of MRT Jakarta stations",
+    "subtitle": "Interactive map of stations",
     "mapped": "stations mapped",
     "active": "Active",
     "maintenance": "Maintenance",

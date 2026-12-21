@@ -10,7 +10,7 @@ const pickerIcon = L.divIcon({
       width: 32px;
       height: 32px;
       border-radius: 50% 50% 50% 0;
-      background: #2563eb;
+      background: #0b7a82;
       border: 3px solid white;
       box-shadow: 0 2px 8px rgba(0,0,0,0.4);
       transform: rotate(-45deg);

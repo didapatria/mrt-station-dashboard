@@ -4,9 +4,10 @@ import { useThemeStore } from "@/store/theme.store";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Disclaimer } from "@/components/Disclaimer";
 import { usePublicStations } from "@/hooks/use-stations";
 
-const ACCENT = "#1d6fe8";
+const ACCENT = "#0b7a82";
 
 export default function AuthLayout() {
   const { token } = useAuthStore();
@@ -34,44 +35,44 @@ export default function AuthLayout() {
         logoText: "rgba(148,163,184,0.65)",
         clockText: "rgba(148,163,184,0.45)",
         headlineMain: "white",
-        headlineStroke: "rgba(29,111,232,0.65)",
+        headlineStroke: "rgba(11,122,130,0.65)",
         subtitleText: "rgba(148,163,184,0.4)",
         chipBg: "rgba(255,255,255,0.03)",
         chipBorder: "rgba(255,255,255,0.07)",
         chipLabel: "rgba(148,163,184,0.35)",
         chipValue: "rgba(226,232,240,0.8)",
         svgBgLine: "#0b1826",
-        terminalStation: "#60a5fa",
+        terminalStation: "#5bc4c9",
         midStation: "rgba(148,163,184,0.55)",
         footerBorder: "rgba(255,255,255,0.04)",
         footerText: "rgba(148,163,184,0.18)",
-        footerVersion: "rgba(29,111,232,0.3)",
+        footerVersion: "rgba(11,122,130,0.3)",
       }
     : {
-        bg: "oklch(0.962 0.01 248)",
+        bg: "oklch(0.962 0.01 200)",
         gridOpacity: 0.045,
         logoText: "rgba(30,58,92,0.7)",
         clockText: "rgba(51,65,85,0.55)",
         headlineMain: "#0f172a",
-        headlineStroke: "rgba(29,111,232,0.55)",
+        headlineStroke: "rgba(11,122,130,0.55)",
         subtitleText: "rgba(71,85,105,0.55)",
-        chipBg: "rgba(29,111,232,0.04)",
-        chipBorder: "rgba(29,111,232,0.12)",
+        chipBg: "rgba(11,122,130,0.04)",
+        chipBorder: "rgba(11,122,130,0.12)",
         chipLabel: "rgba(51,65,85,0.5)",
         chipValue: "rgba(15,23,42,0.85)",
         svgBgLine: "#d1dff5",
-        terminalStation: "#1d6fe8",
+        terminalStation: "#0b7a82",
         midStation: "rgba(51,65,85,0.55)",
         footerBorder: "rgba(0,0,0,0.07)",
         footerText: "rgba(51,65,85,0.35)",
-        footerVersion: "rgba(29,111,232,0.5)",
+        footerVersion: "rgba(11,122,130,0.5)",
       };
 
   return (
     <div className="min-h-screen flex bg-background">
       {/* ── Left panel ── */}
       <div
-        className="hidden lg:flex w-[48%] relative overflow-hidden flex-col transition-[background] duration-300 border-r border-[rgba(29,111,232,0.12)]"
+        className="hidden lg:flex w-[48%] relative overflow-hidden flex-col transition-[background] duration-300 border-r border-[rgba(11,122,130,0.12)]"
         style={{ background: p.bg }}
       >
         {/* Grid overlay */}
@@ -91,7 +92,7 @@ export default function AuthLayout() {
         <div
           className="absolute -top-20 -left-20 w-80 h-80 rounded-full pointer-events-none"
           style={{
-            background: `radial-gradient(circle, rgba(29,111,232,${isDark ? "0.09" : "0.06"}) 0%, transparent 70%)`,
+            background: `radial-gradient(circle, rgba(11,122,130,${isDark ? "0.09" : "0.06"}) 0%, transparent 70%)`,
           }}
         />
 
@@ -113,16 +114,16 @@ export default function AuthLayout() {
               width: 28,
               height: 28,
               ...(pos.borderTop && {
-                borderTop: `1.5px solid rgba(29,111,232,${isDark ? "0.5" : "0.35"})`,
+                borderTop: `1.5px solid rgba(11,122,130,${isDark ? "0.5" : "0.35"})`,
               }),
               ...(pos.borderBottom && {
-                borderBottom: `1.5px solid rgba(29,111,232,${isDark ? "0.5" : "0.35"})`,
+                borderBottom: `1.5px solid rgba(11,122,130,${isDark ? "0.5" : "0.35"})`,
               }),
               ...(pos.borderLeft && {
-                borderLeft: `1.5px solid rgba(29,111,232,${isDark ? "0.5" : "0.35"})`,
+                borderLeft: `1.5px solid rgba(11,122,130,${isDark ? "0.5" : "0.35"})`,
               }),
               ...(pos.borderRight && {
-                borderRight: `1.5px solid rgba(29,111,232,${isDark ? "0.5" : "0.35"})`,
+                borderRight: `1.5px solid rgba(11,122,130,${isDark ? "0.5" : "0.35"})`,
               }),
               pointerEvents: "none",
             }}
@@ -143,8 +144,8 @@ export default function AuthLayout() {
               <div
                 className="w-7.5 h-7.5 rounded-md flex items-center justify-center shrink-0"
                 style={{
-                  background: `linear-gradient(135deg, ${ACCENT}, #0ea5e9)`,
-                  boxShadow: `0 0 18px rgba(29,111,232,${isDark ? "0.4" : "0.25"})`,
+                  background: `linear-gradient(135deg, ${ACCENT}, #2aa7ae)`,
+                  boxShadow: `0 0 18px rgba(11,122,130,${isDark ? "0.4" : "0.25"})`,
                 }}
               >
                 <svg
@@ -157,14 +158,15 @@ export default function AuthLayout() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 >
-                  <path d="M3 17l4-8 4 4 4-6 4 10" />
+                  <circle cx="12" cy="12" r="7" />
+                  <path d="M12 2v20" />
                 </svg>
               </div>
               <span
                 className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase"
                 style={{ color: p.logoText }}
               >
-                MRT JAKARTA
+                STATION DEMO
               </span>
             </div>
 
@@ -369,7 +371,7 @@ export default function AuthLayout() {
               className="font-mono text-[9px] tracking-widest"
               style={{ color: p.footerText }}
             >
-              JAKARTA MRT · N–S LINE · {new Date().getFullYear()}
+              STATION DEMO · N–S LINE · {new Date().getFullYear()}
             </span>
             <span
               className="font-mono text-[9px] tracking-[0.08em]"
@@ -382,10 +384,10 @@ export default function AuthLayout() {
       </div>
 
       {/* ── Right panel ── */}
-      <div className="flex-1 flex items-center justify-center px-8 py-10 bg-background relative">
+      <div className="flex-1 flex items-center justify-center px-8 pt-10 pb-20 bg-background relative">
         {/* Subtle center glow */}
         <div
-          className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(29,111,232,0.04)_0%,transparent_70%)]"
+          className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(11,122,130,0.04)_0%,transparent_70%)]"
         />
 
         {/* Theme toggle — top right (desktop only; mobile handled per-page) */}
@@ -400,6 +402,7 @@ export default function AuthLayout() {
         >
           <Outlet />
         </motion.div>
+        <Disclaimer className="absolute bottom-0 inset-x-0" />
       </div>
     </div>
   );

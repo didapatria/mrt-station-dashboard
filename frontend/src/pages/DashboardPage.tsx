@@ -65,7 +65,7 @@ function formatRelative(d: Date): string {
 }
 
 const ACCENT_COLORS = [
-  "#3b82f6",
+  "#1c949c",
   "#10b981",
   "#06b6d4",
   "#8b5cf6",
@@ -188,7 +188,7 @@ export default function DashboardPage() {
         style={{
           background: isDark
             ? "linear-gradient(125deg, #050d1a 0%, #091a35 55%, #0a1628 100%)"
-            : "linear-gradient(125deg, #0f2057 0%, #1d4ed8 55%, #2563eb 100%)",
+            : "linear-gradient(125deg, #0f2057 0%, #086a71 55%, #0b7a82 100%)",
         }}
       >
         {/* Dot matrix background */}
@@ -206,12 +206,12 @@ export default function DashboardPage() {
           className="absolute right-0 top-0 bottom-0 w-[40%] pointer-events-none"
           style={{
             background: isDark
-              ? "radial-gradient(ellipse at right, rgba(59,130,246,0.14) 0%, transparent 70%)"
+              ? "radial-gradient(ellipse at right, rgba(28,148,156,0.14) 0%, transparent 70%)"
               : "radial-gradient(ellipse at right, rgba(255,255,255,0.18) 0%, transparent 70%)",
           }}
         />
         {/* Bottom edge line */}
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-[linear-gradient(90deg,rgba(59,130,246,0.6)_0%,rgba(59,130,246,0.1)_100%)]" />
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-[linear-gradient(90deg,rgba(28,148,156,0.6)_0%,rgba(28,148,156,0.1)_100%)]" />
 
         <div className="relative flex flex-row items-center justify-between px-8 py-7 gap-6">
           {/* Left: greeting */}
@@ -240,7 +240,7 @@ export default function DashboardPage() {
               )}
             </div>
             <div className="font-display text-[clamp(28px,3.5vw,44px)] text-white leading-none tracking-[0.03em] mb-2">
-              {greeting}, <span className="text-[#93c5fd]">{firstName}</span>
+              {greeting}, <span className="text-[#9adfe2]">{firstName}</span>
             </div>
             <p className="font-['Sora',sans-serif] text-[12.5px] text-[rgba(219,234,254,0.6)] leading-normal max-w-95">
               {t("dashboard.subtitle")}
@@ -254,7 +254,7 @@ export default function DashboardPage() {
                 {
                   n: stats.totalStations,
                   label: t("dashboard.totalStations"),
-                  color: "#93c5fd",
+                  color: "#9adfe2",
                 },
                 {
                   n: stats.activeSchedules,
@@ -442,7 +442,7 @@ export default function DashboardPage() {
                 { name: "Delayed", value: stats.delayedSchedules },
                 { name: "Cancelled", value: stats.cancelledSchedules },
               ].filter((d) => d.value > 0),
-              colors: ["#3b82f6", "#f59e0b", "#ef4444"],
+              colors: ["#1c949c", "#f59e0b", "#ef4444"],
             },
           ].map(({ title, data, colors }) => (
             <div key={title} className="ops-card">
@@ -575,7 +575,7 @@ export default function DashboardPage() {
                   />
                   <Bar
                     dataKey="count"
-                    fill="#3b82f6"
+                    fill="#1c949c"
                     radius={[4, 4, 0, 0]}
                     opacity={0.85}
                   />

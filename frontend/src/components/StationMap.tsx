@@ -103,7 +103,7 @@ export function StationMap({
         <Polyline
           positions={routeLine}
           pathOptions={{
-            color: "#0066cc",
+            color: "#0b7a82",
             weight: 4,
             opacity: 0.7,
             dashArray: "8, 8",

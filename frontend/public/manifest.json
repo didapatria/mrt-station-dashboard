@@ -1,8 +1,8 @@
 {
-  "name": "MRT Jakarta - Station Dashboard",
-  "short_name": "MRT Jakarta",
-  "description": "Station management dashboard for MRT Jakarta",
-  "theme_color": "#0066cc",
+  "name": "MRT Station Dashboard (demo)",
+  "short_name": "Station Demo",
+  "description": "Concept/demo — not an official MRT Jakarta product. All operational data is simulated.",
+  "theme_color": "#0b7a82",
   "background_color": "#ffffff",
   "display": "standalone",
   "start_url": "/",

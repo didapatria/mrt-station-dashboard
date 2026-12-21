@@ -8,6 +8,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/store/auth.store";
 import { useLogout } from "@/hooks/use-auth";
+import { Disclaimer } from "@/components/Disclaimer";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Train,
@@ -149,7 +150,7 @@ function NavItemLink({
                 : "2px solid transparent",
               paddingLeft: "calc(12px - 2px)",
               paddingRight: "12px",
-              background: isActive ? "rgba(59,130,246,0.08)" : undefined,
+              background: isActive ? "rgba(28,148,156,0.08)" : undefined,
               borderRadius: isActive ? 8 : undefined,
             }),
       })}
@@ -218,18 +219,18 @@ export default function DashboardLayout() {
         className="absolute inset-0 pointer-events-none z-0 opacity-[0.025]"
         style={{
           backgroundImage:
-            "radial-gradient(circle, rgba(59,130,246,0.8) 1px, transparent 1px)",
+            "radial-gradient(circle, rgba(28,148,156,0.8) 1px, transparent 1px)",
           backgroundSize: "20px 20px",
         }}
       />
 
       {/* Logo bar */}
-      <div className="flex flex-row items-center gap-3 px-4 h-14 shrink-0 border-b border-[rgba(59,130,246,0.2)] relative z-1">
+      <div className="flex flex-row items-center gap-3 px-4 h-14 shrink-0 border-b border-[rgba(28,148,156,0.2)] relative z-1">
         <div
           className="flex h-8 w-8 items-center justify-center rounded-lg shrink-0"
           style={{
             background:
-              "linear-gradient(135deg, var(--color-primary), oklch(0.6 0.2 220))",
+              "linear-gradient(135deg, var(--color-primary), oklch(0.6 0.09 200))",
             boxShadow:
               "0 0 10px color-mix(in oklch, var(--color-primary) 40%, transparent)",
           }}
@@ -239,7 +240,7 @@ export default function DashboardLayout() {
         {!collapsed && (
           <div className="flex flex-col gap-px">
             <span className="font-display text-base tracking-[0.06em]">
-              MRT JAKARTA
+              STATION DEMO
             </span>
             <span className="sidebar-group-label tracking-[0.16em]">
               N-S LINE
@@ -281,7 +282,7 @@ export default function DashboardLayout() {
             <div className="w-1.25 h-1.25 rounded-full bg-[#22c55e] shadow-[0_0_4px_rgba(34,197,94,0.6)] shrink-0" />
             <span className="sidebar-sub-text">SYS ONLINE</span>
           </div>
-          <span className="font-mono text-[8px] tracking-widest text-[rgba(29,111,232,0.3)]">
+          <span className="font-mono text-[8px] tracking-widest text-[rgba(11,122,130,0.3)]">
             v2.18.0
           </span>
         </div>
@@ -453,6 +454,7 @@ export default function DashboardLayout() {
             </motion.div>
           </AnimatePresence>
         </main>
+        <Disclaimer className="sticky bottom-0 z-10" />
       </div>
     </div>
   );

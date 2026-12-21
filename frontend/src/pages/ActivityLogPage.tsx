@@ -33,7 +33,7 @@ const ACTION_STYLES: Record<
   { bg: string; color: string; Icon: typeof Activity }
 > = {
   CREATE: { bg: "rgba(34,197,94,0.12)", color: "#22c55e", Icon: Plus },
-  UPDATE: { bg: "rgba(59,130,246,0.12)", color: "#3b82f6", Icon: Pencil },
+  UPDATE: { bg: "rgba(28,148,156,0.12)", color: "#1c949c", Icon: Pencil },
   DELETE: { bg: "rgba(239,68,68,0.12)", color: "#ef4444", Icon: Trash2 },
 };
 
@@ -180,7 +180,7 @@ export default function ActivityLogPage() {
             /* Timeline wrapper */
             <div className="relative">
               {/* Vertical timeline connector */}
-              <div className="absolute left-10.25 top-0 bottom-0 w-px pointer-events-none bg-[linear-gradient(180deg,rgba(59,130,246,0.2)_0%,rgba(59,130,246,0)_100%)]" />
+              <div className="absolute left-10.25 top-0 bottom-0 w-px pointer-events-none bg-[linear-gradient(180deg,rgba(28,148,156,0.2)_0%,rgba(28,148,156,0)_100%)]" />
 
               {logs.map((log, idx) => {
                 const actionStyle = ACTION_STYLES[

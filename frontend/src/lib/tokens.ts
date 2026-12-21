@@ -61,28 +61,28 @@ export const fontSize = {
 
 // ─── Color palette (raw values for dynamic use) ───────────────────────────────
 export const color = {
-  accent: "#1d6fe8",
-  accentMid: "#3b82f6",
-  accentLight: "#60a5fa",
+  accent: "#0b7a82",
+  accentMid: "#1c949c",
+  accentLight: "#5bc4c9",
 
   success: "#22c55e",
   warning: "#f59e0b",
   danger: "#ef4444",
-  info: "#0ea5e9",
+  info: "#2aa7ae",
 
   /** Dark mode panel backgrounds */
   dark: {
-    base: "oklch(0.115 0.022 245)",
-    card: "oklch(0.152 0.02 243)",
-    sidebar: "oklch(0.09 0.022 245)",
-    muted: "oklch(0.18 0.018 244)",
+    base: "oklch(0.115 0.022 200)",
+    card: "oklch(0.152 0.02 200)",
+    sidebar: "oklch(0.09 0.022 200)",
+    muted: "oklch(0.18 0.018 200)",
   },
   /** Light mode backgrounds */
   light: {
-    base: "oklch(0.974 0.007 248)",
-    card: "oklch(0.99 0.005 248)",
-    sidebar: "oklch(0.96 0.009 248)",
-    muted: "oklch(0.94 0.008 248)",
+    base: "oklch(0.974 0.007 200)",
+    card: "oklch(0.99 0.005 200)",
+    sidebar: "oklch(0.96 0.009 200)",
+    muted: "oklch(0.94 0.008 200)",
   },
 } as const;
 
@@ -122,9 +122,9 @@ export const roleColors: Record<UserRole, { text: string; bg: string; border: st
     border: "rgba(16,185,129,0.25)",
   },
   OPERATOR: {
-    text: "#60a5fa",
-    bg: "rgba(96,165,250,0.1)",
-    border: "rgba(96,165,250,0.2)",
+    text: "#5bc4c9",
+    bg: "rgba(91,196,201,0.1)",
+    border: "rgba(91,196,201,0.2)",
   },
 };
 
@@ -139,13 +139,13 @@ export const cardBase: React.CSSProperties = {
 
 export const cardWithAccent: React.CSSProperties = {
   ...cardBase,
-  boxShadow: "inset 3px 0 0 rgba(59,130,246,0.55)",
+  boxShadow: "inset 3px 0 0 rgba(28,148,156,0.55)",
 };
 
 /** 2px gradient line at top of card */
 export const accentLine: React.CSSProperties = {
   height: 2,
-  background: "linear-gradient(90deg, #3b82f6 0%, transparent 100%)",
+  background: "linear-gradient(90deg, #1c949c 0%, transparent 100%)",
 };
 
 // ─── LED status dot (reusable inline style generator) ────────────────────────
