@@ -212,7 +212,7 @@ React Page → TanStack Query Hook → API Service (axios) → Express Route →
 ## Getting Started
 
 ### Prerequisites
-- Node.js 22+
+- Node.js 24+
 - PostgreSQL 16+
 - Docker & Docker Compose (optional)
 
