@@ -1,10 +1,9 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { PrismaClient } from "@prisma/client";
 import { OAuth2Client } from "google-auth-library";
 import { RegisterInput, LoginInput } from "../validators/auth.validator";
-import { JwtPayload } from "../types";
+import { signToken } from "../config/jwt";
 import { permissionService } from "./permission.service";
 
 let googleClient: OAuth2Client | null = null;
@@ -48,7 +47,7 @@ export const authService = {
     // Assign default OPERATOR role in model_has_roles
     await assignDefaultRole(user.id, user.role);
 
-    const token = generateToken({ userId: user.id, email: user.email });
+    const token = signToken({ userId: user.id, email: user.email });
     const permissions = await permissionService.getPermissionsForUser(user.id);
 
     return { user, token, permissions };
@@ -69,7 +68,7 @@ export const authService = {
       throw new Error("Invalid email or password");
     }
 
-    const token = generateToken({ userId: user.id, email: user.email });
+    const token = signToken({ userId: user.id, email: user.email });
     const permissions = await permissionService.getPermissionsForUser(user.id);
 
     return {
@@ -140,13 +139,17 @@ export const authService = {
   },
 
   async googleAuth(credential: string) {
+    // Without an audience the library accepts a token made for any other app.
+    const audience = process.env.GOOGLE_CLIENT_ID;
+    if (!audience) throw new Error("Google sign-in is not configured");
+
     const ticket = await getGoogleClient().verifyIdToken({
       idToken: credential,
-      audience: process.env.GOOGLE_CLIENT_ID,
+      audience,
     });
 
     const payload = ticket.getPayload();
-    if (!payload || !payload.email) {
+    if (!payload?.email || !payload.email_verified) {
       throw new Error("Invalid Google token");
     }
 
@@ -191,7 +194,7 @@ export const authService = {
       await assignDefaultRole(user.id, user.role);
     }
 
-    const token = generateToken({ userId: user.id, email: user.email });
+    const token = signToken({ userId: user.id, email: user.email });
     const permissions = await permissionService.getPermissionsForUser(user.id);
 
     return {
@@ -208,12 +211,6 @@ export const authService = {
     };
   },
 };
-
-function generateToken(payload: JwtPayload): string {
-  const secret = process.env.JWT_SECRET || "fallback-secret";
-  const expiresIn = process.env.JWT_EXPIRES_IN || "7d";
-  return jwt.sign(payload, secret, { expiresIn } as jwt.SignOptions);
-}
 
 async function assignDefaultRole(userId: string, roleName: string) {
   const roleRecord = await prisma.role.findUnique({ where: { name: roleName } });

@@ -3,7 +3,6 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import rateLimit from "express-rate-limit";
-import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger";
@@ -20,7 +19,9 @@ import { publicRouter } from "./routes/public.routes";
 import { incidentRouter } from "./routes/incident.routes";
 import { sseService } from "./services/sse.service";
 import { startSimulator } from "./services/simulator.service";
+import { jwtSecret, verifyToken } from "./config/jwt";
 import { authMiddleware } from "./middlewares/auth.middleware";
+import { apiGuard } from "./middlewares/api-guard.middleware";
 import { errorHandler } from "./middlewares/error.middleware";
 
 dotenv.config();
@@ -28,6 +29,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 const isDev = process.env.NODE_ENV !== "production";
+
+// Number of proxies in front (1 on Fly.io or behind Caddy), so the rate limits count per visitor.
+if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
 
 // Middlewares
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -39,6 +43,10 @@ app.use(
     credentials: true,
   }),
 );
+// EventSource cannot send headers, so its token is in the address and must not reach the log.
+export const redactToken = (url: string) =>
+  url.replace(/([?&]token=)[^&]*/, "$1[redacted]");
+morgan.token("url", (req: express.Request) => redactToken(req.originalUrl || req.url));
 app.use(morgan(isDev ? "dev" : "combined"));
 app.use(express.json());
 
@@ -63,9 +71,11 @@ const authLimiter = rateLimit({
     error: "Too many login attempts, please try again later.",
   },
 });
-app.use("/api/auth/login", authLimiter);
-app.use("/api/auth/register", authLimiter);
-app.use("/api", apiLimiter);
+app.use(
+  ["login", "register", "google", "change-password"].map((p) => `/api/auth/${p}`),
+  authLimiter,
+);
+app.use("/api", apiLimiter, apiGuard);
 
 // Swagger UI
 app.use(
@@ -73,7 +83,7 @@ app.use(
   swaggerUi.serve,
   swaggerUi.setup(swaggerSpec, {
     customCss: ".swagger-ui .topbar { display: none }",
-    customSiteTitle: "MRT Jakarta API Documentation",
+    customSiteTitle: "MRT Station Dashboard API (demo)",
   }),
 );
 
@@ -173,7 +183,7 @@ app.get("/api/events", (req, res) => {
     return;
   }
   try {
-    jwt.verify(token, process.env.JWT_SECRET || "fallback-secret");
+    verifyToken(token);
   } catch {
     res.status(401).json({ success: false, error: "Invalid or expired token" });
     return;
@@ -190,6 +200,7 @@ app.get("/", (_req, res) => {
 app.use(errorHandler);
 
 if (process.env.NODE_ENV !== "test") {
+  jwtSecret();
   app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
     console.log(`Swagger UI: http://localhost:${PORT}/api/docs`);

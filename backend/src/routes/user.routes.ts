@@ -2,6 +2,8 @@ import { Router } from "express";
 import { userController } from "../controllers/user.controller";
 import { authMiddleware } from "../middlewares/auth.middleware";
 import { adminMiddleware } from "../middlewares/admin.middleware";
+import { validate } from "../middlewares/validate.middleware";
+import { updateRoleSchema } from "../validators/auth.validator";
 
 export const userRouter = Router();
 
@@ -65,7 +67,7 @@ userRouter.get("/", userController.getAll);
  *       404:
  *         description: User not found
  */
-userRouter.patch("/:id/role", userController.updateRole);
+userRouter.patch("/:id/role", validate(updateRoleSchema), userController.updateRole);
 
 /**
  * @swagger

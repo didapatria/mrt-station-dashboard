@@ -6,6 +6,7 @@ import {
   registerSchema,
   loginSchema,
   googleAuthSchema,
+  changePasswordSchema,
 } from "../validators/auth.validator";
 
 export const authRouter = Router();
@@ -165,6 +166,7 @@ authRouter.get("/profile", authMiddleware, authController.getProfile);
 authRouter.post(
   "/change-password",
   authMiddleware,
+  validate(changePasswordSchema),
   authController.changePassword,
 );
 

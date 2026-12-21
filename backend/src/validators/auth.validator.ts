@@ -21,6 +21,15 @@ export const googleAuthSchema = z.object({
   credential: z.string().min(1, "Google credential is required"),
 });
 
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required"),
+  newPassword: registerSchema.shape.password,
+});
+
+export const updateRoleSchema = z.object({
+  role: z.enum(["ADMIN", "OPERATOR"]),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type GoogleAuthInput = z.infer<typeof googleAuthSchema>;
