@@ -2,7 +2,7 @@ FROM node:22-alpine AS base
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 COPY . .
 RUN npx prisma generate --schema=src/prisma/schema.prisma
@@ -15,7 +15,7 @@ FROM node:22-alpine AS production
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install --omit=dev
+RUN npm ci --omit=dev
 
 COPY --from=base /app/dist ./dist
 COPY --from=base /app/node_modules/.prisma ./node_modules/.prisma
