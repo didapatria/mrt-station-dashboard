@@ -1,4 +1,8 @@
-# MRT Jakarta - Station Management Dashboard
+# MRT Station Dashboard
+
+> **Concept/demo — not an official MRT Jakarta product. All operational data is simulated.**
+>
+> A personal project. It uses public station names only: no MRT Jakarta logo, brand colours, internal data or systems.
 
 <p align="left">
   <a href="https://github.com/didapatria/mrt-station-dashboard/actions/workflows/ci.yml">
@@ -21,32 +25,28 @@
   <img src="https://img.shields.io/badge/Playwright-45ba4b?logo=playwright&logoColor=white" />
 </p>
 
-Full-stack web application for managing MRT Jakarta stations and train schedules. Built with modern web technologies focusing on clean architecture, type safety, and great developer experience. Features a cohesive **Operations Terminal** design system — Bebas Neue display type, JetBrains Mono data labels, LED status indicators, and an editorial card layout.
+Full-stack web application for managing the stations and train schedules of a simulated metro line. Built with modern web technologies focusing on clean architecture, type safety, and great developer experience. Features a cohesive **Operations Terminal** design system — Bebas Neue display type, JetBrains Mono data labels, LED status indicators, and an editorial card layout.
 
-## Live Deployment
+## Status
 
-| Service | URL |
-|---------|-----|
-| Frontend | [mrt-station-dashboard.vercel.app](https://mrt-station-dashboard.vercel.app/) |
-| Backend API | [mrt-station-backend.fly.dev](https://mrt-station-backend.fly.dev/) |
-| API Docs | [mrt-station-backend.fly.dev/api/docs](https://mrt-station-backend.fly.dev/api/docs) |
-| E2E Report | [didapatria.github.io/mrt-station-dashboard](https://didapatria.github.io/mrt-station-dashboard/) |
-| Portfolio | [portfolio-didapatrias-projects.vercel.app](https://portfolio-didapatrias-projects.vercel.app) |
+Not hosted at the moment: the API is offline, so the old demo address cannot sign anybody in. The [E2E report](https://didapatria.github.io/mrt-station-dashboard/) is online. The audit of December 2026 and the hosting plan are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md), decisions in [DECISIONS.md](DECISIONS.md).
+
+Case study: [didapatria.vercel.app/mrt](https://didapatria.vercel.app/mrt)
 
 ## Highlights
 
-- 🚉 Full-stack enterprise dashboard — 15 pages, 40+ features, 120+ commits
+- 🚉 Full-stack dashboard — 15 pages, 40+ features, 120+ commits
 - 🎨 **Operations Terminal** design system — Bebas Neue + JetBrains Mono + Sora, LED status dots, editorial cards
 - 🔐 JWT Authentication + Google OAuth + Spatie-style 5-table RBAC
 - 🗺 Interactive map with Leaflet (station markers + location picker)
 - 🚨 Incident Management — full CRUD lifecycle (OPEN → MONITORING → RESOLVED), SSE broadcast, dashboard stat card
 - 🧪 127 E2E Playwright tests — screenshots on every test, report on [GitHub Pages](https://didapatria.github.io/mrt-station-dashboard/)
-- 📦 Dockerized with GitHub Actions CI/CD (lint, typecheck, unit, E2E, deploy)
+- 📦 Dockerized with GitHub Actions (lint, typecheck, unit, E2E; deploys only by hand)
 - 🌐 Internationalization (EN/ID) + PWA + Real-time SSE notifications
 
 ## What's New in v2.18.0
 
-v2.18.0 adds a full Incident Management System to the MRT Jakarta operations dashboard. Operators can report incidents with severity levels (CRITICAL, HIGH, MEDIUM, LOW) and track their lifecycle through OPEN, MONITORING, and RESOLVED states. The system broadcasts real-time SSE events on all mutations, driving live invalidation of the dashboard and system-status endpoints. A new Open Incidents stat card on the Dashboard pulses red when active incidents exist, and the OperationsStatusBanner automatically elevates to INCIDENT status when any CRITICAL-severity incident is open. Six new Playwright E2E tests cover the full workflow from page render through create, edit, resolve, and delete.
+v2.18.0 adds a full Incident Management System to the operations dashboard. Operators can report incidents with severity levels (CRITICAL, HIGH, MEDIUM, LOW) and track their lifecycle through OPEN, MONITORING, and RESOLVED states. The system broadcasts real-time SSE events on all mutations, driving live invalidation of the dashboard and system-status endpoints. A new Open Incidents stat card on the Dashboard pulses red when active incidents exist, and the OperationsStatusBanner automatically elevates to INCIDENT status when any CRITICAL-severity incident is open. Six new Playwright E2E tests cover the full workflow from page render through create, edit, resolve, and delete.
 
 | Area | Change |
 |------|--------|
@@ -76,7 +76,7 @@ v2.18.0 adds a full Incident Management System to the MRT Jakarta operations das
 | v2.6.0  | 13 May 2026 | Fly.io + Supabase + Vercel migration, feedback system, map location picker |
 | ≤ v2.5.0 | April 2026 | Google OAuth, Access Management, E2E automation, Route Planner, SSE, i18n, PWA, CRUD |
 
-> Full changelog: [ChangelogPage](https://mrt-station-dashboard.vercel.app/changelog)
+> Full changelog: `frontend/src/pages/ChangelogPage.tsx`
 
 ## Tech Stack
 
@@ -107,9 +107,7 @@ v2.18.0 adds a full Incident Management System to the MRT Jakarta operations das
 
 ### Infrastructure
 - **Docker** + **docker-compose** - Containerization
-- **Fly.io** - Backend deployment (free tier, auto-stop/start)
-- **Supabase** - Managed PostgreSQL (free tier)
-- **Vercel** - Frontend deployment (free tier)
+- **GitHub Actions** - Lint, type check, tests, E2E, Docker build
 
 ## Key Libraries
 
@@ -222,6 +220,9 @@ React Page → TanStack Query Hook → API Service (axios) → Express Route →
 
 ```bash
 # Start all services (postgres + backend + frontend)
+echo "JWT_SECRET=$(openssl rand -hex 32)" >> .env
+echo "SEED_ADMIN_PASSWORD=$(openssl rand -hex 12)" >> .env
+echo "SEED_OPERATOR_PASSWORD=$(openssl rand -hex 12)" >> .env
 npm run docker:up
 
 # Run database migrations
@@ -257,9 +258,12 @@ npm run dev
 ```
 
 ### Demo Credentials
+
+Only for local development. With `NODE_ENV=production` the seed refuses to run without `SEED_ADMIN_PASSWORD` and `SEED_OPERATOR_PASSWORD`.
+
 ```
-Admin:    admin@mrtjakarta.co.id / admin123
-Operator: operator@mrtjakarta.co.id / operator123
+Admin:    admin@example.com / admin123
+Operator: operator@example.com / operator123
 ```
 
 ## API Endpoints
@@ -340,7 +344,7 @@ Operator: operator@mrtjakarta.co.id / operator123
 
 ## UI Screenshots
 
-After every CI run the full Playwright HTML report is deployed to **[GitHub Pages](https://didapatria.github.io/mrt-station-dashboard/)**. The `ui-screenshots.spec.ts` suite captures full-page PNGs of all 13 pages; they appear inside the HTML report under that spec.
+The full Playwright HTML report can be published by hand (CI workflow, `deploy: report`) to **[GitHub Pages](https://didapatria.github.io/mrt-station-dashboard/)**. The `ui-screenshots.spec.ts` suite captures full-page PNGs of all 13 pages; they appear inside the HTML report under that spec.
 
 On test failure, screenshots and video traces are captured automatically (`screenshot: "only-on-failure"`, `video: "retain-on-failure"`, `trace: "retain-on-failure"`) and uploaded as GitHub Actions artifacts:
 - **`playwright-report`** — full HTML report (retained 30 days)
@@ -418,7 +422,7 @@ npm run playwright:ci
 | `theme.spec.ts` | 6 | ThemeToggle visibility, dark/light toggle, localStorage persistence, cross-page persistence |
 | `ui-screenshots.spec.ts` | 13 | Full-page UI screenshots of all 14 pages (Dashboard→404) — appear in GitHub Pages report |
 
-> **UI Screenshots**: Every test captures a screenshot (`screenshot: "on"`). `ui-screenshots.spec.ts` additionally saves full-page PNGs to `playwright-report/screenshots/`. After CI passes, the full HTML report with all screenshots is deployed to **[GitHub Pages](https://didapatria.github.io/mrt-station-dashboard/)**.
+> **UI Screenshots**: Every test captures a screenshot (`screenshot: "on"`). `ui-screenshots.spec.ts` additionally saves full-page PNGs to `playwright-report/screenshots/`. The full HTML report with all screenshots can be published by hand to **[GitHub Pages](https://didapatria.github.io/mrt-station-dashboard/)**.
 
 ## Database Schema
 
@@ -445,71 +449,16 @@ roles                permissions            model_has_roles        model_has_per
 * role enum kept on users for backward compat; model_has_roles is source of truth for RBAC
 ```
 
-## Deployment (Free Stack)
+## Deployment
 
-**Supabase** (PostgreSQL) + **Fly.io** (backend) + **Vercel** (frontend) — all free tiers, no sleep on backend.
-
-### 1. Database — Supabase
-
-1. Create project at [supabase.com](https://supabase.com)
-2. Go to **Project Settings → Database → Connection string → URI**
-3. Copy the connection string (use Transaction pooler for production):
-   ```
-   postgresql://postgres.[ref]:[password]@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true&connection_limit=1
-   ```
-
-### 2. Backend — Fly.io
-
-```bash
-# Install flyctl
-brew install flyctl
-
-# Login
-flyctl auth login
-
-# Deploy from backend/ directory
-cd backend
-flyctl launch --no-deploy   # creates fly.toml (already included)
-flyctl secrets set \
-  DATABASE_URL="postgresql://..." \
-  JWT_SECRET="your-secret" \
-  CORS_ORIGIN="https://your-app.vercel.app" \
-  GOOGLE_CLIENT_ID="your-client-id.apps.googleusercontent.com"
-
-# Deploy (migrations run automatically on container start)
-flyctl deploy
-```
-
-Free tier: 3 shared VMs, 256MB RAM, no sleep (auto-stop/start on traffic).
-
-### 3. Frontend — Vercel
-
-```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy from frontend/ directory
-cd frontend
-vercel --prod
-# Set env vars when prompted:
-#   VITE_API_URL = https://mrt-station-backend.fly.dev/api
-#   VITE_GOOGLE_CLIENT_ID = your-client-id.apps.googleusercontent.com
-```
-
-Or connect GitHub repo in [vercel.com](https://vercel.com) dashboard:
-- Root directory: `frontend`
-- Build command: `npm run build`
-- Output directory: `dist`
-- Add same env vars above
-
-`vercel.json` handles SPA routing (included in repo).
+Not deployed. The hosting plan with costs, the open points to close first and the demo data rules are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md#hosting-proposal).
 
 ### CI/CD
-GitHub Actions runs on every push to `main`:
+GitHub Actions runs on pull requests and on every push to `main`:
 - **Frontend:** lint → type check → Vitest unit tests → build
 - **Backend:** Supertest unit tests → build
-- **E2E:** Playwright (127 tests, 22 spec files) against live services + postgres — `screenshot: "only-on-failure"`, `video: "retain-on-failure"`, `trace: "retain-on-failure"`. Artifacts: `playwright-report` (30 days) + `test-results` (7 days). HTML report deployed to **[GitHub Pages](https://didapatria.github.io/mrt-station-dashboard/)**.
-- **Deploy (main only):** Backend → Fly.io (after `flyctl auth whoami` token check), Frontend → Vercel
+- **E2E:** Playwright (127 tests, 22 spec files) against live services + postgres — `screenshot: "only-on-failure"`, `video: "retain-on-failure"`, `trace: "retain-on-failure"`. Artifacts: `playwright-report` (30 days) + `test-results` (7 days).
+- **Deploy:** by hand only. Run the workflow on `main` and pick `report`, `backend` or `frontend`
 - **Docker:** `docker compose build` validation
 
 ## License

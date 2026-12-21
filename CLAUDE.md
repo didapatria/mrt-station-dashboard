@@ -1,7 +1,7 @@
 # MRT Station Management Dashboard
 
 ## Project Overview
-Full-stack web application for managing MRT Jakarta stations and schedules. Built as a portfolio project demonstrating full-stack proficiency with 225+ commits, 15 pages, 40+ features, 127 E2E tests. Design system: "Operations Terminal" aesthetic — Bebas Neue (display), JetBrains Mono (data labels), Sora (body), LED status dots, card containers with top accent gradient lines.
+Full-stack web application for managing the stations and schedules of a simulated metro line. Concept/demo, not an official MRT Jakarta product: no MRT Jakarta logo, brand colours, sponsor names, e-mail domain or official-sounding wording anywhere, and `Disclaimer` stays on every page. Built as a portfolio project demonstrating full-stack proficiency with 225+ commits, 15 pages, 40+ features, 127 E2E tests. Design system: "Operations Terminal" aesthetic — Bebas Neue (display), JetBrains Mono (data labels), Sora (body), LED status dots, card containers with top accent gradient lines.
 
 ## Commands
 
@@ -70,7 +70,7 @@ Full-stack web application for managing MRT Jakarta stations and schedules. Buil
 
 ### Infrastructure
 - Docker + docker-compose (PostgreSQL, backend, frontend)
-- GitHub Actions CI/CD (lint, type check, test, build)
+- GitHub Actions (lint, type check, test, build, E2E, Docker build). Nothing deploys on push; `workflow_dispatch` has a deploy input, and Vercel's Git deployments are off in `vercel.json`
 - PWA (manifest, service worker, offline map tiles)
 - Playwright (E2E testing)
 
@@ -131,11 +131,11 @@ React Page → TanStack Query Hook → API Service (axios) → Express Route →
 - i18n: use `t()` for all user-facing strings
 - Use inline styles for flex layouts to prevent linter issues
 - Fonts: Sora (body), Bebas Neue (`font-display` class), JetBrains Mono (`font-mono`) — loaded via Google Fonts in index.html
-- Dark mode: deep blue-black (`oklch(0.115 0.022 245)` bg, `oklch(0.152 0.02 243)` card, `oklch(0.09 0.022 245)` sidebar)
-- Light mode: subtle blue-white tint (`oklch(0.974 0.007 248)` bg)
+- Accent: neutral teal `#0b7a82`. Dark mode: `oklch(0.115 0.022 200)` bg, `oklch(0.152 0.02 200)` card, `oklch(0.09 0.022 200)` sidebar
+- Light mode: subtle tint (`oklch(0.974 0.007 200)` bg)
 - Sidebar active nav: CSS `::before` on `.nav-link-item[aria-current="page"]` — 3px left bar, spring animation; `nav-collapsed` class disables it
 - Table row hover: CSS `::after` on `tbody tr` — 2px left primary accent, opacity transition
-- Custom scrollbar: 6px, blue-tinted dark mode, defined in `index.css`
+- Custom scrollbar: 6px, tinted dark mode, defined in `index.css`
 - Tests: co-locate with source, use Vitest + RTL
 - E2E: Playwright tests in `/e2e`, use `adminPage` fixture for authenticated tests
 - E2E: use `navigateTo(page, "/path")` for SPA navigation (sidebar link clicks)
