@@ -4,8 +4,12 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | The account command needs a role for an unknown address, and a terminal to show the password in. | Without a role it quietly made a `VIEWER`, so the owner had no admin account on the server. |
+| 2026-12-22 | Both `vercel.json` files are gone. | The Vercel project is deleted. |
+| 2026-12-22 | `glob` below `swagger-jsdoc` is raised to 15 by `overrides`. | Closes the moderate findings in `glob` and `minimatch`; the API description stays the same. It can go when `swagger-jsdoc` asks for a fixed version itself. |
+| 2026-12-22 | Dependabot skips TypeScript 7 and jest-dom 8 in the frontend. | `typescript-eslint` supports TypeScript below 6.1 only, and jest-dom 8 needs Vitest 5. |
 | 2026-12-22 | Map tiles from OpenStreetMap, with its credit on the map and no copies in the service worker. | Google's tiles were loaded without a key, against its terms. The usage policy of OpenStreetMap forbids offline copies and wants its cache headers followed. |
-| 2026-12-22 | No deploy jobs for Fly.io and Vercel any more. Both `vercel.json` files stay, only to keep Vercel's Git deployments off while a project there may be linked. | The app is hosted as one image. |
+| 2026-12-22 | No deploy jobs for Fly.io and Vercel any more. (The two `vercel.json` files are gone since, see above.) | The app is hosted as one image. |
 | 2026-12-22 | Hosted on the MRT3D Sim server after all, in one container of 256 MB that serves the frontend too. | The open audit points are closed, that server now has a memory limit for every service, and one container needs less than API and nginx apart. Details: `docs/HOSTING.md`. |
 | 2026-12-22 | Sign-up is closed in production; visitors use a demo account that can only read, opened with one click. | No personal data of visitors, no text from strangers, nothing to reset at night, and no published password. |
 | 2026-12-22 | 600 API requests per address in 15 minutes instead of 100. | A visitor who opened every page reached 100. Sign-in keeps its own limit of 20. |
