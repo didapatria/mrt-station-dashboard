@@ -119,7 +119,17 @@
     "passwordChanged": "Password changed successfully",
     "changing": "Changing...",
     "memberSince": "Member Since",
-    "techStack": "Tech Stack"
+    "techStack": "Tech Stack",
+    "save": "Save",
+    "saving": "Saving...",
+    "nameSaved": "Name saved",
+    "nameFailed": "The name could not be saved",
+    "nameLength": "Use 2 to 100 characters",
+    "changePhoto": "Change photo",
+    "photoSaved": "Photo updated",
+    "photoUnreadable": "This file cannot be read as a photo. Try a JPEG, PNG or WebP.",
+    "photoTooLarge": "The photo is still too large. Try another one.",
+    "photoFailed": "The photo could not be saved"
   },
   "users": {
     "title": "Users",

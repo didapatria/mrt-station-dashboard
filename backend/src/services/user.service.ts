@@ -104,7 +104,7 @@ export const userService = {
     const user = existing ?? (await prisma.user.create({ data: { email, name: name ?? defaultName(email), password: hash } }));
     // The role first: if it fails, the old password still works.
     const { role } = await userService.updateRole(user.id, givenRole ?? user.role);
-    await prisma.user.update({ where: { id: user.id }, data: { password: hash, ...(name && { name }) } });
+    await prisma.user.update({ where: { id: user.id }, data: { password: hash, ...(name && { name, nameIsOwn: true }) } });
     return { created: !existing, role, password };
   },
 

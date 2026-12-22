@@ -119,7 +119,17 @@
     "passwordChanged": "Kata sandi berhasil diubah",
     "changing": "Mengubah...",
     "memberSince": "Anggota Sejak",
-    "techStack": "Teknologi"
+    "techStack": "Teknologi",
+    "save": "Simpan",
+    "saving": "Menyimpan...",
+    "nameSaved": "Nama tersimpan",
+    "nameFailed": "Nama tidak dapat disimpan",
+    "nameLength": "Gunakan 2 sampai 100 karakter",
+    "changePhoto": "Ubah foto",
+    "photoSaved": "Foto diperbarui",
+    "photoUnreadable": "File ini tidak dapat dibaca sebagai foto. Coba JPEG, PNG, atau WebP.",
+    "photoTooLarge": "Foto masih terlalu besar. Coba foto lain.",
+    "photoFailed": "Foto tidak dapat disimpan"
   },
   "users": {
     "title": "Pengguna",

@@ -7,6 +7,7 @@ import {
   loginSchema,
   googleAuthSchema,
   changePasswordSchema,
+  updateProfileSchema,
 } from "../validators/auth.validator";
 
 export const authRouter = Router();
@@ -185,6 +186,31 @@ authRouter.post(
   validate(changePasswordSchema),
   authController.changePassword,
 );
+
+/**
+ * @swagger
+ * /auth/profile:
+ *   patch:
+ *     tags: [Authentication]
+ *     summary: Change the own full name
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [name]
+ *             properties:
+ *               name: { type: string, minLength: 2, maxLength: 100 }
+ *     responses:
+ *       200:
+ *         description: Name changed
+ *       422:
+ *         description: Invalid name
+ */
+authRouter.patch("/profile", authMiddleware, validate(updateProfileSchema), authController.updateProfile);
 
 /**
  * @swagger

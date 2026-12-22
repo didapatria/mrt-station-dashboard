@@ -80,6 +80,22 @@ export function useLogout() {
   };
 }
 
+export function useUpdateName() {
+  const { updateUser } = useAuthStore();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (name: string) => authService.updateName(name),
+    onSuccess: (response) => {
+      if (response.success && response.data) {
+        updateUser({ name: response.data.name });
+        queryClient.invalidateQueries({ queryKey: authKeys.profile() });
+        queryClient.invalidateQueries({ queryKey: userKeys.lists() });
+      }
+    },
+  });
+}
+
 export function useUpdateAvatar() {
   const { updateUser } = useAuthStore();
   const queryClient = useQueryClient();
