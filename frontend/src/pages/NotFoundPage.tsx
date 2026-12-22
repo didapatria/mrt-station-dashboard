@@ -23,12 +23,12 @@ export default function NotFoundPage() {
           <div className="not-found-404-text">404</div>
         </div>
 
-        <div className="not-found-route-label">ROUTE NOT FOUND</div>
+        <div className="not-found-route-label">{t("notFound.route")}</div>
 
         <div className="not-found-separator" />
 
         <p className="not-found-desc">
-          The requested station is not on this line.
+          {t("notFound.message")}
         </p>
 
         <div className="flex gap-3 flex-wrap justify-center">
@@ -36,17 +36,13 @@ export default function NotFoundPage() {
             onClick={() => navigate(-1)}
             className="not-found-btn-outline"
           >
-            {t("notFound.goBack")
-              ? `\u2190 ${t("notFound.goBack").toUpperCase()}`
-              : "\u2190 BACK"}
+            {`\u2190 ${t("notFound.goBack").toUpperCase()}`}
           </button>
           <button
             onClick={() => navigate("/dashboard")}
             className="not-found-btn-primary"
           >
-            {t("notFound.dashboard")
-              ? t("notFound.dashboard").toUpperCase()
-              : "DASHBOARD"}
+            {t("notFound.dashboard").toUpperCase()}
           </button>
         </div>
       </div>

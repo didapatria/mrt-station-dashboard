@@ -33,7 +33,24 @@
     "noResults": "No results found",
     "logout": "Logout",
     "allStatus": "All Status",
-    "actions": "Actions"
+    "actions": "Actions",
+    "import": "Import",
+    "csvExported": "Exported to CSV",
+    "exportFailed": "Failed to export",
+    "line": "N–S Line",
+    "lineLong": "North–South Line",
+    "entries": "{{count}} entries",
+    "pageOf": "Page {{page}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "reset": "Reset",
+    "refresh": "Refresh data",
+    "selectStation": "Select station",
+    "columns": "Columns",
+    "switchToLight": "Switch to light mode",
+    "switchToDark": "Switch to dark mode",
+    "navigation": "Navigation",
+    "lineShort": "N–S"
   },
   "auth": {
     "openDemo": "Open the demo",
@@ -52,7 +69,19 @@
     "hasAccount": "Already have an account?",
     "orContinueWith": "Or continue with",
     "continueWithGoogle": "Continue with Google",
-    "confirmPassword": "Confirm Password"
+    "confirmPassword": "Confirm Password",
+    "enterSystem": "Enter credentials to access the system",
+    "accessSystem": "ACCESS SYSTEM",
+    "authenticating": "AUTHENTICATING...",
+    "createAccount": "CREATE ACCOUNT",
+    "namePlaceholder": "Enter your name",
+    "passwordPlaceholder": "Min. 12 characters",
+    "confirmPlaceholder": "Re-enter your password",
+    "headlineTop": "STATION",
+    "headlineBottom": "CONTROL",
+    "stationCount": "{{count}} Stations",
+    "chipStations": "STATIONS",
+    "chipLine": "LINE"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -68,7 +97,30 @@
     "exportStations": "Export Stations",
     "exportSchedules": "Export Schedules",
     "recentSchedules": "Recent Schedules",
-    "openIncidents": "Open Incidents"
+    "openIncidents": "Open Incidents",
+    "greeting": {
+      "morning": "Good Morning",
+      "afternoon": "Good Afternoon",
+      "evening": "Good Evening"
+    },
+    "operationsCenter": "Operations Center",
+    "live": "Live",
+    "reconnecting": "Reconnecting…",
+    "offline": "Offline",
+    "updated": "updated {{time}}",
+    "realtimeOverview": "Real-time Overview",
+    "stationsExported": "Stations exported successfully",
+    "stationsExportFailed": "Failed to export stations",
+    "schedulesExported": "Schedules exported successfully",
+    "schedulesExportFailed": "Failed to export schedules",
+    "stationsBreakdown": "Total Stations Breakdown",
+    "schedulesBreakdown": "Total Schedules Breakdown",
+    "total": "{{count}} total",
+    "count": "Count",
+    "scheduleCount": "{{count}} schedules",
+    "noHourly": "No active schedules on weekdays",
+    "train": "Train",
+    "name": "Name"
   },
   "stations": {
     "title": "Stations",
@@ -87,7 +139,32 @@
     "longitude": "Longitude",
     "order": "Order",
     "status": "Status",
-    "coordinates": "Coordinates"
+    "coordinates": "Coordinates",
+    "registry": "Station Registry",
+    "updated": "Station updated successfully",
+    "created": "Station created successfully",
+    "saveFailed": "Failed to save station",
+    "deleted": "Station deleted successfully",
+    "deleteFailed": "Failed to delete station",
+    "bulkDeleted": "{{count}} stations deleted",
+    "bulkDeleteFailed": "Failed to delete some stations",
+    "selectAll": "Select all stations",
+    "select": "Select {{name}}",
+    "selected": "{{count}} selected",
+    "coords": "Coords",
+    "editHint": "Update the station details below.",
+    "createHint": "Fill in the details to create a new station.",
+    "pickHint": "Click map to set coordinates",
+    "notFound": "Station not found.",
+    "info": "Station Info",
+    "infoHint": "Station details & metadata",
+    "coordinatesCopied": "Coordinates copied",
+    "copy": "COPY",
+    "schedulesHint": "Train schedules at this station",
+    "noSchedules": "NO SCHEDULES FOUND",
+    "mapLocation": "Map Location",
+    "copied": "Copied: {{code}}",
+    "copyCode": "COPY STATION CODE — {{code}}"
   },
   "schedules": {
     "title": "Schedules",
@@ -106,7 +183,21 @@
     "arrivalTime": "Arrival Time",
     "dayType": "Day Type",
     "route": "Route",
-    "time": "Time"
+    "time": "Time",
+    "registry": "Schedule Registry",
+    "records": "{{count}} RECORDS",
+    "allDays": "All Days",
+    "table": "TABLE",
+    "timeline": "TIMELINE",
+    "timelineView": "Timeline View",
+    "calendar": "SCHEDULE CALENDAR",
+    "updated": "Schedule updated successfully",
+    "created": "Schedule created successfully",
+    "saveFailed": "Failed to save schedule",
+    "deleted": "Schedule deleted successfully",
+    "deleteFailed": "Failed to delete schedule",
+    "editHint": "Update the schedule details below.",
+    "createHint": "Fill in the details to create a new schedule."
   },
   "profile": {
     "title": "Profile",
@@ -129,14 +220,44 @@
     "photoSaved": "Photo updated",
     "photoUnreadable": "This file cannot be read as a photo. Try a JPEG, PNG or WebP.",
     "photoTooLarge": "The photo is still too large. Try another one.",
-    "photoFailed": "The photo could not be saved"
+    "photoFailed": "The photo could not be saved",
+    "role": "Role",
+    "language": "Language",
+    "platform": "Platform",
+    "desktop": "Desktop",
+    "realtime": "Real-time (SSE)",
+    "preferences": "Preferences",
+    "preferencesHint": "Current environment settings",
+    "permissions": "Permissions",
+    "permissionCount": "{{count}} permissions via role",
+    "permissionsLoading": "Loading permissions...",
+    "noPermissions": "This role has no permissions",
+    "passwordFailed": "Failed to change password",
+    "technologies": "{{count}} technologies",
+    "testing": "Testing"
   },
   "users": {
     "title": "Users",
     "manage": "Manage user accounts and roles",
     "roleUpdated": "Role updated successfully",
     "userDeleted": "User deleted successfully",
-    "deleteConfirm": "Are you sure you want to delete this user? This action cannot be undone."
+    "deleteConfirm": "Are you sure you want to delete this user? This action cannot be undone.",
+    "registry": "User Registry",
+    "systemAccess": "System Access",
+    "allRoles": "All Roles",
+    "allAccounts": "All Accounts",
+    "list": "Registry",
+    "user": "User",
+    "joined": "Joined",
+    "default": "Default",
+    "you": "You",
+    "protected": "Protected",
+    "roleFailed": "Failed to update role",
+    "deleteFailed": "Failed to delete user",
+    "noUsers": "No users yet",
+    "noUsersDescription": "No user accounts have been created.",
+    "notFound": "No users found",
+    "notFoundDescription": "No users match \"{{query}}\"."
   },
   "map": {
     "title": "Station Map",
@@ -145,13 +266,16 @@
     "active": "Active",
     "maintenance": "Maintenance",
     "inactive": "Inactive",
-    "routeOrder": "Route Order"
+    "routeOrder": "Route Order",
+    "noStations": "No stations match your search."
   },
   "notFound": {
     "title": "Page Not Found",
     "description": "The page you're looking for doesn't exist or has been moved.",
     "goBack": "Go Back",
-    "dashboard": "Dashboard"
+    "dashboard": "Dashboard",
+    "route": "ROUTE NOT FOUND",
+    "message": "The requested station is not on this line."
   },
   "feedback": {
     "title": "Send Feedback",
@@ -190,13 +314,297 @@
     "status": "Status",
     "station": "Station",
     "systemWide": "System-wide",
-    "reporter": "Reporter"
+    "reporter": "Reporter",
+    "allSeverities": "All Severities",
+    "incidentTitle": "Title",
+    "description": "Description",
+    "time": "Time",
+    "resolve": "Resolve",
+    "resolving": "Resolving...",
+    "reporting": "Reporting...",
+    "saveChanges": "Save Changes",
+    "deleting": "Deleting...",
+    "createFailed": "Failed to report incident",
+    "updateFailed": "Failed to update incident",
+    "resolveFailed": "Failed to resolve incident",
+    "deleteFailed": "Failed to delete incident"
   },
   "activity": {
     "title": "Activity Log",
     "subtitle": "Track all changes made to stations and schedules",
     "noActivity": "No activity yet",
     "noActivityDesc": "Activity will appear here when stations or schedules are created, updated, or deleted.",
-    "allTypes": "All Types"
+    "allTypes": "All Types",
+    "event": {
+      "CREATE": "{{user}} created a {{entity}}",
+      "UPDATE": "{{user}} updated a {{entity}}",
+      "DELETE": "{{user}} deleted a {{entity}}"
+    },
+    "did": {
+      "CREATE": "Created a",
+      "UPDATE": "Updated a",
+      "DELETE": "Deleted a"
+    },
+    "audit": "Audit Trail · System Events",
+    "events": "Events",
+    "newestFirst": "Most Recent First",
+    "filter": "Filter by type",
+    "exported": "Activity log exported"
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago"
+  },
+  "status": {
+    "ACTIVE": "Active",
+    "MAINTENANCE": "Maintenance",
+    "INACTIVE": "Inactive",
+    "DELAYED": "Delayed",
+    "CANCELLED": "Cancelled",
+    "OPEN": "Open",
+    "MONITORING": "Monitoring",
+    "RESOLVED": "Resolved"
+  },
+  "severity": {
+    "CRITICAL": "Critical",
+    "HIGH": "High",
+    "MEDIUM": "Medium",
+    "LOW": "Low"
+  },
+  "dayType": {
+    "WEEKDAY": "Weekday",
+    "WEEKEND": "Weekend",
+    "HOLIDAY": "Holiday"
+  },
+  "role": {
+    "ADMIN": "Admin",
+    "OPERATOR": "Operator",
+    "VIEWER": "Viewer"
+  },
+  "entity": {
+    "Station": "Station",
+    "Schedule": "Schedule",
+    "User": "User",
+    "Incident": "Incident"
+  },
+  "errors": {
+    "loadTitle": "Data could not be loaded",
+    "loadDescription": "The server cannot be reached or did not answer. Nothing is lost; try again in a moment.",
+    "retry": "Try again",
+    "crashTitle": "Something went wrong",
+    "crashDescription": "An unexpected error occurred.",
+    "reload": "Reload Page"
+  },
+  "validation": {
+    "email": "Invalid email address",
+    "passwordRequired": "Password is required",
+    "passwordLength": "Password must be at least 12 characters",
+    "passwordConfirm": "Please confirm your password",
+    "passwordMatch": "Passwords do not match",
+    "currentPassword": "Current password is required",
+    "name": "Name must be at least 2 characters",
+    "stationCode": "Use 2 to 10 characters",
+    "location": "Location is required",
+    "order": "Use a whole number from 1",
+    "trainNumber": "Train number is required",
+    "departureStation": "Select departure station",
+    "arrivalStation": "Select arrival station",
+    "time": "Format: HH:mm",
+    "incidentTitle": "Use 1 to 200 characters"
+  },
+  "system": {
+    "unknown": "STATUS UNKNOWN",
+    "checking": "CHECKING…",
+    "short": {
+      "ACTIVE": "OPERATIONAL",
+      "DEGRADED": "DEGRADED",
+      "INCIDENT": "INCIDENT"
+    },
+    "label": {
+      "ACTIVE": "All Systems Operational",
+      "DEGRADED": "Degraded Performance",
+      "INCIDENT": "Service Disruption"
+    },
+    "detail": {
+      "ACTIVE": "Network running normally",
+      "DEGRADED": "Some services affected",
+      "INCIDENT": "Incident in progress"
+    },
+    "incidents_one": "incident",
+    "incidents_other": "incidents",
+    "maintenance": "maintenance",
+    "cancelled": "cancelled",
+    "stationsActive": "{{count}}/{{count}} stations active"
+  },
+  "csvImport": {
+    "title": "Import Stations CSV",
+    "description": "Upload a CSV file with name, code, location, order columns.",
+    "columns": "CSV must have name, code, location columns",
+    "done": "Imported {{count}} stations",
+    "doneWithFailures": "Imported {{count}} stations, {{failed}} failed",
+    "preview": "Showing first {{count}} rows",
+    "importing": "Importing..."
+  },
+  "command": {
+    "terminal": "Operations Terminal",
+    "demo": "Demo",
+    "live": "LIVE",
+    "reconnecting": "RECONNECTING",
+    "offline": "OFFLINE",
+    "allGo": "ALL SYSTEMS GO",
+    "systemStatus": "System Status",
+    "stations": "STATIONS",
+    "operational": "operational",
+    "maintenance": "MAINTENANCE",
+    "cancelled": "CANCELLED",
+    "feed": "Activity Feed",
+    "waiting": "Waiting for activity…",
+    "grid": "Station Grid",
+    "stationCount": "{{count}} stations"
+  },
+  "planner": {
+    "subtitle": "Find available schedules between stations",
+    "plan": "Plan Your Route",
+    "planHint": "Select origin and destination",
+    "from": "FROM",
+    "to": "TO",
+    "schedules": "{{count}} SCHEDULES",
+    "results": "Direct schedule results",
+    "none": "No Routes Found",
+    "noneHint": "No direct schedules from {{from}} to {{to}}"
+  },
+  "compare": {
+    "pageTitle": "Compare Stations",
+    "title": "Station Compare",
+    "subtitle": "Side-by-side station analysis",
+    "stationA": "Station A",
+    "stationB": "Station B",
+    "select": "Select a Station",
+    "selectHint": "Choose from the dropdown above"
+  },
+  "access": {
+    "title": "Access Control",
+    "subtitle": "RBAC · Permission Matrix",
+    "assigned": "{{count}} permissions assigned",
+    "matrix": "Permission Matrix",
+    "matrixHint": "Detailed comparison across modules",
+    "module": "Module",
+    "permission": "Permission",
+    "about": {
+      "ADMIN": "Full access to all features and management",
+      "OPERATOR": "Reads operational data and reports incidents",
+      "VIEWER": "Read-only access; every new account starts here"
+    }
+  },
+  "permissionLabels": {
+    "stations": {
+      "view": "View Stations",
+      "create": "Create Stations",
+      "edit": "Edit Stations",
+      "delete": "Delete Stations"
+    },
+    "schedules": {
+      "view": "View Schedules",
+      "create": "Create Schedules",
+      "edit": "Edit Schedules",
+      "delete": "Delete Schedules"
+    },
+    "users": {
+      "view": "View Users",
+      "edit_role": "Change User Roles",
+      "delete": "Delete Users"
+    },
+    "activity_logs": {
+      "view": "View Activity Logs"
+    },
+    "dashboard": {
+      "view": "View Dashboard",
+      "export": "Export Reports (CSV/PDF)"
+    },
+    "map": {
+      "view": "View Station Map"
+    },
+    "incidents": {
+      "view": "View Incidents",
+      "create": "Report Incidents",
+      "edit": "Edit Incidents",
+      "resolve": "Resolve Incidents",
+      "delete": "Delete Incidents"
+    },
+    "settings": {
+      "view": "View Settings",
+      "edit": "Change Settings"
+    }
+  },
+  "settings": {
+    "subtitle": "System Configuration · Preferences",
+    "languageHint": "Localization settings",
+    "activeLanguage": "Active Language",
+    "appearance": "Appearance",
+    "appearanceHint": "Customize the look and feel",
+    "theme": "Color Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "notifications": "Notifications",
+    "notificationsHint": "Real-time notification preferences",
+    "realtime": "Real-time Updates",
+    "realtimeHint": "Receive notifications via SSE when data changes",
+    "enabled": "ENABLED",
+    "about": "About",
+    "aboutHint": "System information",
+    "version": "VERSION",
+    "database": "DATABASE",
+    "auth": "AUTH",
+    "tests": "E2E TESTS",
+    "testsValue": "Playwright, on every pull request"
+  },
+  "changelog": {
+    "subtitle": "Release History",
+    "latest": "LATEST"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search pages, stations...",
+    "pages": "Pages",
+    "none": "No results found."
+  },
+  "shortcuts": {
+    "title": "Keyboard Shortcuts",
+    "search": "Search pages and stations",
+    "show": "Show keyboard shortcuts"
+  },
+  "notifications": {
+    "none": "No notifications yet"
+  },
+  "tour": {
+    "sidebar": "Navigate between pages using the sidebar menu.",
+    "search": "Search pages and stations with ⌘K.",
+    "notifications": "Real-time notifications appear here.",
+    "language": "Switch between English and Indonesian.",
+    "theme": "Toggle light and dark mode.",
+    "user": "Access profile and logout.",
+    "back": "Back",
+    "close": "Close",
+    "last": "Last",
+    "next": "Next",
+    "skip": "Skip"
+  },
+  "report": {
+    "title": "MRT Station Dashboard - Demo Report",
+    "generated": "Generated: {{time}}",
+    "overview": "Overview",
+    "metric": "Metric",
+    "value": "Value",
+    "maintenanceStations": "Maintenance Stations",
+    "inactiveStations": "Inactive Stations",
+    "delayedSchedules": "Delayed Schedules",
+    "cancelledSchedules": "Cancelled Schedules",
+    "from": "From",
+    "to": "To",
+    "departure": "Departure",
+    "arrival": "Arrival",
+    "day": "Day"
   }
 }

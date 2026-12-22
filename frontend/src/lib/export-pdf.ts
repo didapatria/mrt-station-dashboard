@@ -1,6 +1,7 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import i18n from "@/i18n";
+import { dateLocale } from "@/lib/format";
 import type { Station, Schedule } from "@/types";
 import type { DashboardStats } from "@/services/dashboard.service";
 
@@ -9,8 +10,9 @@ export function exportDashboardPDF(
   stations: Station[],
   schedules: Schedule[],
 ) {
+  const { t } = i18n;
   const doc = new jsPDF();
-  const now = new Date().toLocaleDateString("en-US", {
+  const now = new Date().toLocaleDateString(dateLocale(), {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -21,33 +23,33 @@ export function exportDashboardPDF(
   // Title
   doc.setFontSize(20);
   doc.setFont("helvetica", "bold");
-  doc.text("MRT Station Dashboard - Demo Report", 14, 22);
+  doc.text(t("report.title"), 14, 22);
 
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
   doc.setTextColor(100);
-  doc.text(`Generated: ${now}`, 14, 30);
-  doc.text(i18n.t("common.disclaimer"), 14, 36);
+  doc.text(t("report.generated", { time: now }), 14, 30);
+  doc.text(t("common.disclaimer"), 14, 36);
 
   // Stats
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(0);
-  doc.text("Overview", 14, 44);
+  doc.text(t("report.overview"), 14, 44);
 
   autoTable(doc, {
     startY: 48,
-    head: [["Metric", "Value"]],
+    head: [[t("report.metric"), t("report.value")]],
     body: [
-      ["Total Stations", String(stats.totalStations)],
-      ["Active Stations", String(stats.activeStations)],
-      ["Maintenance Stations", String(stats.maintenanceStations)],
-      ["Inactive Stations", String(stats.inactiveStations)],
-      ["Total Schedules", String(stats.totalSchedules)],
-      ["Active Schedules", String(stats.activeSchedules)],
-      ["Delayed Schedules", String(stats.delayedSchedules)],
-      ["Cancelled Schedules", String(stats.cancelledSchedules)],
-      ["Total Users", String(stats.totalUsers)],
+      [t("dashboard.totalStations"), String(stats.totalStations)],
+      [t("dashboard.activeStations"), String(stats.activeStations)],
+      [t("report.maintenanceStations"), String(stats.maintenanceStations)],
+      [t("report.inactiveStations"), String(stats.inactiveStations)],
+      [t("dashboard.totalSchedules"), String(stats.totalSchedules)],
+      [t("dashboard.activeSchedules"), String(stats.activeSchedules)],
+      [t("report.delayedSchedules"), String(stats.delayedSchedules)],
+      [t("report.cancelledSchedules"), String(stats.cancelledSchedules)],
+      [t("dashboard.totalUsers"), String(stats.totalUsers)],
     ],
     theme: "grid",
     headStyles: { fillColor: [11, 122, 130] },
@@ -60,17 +62,17 @@ export function exportDashboardPDF(
       .finalY + 12;
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
-  doc.text("Stations", 14, stationsY);
+  doc.text(t("nav.stations"), 14, stationsY);
 
   autoTable(doc, {
     startY: stationsY + 4,
-    head: [["#", "Code", "Name", "Location", "Status"]],
+    head: [["#", t("stations.code"), t("dashboard.name"), t("stations.location"), t("stations.status")]],
     body: stations.map((s, i) => [
       String(i + 1),
       s.code,
       s.name,
       s.location,
-      s.status,
+      t(`status.${s.status}`),
     ]),
     theme: "grid",
     headStyles: { fillColor: [11, 122, 130] },
@@ -86,11 +88,19 @@ export function exportDashboardPDF(
 
   doc.setFontSize(14);
   doc.setFont("helvetica", "bold");
-  doc.text("Schedules", 14, sY);
+  doc.text(t("nav.schedules"), 14, sY);
 
   autoTable(doc, {
     startY: sY + 4,
-    head: [["Train", "From", "To", "Departure", "Arrival", "Day", "Status"]],
+    head: [[
+      t("dashboard.train"),
+      t("report.from"),
+      t("report.to"),
+      t("report.departure"),
+      t("report.arrival"),
+      t("report.day"),
+      t("stations.status"),
+    ]],
     body: schedules
       .slice(0, 50)
       .map((s) => [
@@ -99,8 +109,8 @@ export function exportDashboardPDF(
         s.arrivalStation?.code || s.arrivalStationId,
         s.departureTime,
         s.arrivalTime,
-        s.dayType,
-        s.status,
+        t(`dayType.${s.dayType}`),
+        t(`status.${s.status}`),
       ]),
     theme: "grid",
     headStyles: { fillColor: [11, 122, 130] },

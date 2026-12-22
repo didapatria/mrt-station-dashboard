@@ -1,34 +1,15 @@
+import type { ParseKeys, TFunction } from "i18next";
+
 export type Permission = string;
 
-export const PERMISSION_LABELS: Record<string, string> = {
-  "stations.view": "View Stations",
-  "stations.create": "Create Stations",
-  "stations.edit": "Edit Stations",
-  "stations.delete": "Delete Stations",
-  "schedules.view": "View Schedules",
-  "schedules.create": "Create Schedules",
-  "schedules.edit": "Edit Schedules",
-  "schedules.delete": "Delete Schedules",
-  "users.view": "View Users",
-  "users.edit_role": "Change User Roles",
-  "users.delete": "Delete Users",
-  "activity_logs.view": "View Activity Logs",
-  "dashboard.view": "View Dashboard",
-  "dashboard.export": "Export Reports (CSV/PDF)",
-  "map.view": "View Station Map",
-  "incidents.view": "View Incidents",
-  "incidents.create": "Report Incidents",
-  "incidents.edit": "Edit Incidents",
-  "incidents.resolve": "Resolve Incidents",
-  "incidents.delete": "Delete Incidents",
-  "settings.view": "View Settings",
-  "settings.edit": "Change Settings",
-};
+/** A permission the texts do not know yet shows its own name. */
+export const permissionLabel = (t: TFunction, permission: Permission): string =>
+  t(`permissionLabels.${permission}` as "permissionLabels.map.view", { defaultValue: permission });
 
-export const PERMISSION_GROUPS = [
-  { group: "Dashboard", permissions: ["dashboard.view", "dashboard.export"] },
+export const PERMISSION_GROUPS: { labelKey: ParseKeys; permissions: Permission[] }[] = [
+  { labelKey: "nav.dashboard", permissions: ["dashboard.view", "dashboard.export"] },
   {
-    group: "Stations",
+    labelKey: "nav.stations",
     permissions: [
       "stations.view",
       "stations.create",
@@ -37,7 +18,7 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
-    group: "Schedules",
+    labelKey: "nav.schedules",
     permissions: [
       "schedules.view",
       "schedules.create",
@@ -46,7 +27,7 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
-    group: "Incidents",
+    labelKey: "nav.incidents",
     permissions: [
       "incidents.view",
       "incidents.create",
@@ -56,10 +37,10 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
-    group: "Users",
+    labelKey: "nav.users",
     permissions: ["users.view", "users.edit_role", "users.delete"],
   },
-  { group: "Activity Logs", permissions: ["activity_logs.view"] },
-  { group: "Map", permissions: ["map.view"] },
-  { group: "Settings", permissions: ["settings.view", "settings.edit"] },
+  { labelKey: "nav.activityLog", permissions: ["activity_logs.view"] },
+  { labelKey: "nav.stationMap", permissions: ["map.view"] },
+  { labelKey: "nav.settings", permissions: ["settings.view", "settings.edit"] },
 ];

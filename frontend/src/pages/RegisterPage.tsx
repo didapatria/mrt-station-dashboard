@@ -3,24 +3,25 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { useAccessOptions, useRegister, useGoogleLogin } from "@/hooks/use-auth";
 import { Eye, EyeOff, Train } from "lucide-react";
 
-const registerSchema = z
+const registerSchema = (t: TFunction) => z
   .object({
-    name: z.string().min(2, "Name must be at least 2 characters"),
-    email: z.string().email("Invalid email address"),
-    password: z.string().min(12, "Password must be at least 12 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    name: z.string().min(2, t("validation.name")),
+    email: z.string().email(t("validation.email")),
+    password: z.string().min(12, t("validation.passwordLength")),
+    confirmPassword: z.string().min(1, t("validation.passwordConfirm")),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
+    message: t("validation.passwordMatch"),
     path: ["confirmPassword"],
   });
 
-type RegisterFormData = z.infer<typeof registerSchema>;
+type RegisterFormData = z.infer<ReturnType<typeof registerSchema>>;
 
 export default function RegisterPage() {
   const { t } = useTranslation();
@@ -35,7 +36,7 @@ export default function RegisterPage() {
     handleSubmit,
     formState: { errors },
   } = useForm<RegisterFormData>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(registerSchema(t)),
   });
 
   const onSubmit = async (data: RegisterFormData) => {
@@ -116,7 +117,7 @@ export default function RegisterPage() {
           </label>
           <input
             id="name"
-            placeholder="Enter your name"
+            placeholder={t("auth.namePlaceholder")}
             className="auth-input"
             {...register("name")}
           />
@@ -151,7 +152,7 @@ export default function RegisterPage() {
             <input
               id="password"
               type={showPassword ? "text" : "password"}
-              placeholder="Min. 12 characters"
+              placeholder={t("auth.passwordPlaceholder")}
               className="auth-input pr-10.5"
               {...register("password")}
             />
@@ -172,12 +173,12 @@ export default function RegisterPage() {
         {/* Confirm password */}
         <div className="mb-9">
           <label className="auth-label" htmlFor="confirmPassword">
-            {t("auth.confirmPassword") || "Confirm Password"}
+            {t("auth.confirmPassword")}
           </label>
           <input
             id="confirmPassword"
             type="password"
-            placeholder="Re-enter your password"
+            placeholder={t("auth.confirmPlaceholder")}
             className="auth-input"
             {...register("confirmPassword")}
           />
@@ -193,7 +194,7 @@ export default function RegisterPage() {
         >
           {registerMutation.isPending
             ? t("auth.creatingAccount")
-            : "CREATE ACCOUNT"}
+            : t("auth.createAccount")}
         </button>
       </form>
 

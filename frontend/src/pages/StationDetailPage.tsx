@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { ArrowLeft, MapPin, Navigation, Copy, Clock } from "lucide-react";
@@ -13,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { StationMap } from "@/components/StationMap";
+import { ErrorState } from "@/components/ErrorState";
 import { useStation } from "@/hooks/use-stations";
 import { useSchedules } from "@/hooks/use-schedules";
 
@@ -40,8 +42,13 @@ export default function StationDetailPage() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: station, isLoading } = useStation(id || "");
-  const { data: schedulesData } = useSchedules({ stationId: id, limit: 50 });
+  const { data: station, isLoading, error, refetch } = useStation(id || "");
+  const {
+    data: schedulesData,
+    isLoading: schedulesLoading,
+    isLoadingError: schedulesFailed,
+    refetch: refetchSchedules,
+  } = useSchedules({ stationId: id, limit: 50 });
   const schedules = schedulesData?.schedules ?? [];
 
   if (isLoading)
@@ -51,10 +58,12 @@ export default function StationDetailPage() {
         <Skeleton className="h-64" />
       </div>
     );
+  if (!station && error && !(isAxiosError(error) && error.response?.status === 404))
+    return <ErrorState onRetry={refetch} />;
   if (!station)
     return (
       <p className="font-['Sora',sans-serif] text-muted-foreground">
-        Station not found.
+        {t("stations.notFound")}
       </p>
     );
 
@@ -87,7 +96,7 @@ export default function StationDetailPage() {
               style={{ background: led.color, boxShadow: led.shadow }}
             />
             <span className="ops-mono-data text-[11px] tracking-widest">
-              {station.status}
+              {t(`status.${station.status}`).toUpperCase()}
             </span>
           </div>
           <div className="ops-divider mt-3 mb-7" />
@@ -100,9 +109,9 @@ export default function StationDetailPage() {
             <div className="ops-card">
               <div className="ops-accent-line" />
               <div className="ops-card-header">
-                <p className="ops-card-title text-[16px]">STATION INFO</p>
+                <p className="ops-card-title text-[16px]">{t("stations.info")}</p>
                 <p className="ops-card-subtitle">
-                  Station details &amp; metadata
+                  {t("stations.infoHint")}
                 </p>
               </div>
               <div
@@ -121,7 +130,7 @@ export default function StationDetailPage() {
                 </StatCard>
 
                 <StatCard>
-                  <p className="ops-stat-label">LOCATION</p>
+                  <p className="ops-stat-label">{t("stations.location").toUpperCase()}</p>
                   <div className="flex items-start gap-1.5">
                     <MapPin
                       size={13}
@@ -143,14 +152,14 @@ export default function StationDetailPage() {
                       style={{ background: led.color, boxShadow: led.shadow }}
                     />
                     <span className="ops-mono-data text-[12px] tracking-[0.08em] text-foreground">
-                      {station.status}
+                      {t(`status.${station.status}`).toUpperCase()}
                     </span>
                   </div>
                 </StatCard>
 
                 {station.latitude && station.longitude && (
                   <StatCard>
-                    <p className="ops-stat-label mb-2">COORDINATES</p>
+                    <p className="ops-stat-label mb-2">{t("stations.coordinates").toUpperCase()}</p>
                     <div className="flex flex-col gap-1 mb-2">
                       <div className="flex items-baseline gap-1.5">
                         <span className="ops-coord-axis">LAT</span>
@@ -170,12 +179,12 @@ export default function StationDetailPage() {
                         navigator.clipboard.writeText(
                           `${station.latitude}, ${station.longitude}`,
                         );
-                        toast.success("Coordinates copied");
+                        toast.success(t("stations.coordinatesCopied"));
                       }}
                       className="ops-copy-btn"
                     >
                       <Copy size={9} />
-                      COPY
+                      {t("stations.copy")}
                     </button>
                   </StatCard>
                 )}
@@ -191,12 +200,14 @@ export default function StationDetailPage() {
                   <p className="ops-card-title text-[16px]">
                     {t("schedules.title")}
                   </p>
-                  <span className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground bg-muted rounded-lg px-1.75 py-0.5">
-                    {schedules.length} / {schedulesData?.meta?.total ?? schedules.length}
-                  </span>
+                  {schedulesData && (
+                    <span className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground bg-muted rounded-lg px-1.75 py-0.5">
+                      {schedules.length} / {schedulesData.meta?.total ?? schedules.length}
+                    </span>
+                  )}
                 </div>
                 <p className="ops-card-subtitle">
-                  Train schedules at this station
+                  {t("stations.schedulesHint")}
                 </p>
               </div>
               <Table>
@@ -217,13 +228,25 @@ export default function StationDetailPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {schedules.length === 0 ? (
+                  {schedulesLoading ? (
+                    <TableRow>
+                      <TableCell colSpan={4}>
+                        <Skeleton className="h-24" />
+                      </TableCell>
+                    </TableRow>
+                  ) : schedulesFailed ? (
+                    <TableRow>
+                      <TableCell colSpan={4}>
+                        <ErrorState onRetry={refetchSchedules} />
+                      </TableCell>
+                    </TableRow>
+                  ) : schedules.length === 0 ? (
                     <TableRow>
                       <TableCell
                         colSpan={4}
                         className="ops-mono-data text-center py-8 text-[11px] tracking-[0.08em]"
                       >
-                        NO SCHEDULES FOUND
+                        {t("stations.noSchedules")}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -251,7 +274,7 @@ export default function StationDetailPage() {
                                 }}
                               />
                               <span className="ops-mono-data text-[10px] tracking-[0.08em] text-foreground">
-                                {s.status}
+                                {t(`status.${s.status}`).toUpperCase()}
                               </span>
                             </div>
                           </TableCell>
@@ -270,7 +293,7 @@ export default function StationDetailPage() {
               <div className="ops-card">
                 <div className="ops-accent-line" />
                 <div className="ops-card-header">
-                  <p className="ops-card-title text-[16px]">MAP LOCATION</p>
+                  <p className="ops-card-title text-[16px]">{t("stations.mapLocation")}</p>
                   <p className="ops-card-subtitle">
                     {station.latitude.toFixed(4)},{" "}
                     {station.longitude.toFixed(4)}
@@ -286,12 +309,12 @@ export default function StationDetailPage() {
                   <button
                     onClick={() => {
                       navigator.clipboard.writeText(station.code);
-                      toast.success(`Copied: ${station.code}`);
+                      toast.success(t("stations.copied", { code: station.code }));
                     }}
                     className="w-full bg-[rgba(11,122,130,0.08)] border border-[rgba(11,122,130,0.2)] rounded-md py-2 px-4 cursor-pointer font-mono text-[11px] tracking-widest text-primary flex items-center justify-center gap-1.5"
                   >
                     <Navigation size={11} />
-                    COPY STATION CODE — {station.code}
+                    {t("stations.copyCode", { code: station.code })}
                   </button>
                 </div>
               </div>

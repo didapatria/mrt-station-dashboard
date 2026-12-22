@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useSearchParams, Link } from "react-router-dom";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
@@ -18,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,42 +83,39 @@ import { useThemeStore } from "@/store/theme.store";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import type { Station } from "@/types";
 
-const stationSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  code: z.string().min(2).max(10),
-  location: z.string().min(2, "Location is required"),
+const stationSchema = (t: TFunction) => z.object({
+  name: z.string().min(2, t("validation.name")),
+  code: z.string().min(2, t("validation.stationCode")).max(10, t("validation.stationCode")),
+  location: z.string().min(2, t("validation.location")),
   latitude: z.coerce.number().min(-90).max(90).optional().or(z.literal("")),
   longitude: z.coerce.number().min(-180).max(180).optional().or(z.literal("")),
   status: z.enum(["ACTIVE", "MAINTENANCE", "INACTIVE"]),
-  order: z.coerce.number().int().min(1),
+  order: z.coerce.number(t("validation.order")).int(t("validation.order")).min(1, t("validation.order")),
 });
 
-type StationFormData = z.infer<typeof stationSchema>;
+type StationFormData = z.infer<ReturnType<typeof stationSchema>>;
 
 const STATUS_DOT: Record<
   string,
-  { color: string; glow: string; label: string }
+  { color: string; glow: string }
 > = {
   ACTIVE: {
     color: "#22c55e",
     glow: "rgba(34,197,94,0.5)",
-    label: "Active",
   },
   MAINTENANCE: {
     color: "#f59e0b",
     glow: "rgba(245,158,11,0.5)",
-    label: "Maintenance",
   },
   INACTIVE: {
     color: "#ef4444",
     glow: "rgba(239,68,68,0.5)",
-    label: "Inactive",
   },
 };
 
 export default function StationsPage() {
-  usePageMeta({ title: "Stations", path: "/stations" });
   const { t } = useTranslation();
+  usePageMeta({ title: t("nav.stations"), path: "/stations" });
   const { isAdmin } = useRole();
   const { theme } = useThemeStore();
   const isDark = theme === "dark";
@@ -160,7 +159,7 @@ export default function StationsPage() {
     setPage(1);
   };
 
-  const { data, isLoading } = useStations({
+  const { data, isLoading, isLoadingError, refetch } = useStations({
     page,
     search: debouncedSearch || undefined,
     status: statusFilter !== "ALL" ? statusFilter : undefined,
@@ -192,7 +191,7 @@ export default function StationsPage() {
     control,
     formState: { errors },
   } = useForm<StationFormData>({
-    resolver: zodResolver(stationSchema) as Resolver<StationFormData>,
+    resolver: zodResolver(stationSchema(t)) as Resolver<StationFormData>,
     defaultValues: { status: "ACTIVE", order: 1 },
   });
   const watchedLatitude = useWatch({ control, name: "latitude" });
@@ -238,23 +237,23 @@ export default function StationsPage() {
           id: editingStation.id,
           data: payload,
         });
-        toast.success("Station updated successfully");
+        toast.success(t("stations.updated"));
       } else {
         await createMutation.mutateAsync(payload);
-        toast.success("Station created successfully");
+        toast.success(t("stations.created"));
       }
       setDialogOpen(false);
     } catch {
-      toast.error("Failed to save station");
+      toast.error(t("stations.saveFailed"));
     }
   };
 
   const handleExport = async () => {
     try {
       await dashboardService.exportStationsCSV();
-      toast.success("Stations exported to CSV");
+      toast.success(t("common.csvExported"));
     } catch {
-      toast.error("Failed to export");
+      toast.error(t("common.exportFailed"));
     }
   };
 
@@ -262,9 +261,9 @@ export default function StationsPage() {
     try {
       await deleteMutation.mutateAsync(id);
       setDeleteConfirm(null);
-      toast.success("Station deleted successfully");
+      toast.success(t("stations.deleted"));
     } catch {
-      toast.error("Failed to delete station");
+      toast.error(t("stations.deleteFailed"));
     }
   };
 
@@ -295,9 +294,9 @@ export default function StationsPage() {
       );
       setSelectedIds(new Set());
       setBulkDeleteOpen(false);
-      toast.success(`${selectedIds.size} stations deleted`);
+      toast.success(t("stations.bulkDeleted", { count: selectedIds.size }));
     } catch {
-      toast.error("Failed to delete some stations");
+      toast.error(t("stations.bulkDeleteFailed"));
     }
   };
 
@@ -310,15 +309,19 @@ export default function StationsPage() {
     <div className="relative">
       <PageHeader
         title={t("stations.title")}
-        subtitle={`N–S Line · Station Registry${meta ? ` · ${meta.total} entries` : ""}`}
+        subtitle={[
+          t("common.line"),
+          t("stations.registry"),
+          ...(meta ? [t("common.entries", { count: meta.total })] : []),
+        ].join(" · ")}
         right={
           <div className="flex gap-2 flex-wrap items-center">
             <ColumnToggle
               columns={[
-                { key: "order", label: "Order" },
-                { key: "location", label: "Location" },
-                { key: "coordinates", label: "Coordinates" },
-                { key: "status", label: "Status" },
+                { key: "order", label: t("stations.order") },
+                { key: "location", label: t("stations.location") },
+                { key: "coordinates", label: t("stations.coordinates") },
+                { key: "status", label: t("stations.status") },
               ]}
               isVisible={columns.isVisible}
               toggle={columns.toggle}
@@ -339,7 +342,7 @@ export default function StationsPage() {
                 onClick={() => setCsvImportOpen(true)}
                 className="ops-btn-mono"
               >
-                Import
+                {t("common.import")}
               </Button>
             )}
             {isAdmin && (
@@ -366,13 +369,13 @@ export default function StationsPage() {
 
         <Select value={statusFilter} onValueChange={handleStatusChange}>
           <SelectTrigger className="ops-btn-mono w-37 h-9">
-            <SelectValue placeholder="Status" />
+            <SelectValue placeholder={t("stations.status")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">{t("common.allStatus")}</SelectItem>
-            <SelectItem value="ACTIVE">Active</SelectItem>
-            <SelectItem value="MAINTENANCE">Maintenance</SelectItem>
-            <SelectItem value="INACTIVE">Inactive</SelectItem>
+            <SelectItem value="ACTIVE">{t("status.ACTIVE")}</SelectItem>
+            <SelectItem value="MAINTENANCE">{t("status.MAINTENANCE")}</SelectItem>
+            <SelectItem value="INACTIVE">{t("status.INACTIVE")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -400,7 +403,7 @@ export default function StationsPage() {
                         sortedStations.length > 0
                       }
                       onCheckedChange={toggleSelectAll}
-                      aria-label="Select all stations"
+                      aria-label={t("stations.selectAll")}
                     />
                   </TableHead>
                 )}
@@ -431,7 +434,7 @@ export default function StationsPage() {
                 )}
                 {columns.isVisible("coordinates") && (
                   <TableHead className="ops-table-head hidden lg:table-cell">
-                    Coords
+                    {t("stations.coords")}
                   </TableHead>
                 )}
                 {columns.isVisible("status") && (
@@ -445,7 +448,7 @@ export default function StationsPage() {
                 )}
                 {isAdmin && (
                   <TableHead className="ops-table-head text-right px-4">
-                    Actions
+                    {t("common.actions")}
                   </TableHead>
                 )}
               </TableRow>
@@ -510,7 +513,7 @@ export default function StationsPage() {
                             <Checkbox
                               checked={isSelected}
                               onCheckedChange={() => toggleSelect(station.id)}
-                              aria-label={`Select ${station.name}`}
+                              aria-label={t("stations.select", { name: station.name })}
                             />
                           </TableCell>
                         )}
@@ -584,8 +587,8 @@ export default function StationsPage() {
                                     </span>
                                   </TooltipTrigger>
                                   <TooltipContent>
-                                    Lat: {station.latitude} · Lng:{" "}
-                                    {station.longitude}
+                                    {t("stations.latitude")}: {station.latitude} ·{" "}
+                                    {t("stations.longitude")}: {station.longitude}
                                   </TooltipContent>
                                 </Tooltip>
                               </TooltipProvider>
@@ -609,7 +612,7 @@ export default function StationsPage() {
                                 }}
                               />
                               <span className="font-mono text-[10.5px] text-foreground tracking-[0.06em] uppercase">
-                                {dot.label}
+                                {t(`status.${station.status}`)}
                               </span>
                             </div>
                           </TableCell>
@@ -667,7 +670,8 @@ export default function StationsPage() {
       </motion.div>
 
       {/* Empty state */}
-      {sortedStations.length === 0 && !isLoading && (
+      {isLoadingError && <ErrorState onRetry={refetch} />}
+      {data && sortedStations.length === 0 && (
         <EmptyState
           icon={TrainFront}
           title={
@@ -713,7 +717,7 @@ export default function StationsPage() {
             }}
           >
             <span className="font-mono text-[11px] text-foreground tracking-[0.06em]">
-              {selectedIds.size} selected
+              {t("stations.selected", { count: selectedIds.size })}
             </span>
             <div className="w-px h-4.5 bg-border" />
             <button
@@ -721,7 +725,7 @@ export default function StationsPage() {
               className="flex items-center gap-1.5 rounded-md py-1.25 px-3 font-mono text-[10.5px] font-semibold text-[#ef4444] tracking-widest cursor-pointer transition-[background] duration-[0.12s] border border-[rgba(239,68,68,0.25)] bg-[rgba(239,68,68,0.1)] hover:bg-[rgba(239,68,68,0.18)]"
             >
               <Trash2 className="w-2.75 h-2.75" />
-              Delete
+              {t("common.delete")}
             </button>
             <button
               onClick={() => setSelectedIds(new Set())}
@@ -744,8 +748,8 @@ export default function StationsPage() {
             </DialogTitle>
             <DialogDescription className="font-mono text-[10.5px] tracking-[0.08em]">
               {editingStation
-                ? "Update the station details below."
-                : "Fill in the details to create a new station."}
+                ? t("stations.editHint")
+                : t("stations.createHint")}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -858,9 +862,9 @@ export default function StationsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="ACTIVE">Active</SelectItem>
-                  <SelectItem value="MAINTENANCE">Maintenance</SelectItem>
-                  <SelectItem value="INACTIVE">Inactive</SelectItem>
+                  <SelectItem value="ACTIVE">{t("status.ACTIVE")}</SelectItem>
+                  <SelectItem value="MAINTENANCE">{t("status.MAINTENANCE")}</SelectItem>
+                  <SelectItem value="INACTIVE">{t("status.INACTIVE")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>

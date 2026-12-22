@@ -130,7 +130,9 @@ React Page → TanStack Query Hook → API Service (axios) → Express Route →
 - RBAC: use `usePermission()` hook for permission-based UI, `useRole()` for role checks
 - Permissions: stored in DB (`permissions` + `role_permissions` tables), fetched via `GET /api/permissions/me` on login, stored in Zustand auth store `permissions[]`, enforced by backend adminMiddleware on CUD routes
 - `lib/permissions.ts` contains only UI labels/groups (no hardcoded role data)
-- i18n: use `t()` for all user-facing strings
+- i18n: use `t()` for all user-facing strings; `tsc`, `locales.test.ts` and ESLint fail on missing keys and hard-coded text. Zod messages: make the schema a function of `t`
+- Every query on a page needs three states: skeleton while `isLoading`, `ErrorState` with `refetch` on `isLoadingError`, `EmptyState` only when `data` is there
+- Never animate colours with Framer Motion (`whileHover`): the inline style it leaves survives a change of theme. Use Tailwind `hover:`
 - Use inline styles for flex layouts to prevent linter issues
 - Fonts: Sora (body), Bebas Neue (`font-display` class), JetBrains Mono (`font-mono`) — loaded via Google Fonts in index.html
 - Accent: neutral teal `#0b7a82`. Dark mode: `oklch(0.115 0.022 200)` bg, `oklch(0.152 0.02 200)` card, `oklch(0.09 0.022 200)` sidebar

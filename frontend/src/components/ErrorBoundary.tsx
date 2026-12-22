@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import i18n from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -32,10 +33,10 @@ export class ErrorBoundary extends Component<Props, State> {
                 <AlertTriangle className="h-7 w-7 text-destructive" />
               </div>
               <h2 className="text-lg font-semibold mb-1">
-                Something went wrong
+                {i18n.t("errors.crashTitle")}
               </h2>
               <p className="text-sm text-muted-foreground mb-4">
-                {this.state.error?.message || "An unexpected error occurred."}
+                {this.state.error?.message || i18n.t("errors.crashDescription")}
               </p>
               <Button
                 onClick={() => {
@@ -45,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 size="sm"
               >
                 <RefreshCw className="h-3.5 w-3.5 mr-2" />
-                Reload Page
+                {i18n.t("errors.reload")}
               </Button>
             </CardContent>
           </Card>

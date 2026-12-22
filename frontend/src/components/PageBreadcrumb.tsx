@@ -1,4 +1,5 @@
 import { useLocation } from "react-router-dom";
+import type { ParseKeys } from "i18next";
 import { useTranslation } from "react-i18next";
 import {
   Breadcrumb,
@@ -9,7 +10,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-const pathToKey: Record<string, string> = {
+const pathToKey: Record<string, ParseKeys> = {
   dashboard: "nav.dashboard",
   stations: "nav.stations",
   schedules: "nav.schedules",
@@ -46,7 +47,7 @@ export function PageBreadcrumb() {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <BreadcrumbPage>
-                {t(pathToKey[segments[0]] || segments[0])}
+                {pathToKey[segments[0]] ? t(pathToKey[segments[0]]) : segments[0]}
               </BreadcrumbPage>
             </BreadcrumbItem>
           </>

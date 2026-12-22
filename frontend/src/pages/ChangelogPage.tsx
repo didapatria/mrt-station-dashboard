@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { GitCommit } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { PageHeader } from "@/components/PageHeader";
 
@@ -1242,11 +1243,12 @@ function ReleaseSummary({ entries }: { entries: ChangeEntry[] }) {
 }
 
 export default function ChangelogPage() {
-  usePageMeta({ title: "Changelog", path: "/changelog" });
+  const { t } = useTranslation();
+  usePageMeta({ title: t("nav.changelog"), path: "/changelog" });
 
   return (
     <div>
-      <PageHeader title="CHANGELOG" subtitle="Release History" />
+      <PageHeader title={t("nav.changelog")} subtitle={t("changelog.subtitle")} />
 
       <style>
         {"@keyframes pulse-led { 0%,100%{opacity:1} 50%{opacity:0.6} }"}
@@ -1312,7 +1314,7 @@ export default function ChangelogPage() {
                       </span>
                       <span className="changelog-date">{release.date}</span>
                       {i === 0 && (
-                        <span className="ops-badge-latest">LATEST</span>
+                        <span className="ops-badge-latest">{t("changelog.latest")}</span>
                       )}
                     </div>
                     {release.commits.length > 0 && (

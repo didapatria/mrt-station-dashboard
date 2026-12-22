@@ -304,11 +304,11 @@ tbody tr:hover::after {
     0%,
     100% {
         opacity: 1;
-        box-shadow: 0 0 4px rgba(16, 185, 129, 0.6);
+        box-shadow: 0 0 4px color-mix(in srgb, currentColor 60%, transparent);
     }
     50% {
         opacity: 0.4;
-        box-shadow: 0 0 8px rgba(16, 185, 129, 0.2);
+        box-shadow: 0 0 8px color-mix(in srgb, currentColor 20%, transparent);
     }
 }
 @keyframes colon-blink {
@@ -334,7 +334,7 @@ tbody tr:hover::after {
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: #10b981;
+    background: currentColor;
     animation: status-pulse 2.4s ease-in-out infinite;
 }
 

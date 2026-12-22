@@ -1,6 +1,9 @@
 import { Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShieldCheck, Shield, Check, X } from "lucide-react";
+import type { UserRole } from "@/lib/tokens";
+import { ErrorState } from "@/components/ErrorState";
+import { useTranslation } from "react-i18next";
 import { PageHeader } from "@/components/PageHeader";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -11,49 +14,46 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { PERMISSION_GROUPS, PERMISSION_LABELS } from "@/lib/permissions";
+import { PERMISSION_GROUPS, permissionLabel } from "@/lib/permissions";
 import { useAllPermissions } from "@/hooks/use-permissions";
 import { useRole } from "@/hooks/use-role";
 import { usePageMeta } from "@/hooks/use-page-meta";
 
-const ROLES = ["ADMIN", "OPERATOR", "VIEWER"];
+const ROLES: UserRole[] = ["ADMIN", "OPERATOR", "VIEWER"];
 
 const ROLE_CONFIG: Record<
-  string,
+  UserRole,
   {
     accentColor: string;
     bgColor: string;
-    description: string;
     glowShadow: string;
   }
 > = {
   ADMIN: {
     accentColor: "#1c949c",
     bgColor: "rgba(28,148,156,0.1)",
-    description: "Full access to all features and management",
     glowShadow:
       "0 0 0 1px rgba(28,148,156,0.15), inset 0 1px 0 rgba(28,148,156,0.1)",
   },
   OPERATOR: {
     accentColor: "#10b981",
     bgColor: "rgba(16,185,129,0.1)",
-    description: "Reads operational data and reports incidents",
     glowShadow:
       "0 0 0 1px rgba(16,185,129,0.15), inset 0 1px 0 rgba(16,185,129,0.1)",
   },
   VIEWER: {
     accentColor: "#94a3b8",
     bgColor: "rgba(148,163,184,0.1)",
-    description: "Read-only access; every new account starts here",
     glowShadow:
       "0 0 0 1px rgba(148,163,184,0.15), inset 0 1px 0 rgba(148,163,184,0.1)",
   },
 };
 
 export default function AccessManagementPage() {
-  usePageMeta({ title: "Access Management", path: "/access", noIndex: true });
+  const { t } = useTranslation();
+  usePageMeta({ title: t("nav.accessManagement"), path: "/access", noIndex: true });
   const { isAdmin } = useRole();
-  const { data: permissions = [], isLoading } = useAllPermissions();
+  const { data: permissions = [], isLoading, isLoadingError, refetch } = useAllPermissions();
 
   if (!isAdmin) return <Navigate to="/dashboard" replace />;
 
@@ -70,15 +70,17 @@ export default function AccessManagementPage() {
     return (
       <div className="flex items-center justify-center h-64">
         <p className="font-mono text-[11px] tracking-widest text-muted-foreground">
-          LOADING PERMISSIONS...
+          {t("profile.permissionsLoading").toUpperCase()}
         </p>
       </div>
     );
   }
 
+  if (isLoadingError) return <ErrorState onRetry={refetch} />;
+
   return (
     <div>
-      <PageHeader title="ACCESS CONTROL" subtitle="RBAC · Permission Matrix" />
+      <PageHeader title={t("access.title")} subtitle={t("access.subtitle")} />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -127,10 +129,10 @@ export default function AccessManagementPage() {
                     </div>
                     <div>
                       <p className="font-display text-[18px] tracking-[0.06em] leading-none m-0">
-                        {role}
+                        {t(`role.${role}`).toUpperCase()}
                       </p>
                       <p className="font-['Sora',sans-serif] text-[12px] text-muted-foreground mt-0.75 mb-0">
-                        {cfg.description}
+                        {t(`access.about.${role}`)}
                       </p>
                     </div>
                   </div>
@@ -151,12 +153,12 @@ export default function AccessManagementPage() {
                           color: cfg.accentColor,
                         }}
                       >
-                        {PERMISSION_LABELS[perm] ?? perm}
+                        {permissionLabel(t, perm)}
                       </span>
                     ))}
                   </div>
                   <p className="font-mono text-[10px] text-muted-foreground mt-2.5 opacity-70">
-                    {rolePerms.length} permissions assigned
+                    {t("access.assigned", { count: rolePerms.length })}
                   </p>
                 </div>
               </div>
@@ -168,9 +170,9 @@ export default function AccessManagementPage() {
         <div className="ops-card">
           <div className="ops-accent-line" />
           <div className="ops-card-header flex items-baseline gap-2.5">
-            <span className="ops-card-title">PERMISSION MATRIX</span>
+            <span className="ops-card-title">{t("access.matrix")}</span>
             <span className="ops-card-subtitle">
-              Detailed comparison across modules
+              {t("access.matrixHint")}
             </span>
           </div>
 
@@ -185,8 +187,8 @@ export default function AccessManagementPage() {
               </colgroup>
               <TableHeader>
                 <TableRow className="bg-black/2">
-                  <TableHead className="ops-table-head">Module</TableHead>
-                  <TableHead className="ops-table-head">Permission</TableHead>
+                  <TableHead className="ops-table-head">{t("access.module")}</TableHead>
+                  <TableHead className="ops-table-head">{t("access.permission")}</TableHead>
                   {ROLES.map((role) => {
                     const cfg = ROLE_CONFIG[role];
                     return (
@@ -201,7 +203,7 @@ export default function AccessManagementPage() {
                           ) : (
                             <Shield className="w-3 h-3" />
                           )}
-                          {role}
+                          {t(`role.${role}`).toUpperCase()}
                         </div>
                       </TableHead>
                     );
@@ -233,11 +235,11 @@ export default function AccessManagementPage() {
                             rowSpan={group.permissions.length}
                             className="font-display text-[14px] tracking-widest uppercase align-top border-r border-border bg-black/1.5 text-muted-foreground"
                           >
-                            {group.group}
+                            {t(group.labelKey)}
                           </TableCell>
                         )}
                         <TableCell className="font-mono text-[11px]">
-                          {PERMISSION_LABELS[perm] ?? perm}
+                          {permissionLabel(t, perm)}
                         </TableCell>
                         {ROLES.map((role) => (
                           <TableCell key={role} className="text-center">

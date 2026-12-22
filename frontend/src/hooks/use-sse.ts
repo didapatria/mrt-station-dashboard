@@ -2,14 +2,15 @@ import { useEffect, useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/auth.store";
+import { activityMessage, type ActivityAction, type ActivityEntity } from "@/lib/format";
 import { useActivityFeedStore } from "@/store/activity-feed.store";
 import type { SseStatus } from "@/types";
 
 export type { SseStatus };
 
 interface ActivityEvent {
-  action: string;
-  entity: string;
+  action: ActivityAction;
+  entity: ActivityEntity;
   details: string;
   user: { name: string };
   simulated?: boolean;
@@ -37,12 +38,10 @@ export function useRealtimeNotifications(): RealtimeResult {
   const handleActivity = useCallback(
     (data: ActivityEvent) => {
       if (!data.simulated) {
-        toast.info(
-          `${data.user.name} ${data.action.toLowerCase()}d a ${data.entity}`,
-          { description: data.details },
-        );
+        const message = activityMessage(data);
+        toast.info(message, { description: data.details });
         useActivityFeedStore.getState().push({
-          message: `${data.user.name} ${data.action.toLowerCase()}d a ${data.entity}`,
+          message,
           detail: data.details,
         });
       }

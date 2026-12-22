@@ -38,7 +38,7 @@ export function useCreateIncident() {
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success(t("incidents.created"));
     },
-    onError: () => toast.error("Failed to report incident"),
+    onError: () => toast.error(t("incidents.createFailed")),
   });
 }
 
@@ -52,7 +52,7 @@ export function useUpdateIncident() {
       queryClient.invalidateQueries({ queryKey: incidentKeys.all });
       toast.success(t("incidents.updated"));
     },
-    onError: () => toast.error("Failed to update incident"),
+    onError: () => toast.error(t("incidents.updateFailed")),
   });
 }
 
@@ -66,7 +66,7 @@ export function useResolveIncident() {
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success(t("incidents.resolved"));
     },
-    onError: () => toast.error("Failed to resolve incident"),
+    onError: () => toast.error(t("incidents.resolveFailed")),
   });
 }
 
@@ -80,6 +80,6 @@ export function useDeleteIncident() {
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       toast.success(t("incidents.deleted"));
     },
-    onError: () => toast.error("Failed to delete incident"),
+    onError: () => toast.error(t("incidents.deleteFailed")),
   });
 }

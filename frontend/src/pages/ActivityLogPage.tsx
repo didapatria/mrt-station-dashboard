@@ -24,8 +24,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/EmptyState";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { useActivityLogs } from "@/hooks/use-activity-logs";
+import { dateLocale, timeAgo } from "@/lib/format";
 import { usePageMeta } from "@/hooks/use-page-meta";
 
 const ACTION_STYLES: Record<
@@ -43,9 +45,12 @@ const ENTITY_ICONS: Record<string, typeof Activity> = {
   User: Users,
 };
 
+const isRecent = (dateStr: string) =>
+  Date.now() - new Date(dateStr).getTime() < 7 * 86_400_000;
+
 export default function ActivityLogPage() {
-  usePageMeta({ title: "Activity Log", path: "/activity-log" });
   const { t } = useTranslation();
+  usePageMeta({ title: t("nav.activityLog"), path: "/activity-log" });
   const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
   const [entityFilter, setEntityFilter] = useState<string>(
@@ -64,7 +69,7 @@ export default function ActivityLogPage() {
     setPage(1);
   };
 
-  const { data, isLoading } = useActivityLogs({
+  const { data, isLoading, isLoadingError, refetch } = useActivityLogs({
     page,
     entity: entityFilter !== "ALL" ? entityFilter : undefined,
     limit: 20,
@@ -73,23 +78,8 @@ export default function ActivityLogPage() {
   const logs = data?.logs ?? [];
   const meta = data?.meta ?? null;
 
-  const formatRelative = (dateStr: string) => {
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
-
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays < 7) return `${diffDays}d ago`;
-    return null;
-  };
-
   const formatAbsolute = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString("id-ID", {
+    return new Date(dateStr).toLocaleDateString(dateLocale(), {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -118,7 +108,7 @@ export default function ActivityLogPage() {
           a.download = "activity-log.csv";
           a.click();
           URL.revokeObjectURL(url);
-          toast.success("Activity log exported");
+          toast.success(t("activity.exported"));
         }}
       >
         <Download className="h-4 w-4 mr-2" />
@@ -126,12 +116,12 @@ export default function ActivityLogPage() {
       </Button>
       <Select value={entityFilter} onValueChange={handleEntityFilterChange}>
         <SelectTrigger className="w-40">
-          <SelectValue placeholder="Filter by type" />
+          <SelectValue placeholder={t("activity.filter")} />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">{t("activity.allTypes")}</SelectItem>
-          <SelectItem value="Station">Stations</SelectItem>
-          <SelectItem value="Schedule">Schedules</SelectItem>
+          <SelectItem value="Station">{t("nav.stations")}</SelectItem>
+          <SelectItem value="Schedule">{t("nav.schedules")}</SelectItem>
         </SelectContent>
       </Select>
     </div>
@@ -140,8 +130,11 @@ export default function ActivityLogPage() {
   return (
     <div>
       <PageHeader
-        title="ACTIVITY LOG"
-        subtitle={`Audit Trail · System Events · ${meta?.total ?? logs.length} entries`}
+        title={t("activity.title")}
+        subtitle={[
+          t("activity.audit"),
+          ...(data ? [t("common.entries", { count: meta?.total ?? logs.length })] : []),
+        ].join(" · ")}
         right={filterExportRight}
       />
 
@@ -156,8 +149,8 @@ export default function ActivityLogPage() {
 
           {/* Card section header */}
           <div className="ops-card-header flex items-baseline gap-2.5">
-            <span className="ops-card-title">EVENTS</span>
-            <span className="ops-card-subtitle mt-0">Most Recent First</span>
+            <span className="ops-card-title">{t("activity.events")}</span>
+            <span className="ops-card-subtitle mt-0">{t("activity.newestFirst")}</span>
           </div>
 
           {isLoading ? (
@@ -193,7 +186,6 @@ export default function ActivityLogPage() {
                   ENTITY_ICONS[log.entity as keyof typeof ENTITY_ICONS] ??
                   Activity;
 
-                const relative = formatRelative(log.createdAt);
                 const absolute = formatAbsolute(log.createdAt);
 
                 return (
@@ -219,13 +211,11 @@ export default function ActivityLogPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-[13px] font-medium">
-                          {log.action.charAt(0) +
-                            log.action.slice(1).toLowerCase()}
-                          d a
+                          {t(`activity.did.${log.action}`)}
                         </span>
                         <span className="ops-entity-chip">
                           <EntityIcon className="w-2.25 h-2.25" />
-                          {log.entity}
+                          {t(`entity.${log.entity}`)}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.75 flex-wrap">
@@ -243,9 +233,9 @@ export default function ActivityLogPage() {
                     {/* Timestamp */}
                     <div className="flex flex-col items-end gap-0.5 shrink-0 mt-0.5">
                       <span className="ops-mono-xs opacity-70 whitespace-nowrap">
-                        {relative ?? absolute}
+                        {isRecent(log.createdAt) ? timeAgo(log.createdAt) : absolute}
                       </span>
-                      {relative && (
+                      {isRecent(log.createdAt) && (
                         <span className="ops-mono-xs text-[9px] opacity-35 whitespace-nowrap">
                           {absolute}
                         </span>
@@ -259,7 +249,8 @@ export default function ActivityLogPage() {
         </div>
       </motion.div>
 
-      {logs.length === 0 && !isLoading && (
+      {isLoadingError && <ErrorState onRetry={refetch} />}
+      {data && logs.length === 0 && (
         <EmptyState
           icon={Activity}
           title={t("activity.noActivity")}
