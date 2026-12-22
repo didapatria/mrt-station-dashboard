@@ -190,7 +190,8 @@ jobs:
           CORS_ORIGIN: http://localhost:5173
           DEMO_LOGIN: "true"
           GOOGLE_CLIENT_ID: e2e
-        run: npm run dev &
+        # To a file: in a container the pipe of a step closes with the step, and the next line of the log would end the server.
+        run: npm run dev > /tmp/backend.log 2>&1 &
 
       - name: Install frontend dependencies
         working-directory: frontend
@@ -198,7 +199,7 @@ jobs:
 
       - name: Start frontend
         working-directory: frontend
-        run: npm run dev &
+        run: npm run dev > /tmp/frontend.log 2>&1 &
 
       - name: Wait for services
         run: |
@@ -215,6 +216,10 @@ jobs:
 
       - name: Run E2E tests
         run: npx playwright test --shard=${{ matrix.shard }}/4
+
+      - name: Logs of the servers
+        if: failure()
+        run: tail -n 100 /tmp/backend.log /tmp/frontend.log
 
       - name: Upload Playwright report artifact
         uses: actions/upload-artifact@v7
