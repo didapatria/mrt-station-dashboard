@@ -10,7 +10,7 @@ Full-stack web application for managing the stations and schedules of a simulate
 - Build: `npm run build`
 - Start: `npm start`
 - Database migrate: `npx prisma migrate dev`
-- Database seed: `npm run seed`
+- Database seed: `npm run seed` (no default passwords; new random one for an account: `npm run account -- <email> [ROLE]`)
 - Database reset + seed: `npm run db:fresh:seed` (like Laravel migrate:fresh --seed)
 - Database reset only: `npm run db:fresh`
 - Generate Prisma client: `npx prisma generate`
@@ -125,6 +125,7 @@ React Page → TanStack Query Hook → API Service (axios) → Express Route →
 - Backend controllers are thin — business logic goes in services
 - Server state uses TanStack Query hooks, not Zustand
 - Mutations use `useMutation` with `queryClient.invalidateQueries`
+- Roles: `VIEWER` (read-only, every new account), `OPERATOR` (reports incidents), `ADMIN`. The API checks them with `operatorMiddleware` and `adminMiddleware`
 - RBAC: use `usePermission()` hook for permission-based UI, `useRole()` for role checks
 - Permissions: stored in DB (`permissions` + `role_permissions` tables), fetched via `GET /api/permissions/me` on login, stored in Zustand auth store `permissions[]`, enforced by backend adminMiddleware on CUD routes
 - `lib/permissions.ts` contains only UI labels/groups (no hardcoded role data)

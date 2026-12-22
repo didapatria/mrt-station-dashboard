@@ -257,14 +257,17 @@ npm run dev
 # Open http://localhost:5173
 ```
 
-### Demo Credentials
+### Accounts
 
-Only for local development. With `NODE_ENV=production` the seed refuses to run without `SEED_ADMIN_PASSWORD` and `SEED_OPERATOR_PASSWORD`.
+The seed makes `admin@example.com` and `operator@example.com`. There are no default passwords: set `SEED_ADMIN_PASSWORD` and `SEED_OPERATOR_PASSWORD` (12 characters or more) in `backend/.env` before the first seed, or give an account a new random password at any time. It is shown once:
 
+```bash
+cd backend
+npm run account -- admin@example.com           # in the container: node dist/scripts/account.js admin@example.com
+npm run account -- you@example.com ADMIN       # makes the account if it does not exist
 ```
-Admin:    admin@example.com / admin123
-Operator: operator@example.com / operator123
-```
+
+Everybody who signs up starts as `VIEWER` and can only read. An admin promotes on the Users page. Accounts with a password shorter than 12 characters, which includes every default published in earlier versions, cannot sign in until they get a new one with the command above.
 
 ## API Endpoints
 
