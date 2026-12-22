@@ -106,12 +106,10 @@ export default function ActivityLogPage() {
         onClick={() => {
           const csv = [
             "Time,User,Action,Entity,Details",
-            ...logs
-              .map(
-                (l) =>
-                  `${l.createdAt},${l.user.name},${l.action},${l.entity},"${l.details || ""}"`,
-              )
-              .join("\n"),
+            ...logs.map(
+              (l) =>
+                `${l.createdAt},${l.user.name},${l.action},${l.entity},"${l.details || ""}"`,
+            ),
           ].join("\n");
           const blob = new Blob([csv], { type: "text/csv" });
           const url = URL.createObjectURL(blob);

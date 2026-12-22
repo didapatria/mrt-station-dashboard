@@ -239,7 +239,7 @@ export default function CommandCenterPage() {
         initial={{ opacity: 0, y: -6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
-        className="flex items-center justify-between px-6 py-4 border-b border-border mb-5"
+        className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border mb-5"
       >
         <div>
           <div className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase mb-1">
@@ -271,8 +271,7 @@ export default function CommandCenterPage() {
 
       {/* ── Three-panel body ────────────────────────────────────── */}
       <div
-        className="grid gap-6"
-        style={{ gridTemplateColumns: "220px 1fr 260px" }}
+        className="grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_260px]"
       >
         {/* Left: System status */}
         <div>
@@ -316,7 +315,7 @@ export default function CommandCenterPage() {
         </div>
 
         {/* Right: Activity feed */}
-        <div aria-live="polite">
+        <div aria-live="polite" className="lg:col-span-2 xl:col-span-1">
           <ActivityFeed events={feedEvents} />
         </div>
       </div>

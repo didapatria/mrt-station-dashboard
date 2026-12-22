@@ -51,7 +51,7 @@ function StationCard({
   }
 
   const led = statusLED(station.status);
-  const schedulesWin = scheduleCount >= otherScheduleCount;
+  const schedulesWin = scheduleCount > otherScheduleCount;
 
   const rows: {
     icon: React.ReactNode;
@@ -169,17 +169,17 @@ export default function StationComparePage() {
 
   const { data: leftSchedules } = useSchedules({
     stationId: leftId || undefined,
-    limit: 100,
+    limit: 1,
   });
   const { data: rightSchedules } = useSchedules({
     stationId: rightId || undefined,
-    limit: 100,
+    limit: 1,
   });
 
   const left = stations.find((s) => s.id === leftId);
   const right = stations.find((s) => s.id === rightId);
-  const leftCount = leftSchedules?.schedules?.length ?? 0;
-  const rightCount = rightSchedules?.schedules?.length ?? 0;
+  const leftCount = leftSchedules?.meta?.total ?? 0;
+  const rightCount = rightSchedules?.meta?.total ?? 0;
 
   return (
     <div>
@@ -197,13 +197,12 @@ export default function StationComparePage() {
           <div className="ops-accent-line" />
           <div className="p-[20px_24px]">
             <div
-              className="grid items-center gap-4"
-              style={{ gridTemplateColumns: "1fr auto 1fr" }}
+              className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
             >
               <div>
                 <p className="ops-table-head mb-2">Station A</p>
                 <Select value={leftId} onValueChange={setLeftId}>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select station" />
                   </SelectTrigger>
                   <SelectContent>
@@ -216,7 +215,7 @@ export default function StationComparePage() {
                 </Select>
               </div>
 
-              <div className="flex flex-col items-center gap-1 shrink-0 pt-5">
+              <div className="flex flex-col items-center gap-1 shrink-0 sm:pt-5">
                 <div className="w-px h-5 bg-[rgba(28,148,156,0.3)]" />
                 <span className="font-display text-[22px] text-[rgba(148,163,184,0.4)] tracking-widest">
                   VS
@@ -227,7 +226,7 @@ export default function StationComparePage() {
               <div>
                 <p className="ops-table-head mb-2">Station B</p>
                 <Select value={rightId} onValueChange={setRightId}>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select station" />
                   </SelectTrigger>
                   <SelectContent>
@@ -244,7 +243,7 @@ export default function StationComparePage() {
         </div>
 
         {/* Comparison cards */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-2 gap-4">
           <StationCard
             station={left}
             scheduleCount={leftCount}

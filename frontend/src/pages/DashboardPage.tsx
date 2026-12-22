@@ -44,7 +44,6 @@ import { useSystemStatus } from "@/hooks/use-system-status";
 import { dashboardService } from "@/services/dashboard.service";
 import { useAuthStore } from "@/store/auth.store";
 import { useThemeStore } from "@/store/theme.store";
-import { exportDashboardPDF } from "@/lib/export-pdf";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { OperationsStatusBanner } from "@/components/OperationsStatusBanner";
 
@@ -311,7 +310,10 @@ export default function DashboardPage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => exportDashboardPDF(stats, stations, schedules)}
+              onClick={async () => {
+                const { exportDashboardPDF } = await import("@/lib/export-pdf");
+                exportDashboardPDF(stats, stations, schedules);
+              }}
               className="ops-btn-mono"
             >
               <FileText className="h-3.5 w-3.5 mr-1.5" />
@@ -364,7 +366,7 @@ export default function DashboardPage() {
               <motion.div
                 key={stat.title}
                 variants={fadeUp}
-                className="bg-card relative p-[22px_24px] overflow-hidden cursor-default transition-[background] duration-150 ease-linear"
+                className="bg-card relative md:last:col-span-2 lg:last:col-span-3 p-[22px_24px] overflow-hidden cursor-default transition-[background] duration-150 ease-linear"
                 style={{
                   borderRadius: isFirst
                     ? "11px 0 0 0"
@@ -429,33 +431,31 @@ export default function DashboardPage() {
             {
               title: `${t("dashboard.totalStations")} Breakdown`,
               data: [
-                { name: "Active", value: stats.activeStations },
-                { name: "Maintenance", value: stats.maintenanceStations },
-                { name: "Inactive", value: stats.inactiveStations },
+                { name: "Active", value: stats.activeStations, color: "#22c55e" },
+                { name: "Maintenance", value: stats.maintenanceStations, color: "#f59e0b" },
+                { name: "Inactive", value: stats.inactiveStations, color: "#ef4444" },
               ].filter((d) => d.value > 0),
-              colors: ["#22c55e", "#f59e0b", "#ef4444"],
             },
             {
               title: `${t("dashboard.totalSchedules")} Breakdown`,
               data: [
-                { name: "Active", value: stats.activeSchedules },
-                { name: "Delayed", value: stats.delayedSchedules },
-                { name: "Cancelled", value: stats.cancelledSchedules },
+                { name: "Active", value: stats.activeSchedules, color: "#1c949c" },
+                { name: "Delayed", value: stats.delayedSchedules, color: "#f59e0b" },
+                { name: "Cancelled", value: stats.cancelledSchedules, color: "#ef4444" },
               ].filter((d) => d.value > 0),
-              colors: ["#1c949c", "#f59e0b", "#ef4444"],
             },
-          ].map(({ title, data, colors }) => (
+          ].map(({ title, data }) => (
             <div key={title} className="ops-card">
               {/* Top accent gradient line */}
               <div className="ops-accent-line" />
-              <div className="ops-card-header flex items-center justify-between">
+              <div className="ops-card-header flex flex-wrap items-center justify-between gap-2">
                 <h3 className="ops-card-title">{title}</h3>
                 <div className="flex gap-3">
-                  {data.map((d, i) => (
+                  {data.map((d) => (
                     <div key={d.name} className="flex items-center gap-1.25">
                       <div
                         className="w-1.75 h-1.75 rounded-full shrink-0"
-                        style={{ background: colors[i] }}
+                        style={{ background: d.color }}
                       />
                       <span className="font-mono text-[9.5px] text-muted-foreground tracking-[0.06em]">
                         {d.name}
@@ -477,8 +477,8 @@ export default function DashboardPage() {
                       dataKey="value"
                       strokeWidth={0}
                     >
-                      {data.map((_, i) => (
-                        <Cell key={i} fill={colors[i]} opacity={0.88} />
+                      {data.map((d) => (
+                        <Cell key={d.name} fill={d.color} opacity={0.88} />
                       ))}
                     </Pie>
                     <RechartsTooltip
@@ -512,7 +512,7 @@ export default function DashboardPage() {
                   {t("dashboard.schedulesPerHour")}
                 </p>
               </div>
-              <div className="flex items-center gap-1.5 bg-muted rounded-md px-2.5 py-1.25">
+              <div className="flex shrink-0 items-center gap-1.5 bg-muted rounded-md px-2.5 py-1.25">
                 <TrendingUp className="w-3 h-3 text-muted-foreground" />
                 <span className="font-mono text-[10.5px] text-muted-foreground tracking-[0.06em]">
                   {hourlyData.reduce((a, b) => a + b.count, 0)} total

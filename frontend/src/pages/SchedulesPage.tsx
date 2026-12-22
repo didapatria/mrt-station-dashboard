@@ -148,6 +148,7 @@ export default function SchedulesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [view, setView] = useState("table");
 
   const debouncedSearch = useDebounce(search, 300);
 
@@ -175,12 +176,14 @@ export default function SchedulesPage() {
     setPage(1);
   };
 
+  // The timeline shows a whole day, so it needs more than one page of the table.
+  const isTimeline = view === "calendar";
   const { data, isLoading } = useSchedules({
-    page,
+    page: isTimeline ? 1 : page,
     search: debouncedSearch || undefined,
     dayType: dayTypeFilter !== "ALL" ? dayTypeFilter : undefined,
     status: statusFilter !== "ALL" ? statusFilter : undefined,
-    limit: 15,
+    limit: isTimeline ? 200 : 15,
   });
 
   const schedules = data?.schedules ?? [];
@@ -341,7 +344,7 @@ export default function SchedulesPage() {
       </div>
 
       {/* Schedules View */}
-      <Tabs defaultValue="table" className="mb-4">
+      <Tabs value={view} onValueChange={setView} className="mb-4">
         <TabsList>
           <TabsTrigger value="table" className="ops-btn-mono tracking-widest">
             TABLE
@@ -554,7 +557,7 @@ export default function SchedulesPage() {
         />
       )}
 
-      {meta && meta.totalPages > 1 && (
+      {!isTimeline && meta && meta.totalPages > 1 && (
         <Pagination
           page={page}
           totalPages={meta.totalPages}

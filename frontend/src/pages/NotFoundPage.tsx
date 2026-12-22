@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Disclaimer } from "@/components/Disclaimer";
 
 export default function NotFoundPage() {
   const { t } = useTranslation();
@@ -49,6 +50,7 @@ export default function NotFoundPage() {
           </button>
         </div>
       </div>
+      <Disclaimer className="fixed bottom-0 inset-x-0" />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Outlet, Navigate } from "react-router-dom";
 import { useAuthStore } from "@/store/auth.store";
 import { useThemeStore } from "@/store/theme.store";
 import { motion } from "framer-motion";
+import { Train } from "lucide-react";
 import { useState, useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Disclaimer } from "@/components/Disclaimer";
@@ -148,19 +149,7 @@ export default function AuthLayout() {
                   boxShadow: `0 0 18px rgba(11,122,130,${isDark ? "0.4" : "0.25"})`,
                 }}
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="white"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="7" />
-                  <path d="M12 2v20" />
-                </svg>
+                <Train className="w-3.5 h-3.5 text-white" />
               </div>
               <span
                 className="font-mono text-[10px] font-semibold tracking-[0.18em] uppercase"
