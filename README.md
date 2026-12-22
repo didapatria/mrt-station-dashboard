@@ -261,7 +261,7 @@ The seed makes `admin@example.com` and `operator@example.com`. There are no defa
 ```bash
 cd backend
 npm run account -- admin@example.com           # in the container: node dist/scripts/account.js admin@example.com
-npm run account -- you@example.com ADMIN       # makes the account if it does not exist
+npm run account -- you@example.com ADMIN       # makes the account, or promotes it
 ```
 
 Everybody who signs up starts as `VIEWER` and can only read. An admin promotes on the Users page. Accounts with a password shorter than 12 characters, which includes every default published in earlier versions, cannot sign in until they get a new one with the command above.

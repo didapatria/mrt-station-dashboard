@@ -39,6 +39,13 @@ updates:
       security:
         applies-to: security-updates
         patterns: ["*"]
+    ignore:
+      # Remove when typescript-eslint supports TypeScript 7 (its peer range is below 6.1 today).
+      - dependency-name: typescript
+        versions: [">=7"]
+      # Remove when Vitest is on version 5, which jest-dom 8 needs.
+      - dependency-name: "@testing-library/jest-dom"
+        versions: [">=8"]
   - package-ecosystem: docker
     directory: /backend
     schedule:
