@@ -91,7 +91,7 @@ test.describe("Profile Page", () => {
 
     await page.getByRole("tab", { name: /infra/i }).click();
     await expect(
-      page.locator("text=/Fly.io|Vercel|Docker/").first(),
+      page.locator("text=/GHCR|Docker/").first(),
     ).toBeVisible();
 
     await page.getByRole("tab", { name: /testing/i }).click();

@@ -5,14 +5,14 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  # Nothing is deployed on push. Pick a target by hand.
+  # The E2E report goes to GitHub Pages only by hand.
   workflow_dispatch:
     inputs:
       deploy:
         description: What to deploy
         type: choice
         default: none
-        options: [none, report, backend, frontend]
+        options: [none, report]
 
 permissions:
   contents: read
@@ -257,49 +257,6 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
-
-  deploy-backend:
-    name: Deploy Backend to Fly.io
-    runs-on: ubuntu-latest
-    needs: [backend, e2e]
-    if: github.ref == 'refs/heads/main' && inputs.deploy == 'backend'
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: superfly/flyctl-actions/setup-flyctl@1.6
-
-      - name: Verify Fly Auth
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: flyctl auth whoami
-
-      - name: Deploy to Fly.io
-        working-directory: backend
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-        run: flyctl deploy --remote-only --app mrt-station-backend
-
-  deploy-frontend:
-    name: Deploy Frontend to Vercel
-    runs-on: ubuntu-latest
-    needs: [frontend, e2e]
-    if: github.ref == 'refs/heads/main' && inputs.deploy == 'frontend'
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-
-      - name: Deploy to Vercel
-        working-directory: frontend
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: npx vercel --prod --token $VERCEL_TOKEN
 
   docker:
     name: Docker Build
