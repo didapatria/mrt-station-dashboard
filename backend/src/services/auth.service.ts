@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../config/prisma";
 import { OAuth2Client } from "google-auth-library";
 import { MIN_PASSWORD_LENGTH, RegisterInput, LoginInput } from "../validators/auth.validator";
 import { signToken } from "../config/jwt";
@@ -14,8 +14,6 @@ function getGoogleClient() {
   }
   return googleClient;
 }
-
-const prisma = new PrismaClient();
 
 const LOWEST_ROLE = "VIEWER";
 

@@ -1,8 +1,7 @@
 import { Router, Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../config/prisma";
 import { authMiddleware } from "../middlewares/auth.middleware";
 
-const prisma = new PrismaClient();
 export const exportRouter = Router();
 
 exportRouter.use(authMiddleware);

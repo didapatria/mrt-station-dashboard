@@ -1,14 +1,10 @@
 // Makes an account, or gives an existing one a new password (and role): npm run account -- <email> [ADMIN|OPERATOR|VIEWER]
 // The password is random and shown once, here. Its owner can change it on the profile page.
 import bcrypt from "bcryptjs";
-import dotenv from "dotenv";
 import { randomBytes } from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../config/prisma";
 import { userService } from "../services/user.service";
 import { registerSchema, updateRoleSchema } from "../validators/auth.validator";
-
-dotenv.config({ quiet: true });
-const prisma = new PrismaClient();
 
 async function main() {
   const email = registerSchema.shape.email.parse(process.argv[2]);

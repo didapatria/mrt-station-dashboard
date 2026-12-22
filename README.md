@@ -164,7 +164,7 @@ src/
 ├── routes/         # Express route definitions
 ├── validators/     # Zod schemas for request validation
 ├── types/          # TypeScript type definitions
-└── prisma/         # Schema, migrations, seed data
+└── prisma/         # Seed data (schema and migrations: backend/prisma)
 ```
 
 ### Data Flow
@@ -226,7 +226,7 @@ echo "SEED_OPERATOR_PASSWORD=$(openssl rand -hex 12)" >> .env
 npm run docker:up
 
 # Run database migrations
-docker exec mrt-backend npx prisma migrate deploy --schema=prisma/schema.prisma
+docker exec mrt-backend npx prisma migrate deploy
 
 # Seed database
 docker exec mrt-backend node dist/prisma/seed.js
@@ -244,8 +244,8 @@ npm run docker:down
 cd backend
 cp .env.example .env  # Edit DATABASE_URL if needed
 npm install
-npx prisma generate --schema=src/prisma/schema.prisma
-npx prisma migrate dev --schema=src/prisma/schema.prisma
+npx prisma generate
+npx prisma migrate dev
 npm run seed
 npm run dev
 

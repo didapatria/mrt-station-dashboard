@@ -99,7 +99,7 @@ src/
 ├── services/       # Business logic (+ activity-log, sse, permission, feedback)
 ├── validators/     # Zod schemas for request validation
 ├── __tests__/      # API tests (Supertest)
-└── prisma/         # Schema, migrations, seed
+└── prisma/         # Seed (schema and migrations: backend/prisma, settings: prisma.config.ts, client: config/prisma.ts)
 ```
 
 ## Pages
