@@ -1,24 +1,20 @@
-// Makes an account, or gives an existing one a new password (and role): npm run account -- <email> [ADMIN|OPERATOR|VIEWER]
-// The password is random and shown once, here. Its owner can change it on the profile page.
-import bcrypt from "bcryptjs";
-import { randomBytes } from "node:crypto";
-import { prisma } from "../config/prisma";
+// Makes, promotes or resets an account: npm run account -- <email> [ADMIN|OPERATOR|VIEWER]
+// Without a role an existing account keeps its own. The password is random and shown once, here.
 import { userService } from "../services/user.service";
 import { registerSchema, updateRoleSchema } from "../validators/auth.validator";
 
 async function main() {
-  const email = registerSchema.shape.email.parse(process.argv[2]);
-  const givenRole = process.argv[3] && updateRoleSchema.shape.role.parse(process.argv[3]);
-  const password = randomBytes(18).toString("base64url");
-  const hash = await bcrypt.hash(password, 12);
+  const email = registerSchema.shape.email.safeParse(process.argv[2]);
+  const role = updateRoleSchema.shape.role.optional().safeParse(process.argv[3]?.toUpperCase());
+  if (!email.success || !role.success || process.argv.length > 4) {
+    throw new Error("Usage: account <email> [ADMIN|OPERATOR|VIEWER]");
+  }
+  // Anywhere else the password could end up in a log.
+  if (!process.stdout.isTTY) throw new Error("The password is shown only in a terminal. Nothing was changed.");
 
-  const user = await prisma.user.upsert({
-    where: { email },
-    update: { password: hash },
-    create: { email, name: email.split("@")[0], password: hash },
-  });
-  const { role } = await userService.updateRole(user.id, givenRole || user.role);
-  console.log(`${email} (${role}), password: ${password}`);
+  const account = await userService.setAccount(email.data, role.data);
+  console.log(`${account.created ? "New" : "Existing"} account ${email.data}, role ${account.role}`);
+  console.log(`New password, shown only this once: ${account.password}`);
 }
 
 main()

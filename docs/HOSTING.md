@@ -22,7 +22,14 @@ At start it applies the migrations, runs the seed when `RUN_SEED=true` (it only 
 
 - **Visitors** open the shared demo account with one click. It has no password that anybody knows, its role is `VIEWER`, and the API refuses every write with its token.
 - **Sign-up is closed**, also through Google. So the site stores no address of a visitor, and nobody can leave text on it.
-- **The admin** is `admin@example.com`. The seed gives it a random password that is not shown. `node dist/scripts/account.js admin@example.com` in the container sets a new one and shows it once.
+- **The admin** is `admin@example.com`. The seed gives it a random password that is not shown. To sign in as admin, run one of these in the container, in a terminal:
+
+```bash
+node dist/scripts/account.js you@example.com ADMIN   # makes the account, or promotes it, with a new password
+node dist/scripts/account.js you@example.com         # only a new password; the role stays
+```
+
+The password is shown once and never written to a log; without a terminal the command stops and changes nothing. An address counts with its capitals: the first line says `New account` or `Existing account`, so a typing mistake shows. To promote somebody without a new password, use the Users page.
 
 Every page has the notice "Concept/demo — not an official MRT Jakarta product. All operational data is simulated."
 
