@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+export const MIN_PASSWORD_LENGTH = 12;
+
 export const registerSchema = z.object({
   name: z
     .string()
@@ -8,7 +10,7 @@ export const registerSchema = z.object({
   email: z.string().email("Invalid email address"),
   password: z
     .string()
-    .min(6, "Password must be at least 6 characters")
+    .min(MIN_PASSWORD_LENGTH, `Password must be at least ${MIN_PASSWORD_LENGTH} characters`)
     .max(100, "Password must be at most 100 characters"),
 });
 
@@ -27,7 +29,7 @@ export const changePasswordSchema = z.object({
 });
 
 export const updateRoleSchema = z.object({
-  role: z.enum(["ADMIN", "OPERATOR"]),
+  role: z.enum(["ADMIN", "OPERATOR", "VIEWER"]),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

@@ -267,10 +267,12 @@ export default function IncidentsPage() {
         title={t("incidents.title")}
         subtitle={t("incidents.subtitle")}
         right={
-          <Button onClick={() => setCreateOpen(true)} size="sm">
-            <Plus className="h-4 w-4 mr-1.5" />
-            {t("incidents.reportIncident")}
-          </Button>
+          can("incidents.create") && (
+            <Button onClick={() => setCreateOpen(true)} size="sm">
+              <Plus className="h-4 w-4 mr-1.5" />
+              {t("incidents.reportIncident")}
+            </Button>
+          )
         }
       />
 

@@ -1,3 +1,4 @@
+import type { UserRole } from "@/lib/tokens";
 import api from "./api";
 import type { ApiResponse, User } from "@/types";
 
@@ -14,7 +15,7 @@ export const userService = {
     return response.data;
   },
 
-  async updateRole(id: string, role: "ADMIN" | "OPERATOR") {
+  async updateRole(id: string, role: UserRole) {
     const response = await api.patch<ApiResponse<User>>(`/users/${id}/role`, {
       role,
     });

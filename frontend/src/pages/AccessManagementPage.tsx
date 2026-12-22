@@ -16,7 +16,7 @@ import { useAllPermissions } from "@/hooks/use-permissions";
 import { useRole } from "@/hooks/use-role";
 import { usePageMeta } from "@/hooks/use-page-meta";
 
-const ROLES = ["ADMIN", "OPERATOR"];
+const ROLES = ["ADMIN", "OPERATOR", "VIEWER"];
 
 const ROLE_CONFIG: Record<
   string,
@@ -37,9 +37,16 @@ const ROLE_CONFIG: Record<
   OPERATOR: {
     accentColor: "#10b981",
     bgColor: "rgba(16,185,129,0.1)",
-    description: "Read-only access to operational data",
+    description: "Reads operational data and reports incidents",
     glowShadow:
       "0 0 0 1px rgba(16,185,129,0.15), inset 0 1px 0 rgba(16,185,129,0.1)",
+  },
+  VIEWER: {
+    accentColor: "#94a3b8",
+    bgColor: "rgba(148,163,184,0.1)",
+    description: "Read-only access; every new account starts here",
+    glowShadow:
+      "0 0 0 1px rgba(148,163,184,0.15), inset 0 1px 0 rgba(148,163,184,0.1)",
   },
 };
 

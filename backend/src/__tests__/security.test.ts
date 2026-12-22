@@ -35,7 +35,7 @@ describe("Google sign-in", () => {
     vi.stubEnv("GOOGLE_CLIENT_ID", "");
     const res = await request(app).post("/api/auth/google").send({ credential: "anything" });
     expect(res.status).toBe(401);
-    expect(res.body.error).toBe("Google sign-in is not configured");
+    expect(res.body.error).toBe("Google sign-in failed");
   });
 });
 

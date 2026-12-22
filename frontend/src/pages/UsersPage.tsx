@@ -1,8 +1,9 @@
+import type { UserRole } from "@/lib/tokens";
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, Trash2, Shield, ShieldCheck, UserCog } from "lucide-react";
+import { Eye, Search, Trash2, Shield, ShieldCheck, UserCog } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -107,7 +108,7 @@ export default function UsersPage() {
 
   const handleRoleChange = async (
     userId: string,
-    newRole: "ADMIN" | "OPERATOR",
+    newRole: UserRole,
   ) => {
     try {
       await updateRoleMutation.mutateAsync({ id: userId, role: newRole });
@@ -155,6 +156,7 @@ export default function UsersPage() {
             <SelectItem value="ALL">All Roles</SelectItem>
             <SelectItem value="ADMIN">Admin</SelectItem>
             <SelectItem value="OPERATOR">Operator</SelectItem>
+            <SelectItem value="VIEWER">Viewer</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -298,7 +300,7 @@ export default function UsersPage() {
                             onValueChange={(val) =>
                               handleRoleChange(
                                 user.id,
-                                val as "ADMIN" | "OPERATOR",
+                                val as UserRole,
                               )
                             }
                             disabled={
@@ -319,6 +321,12 @@ export default function UsersPage() {
                                 <span className="flex items-center gap-1.5">
                                   <Shield className="h-3.5 w-3.5" />
                                   Operator
+                                </span>
+                              </SelectItem>
+                              <SelectItem value="VIEWER">
+                                <span className="flex items-center gap-1.5">
+                                  <Eye className="h-3.5 w-3.5" />
+                                  Viewer
                                 </span>
                               </SelectItem>
                             </SelectContent>

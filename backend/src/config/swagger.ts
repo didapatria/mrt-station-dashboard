@@ -60,7 +60,7 @@ const options: swaggerJsdoc.Options = {
               format: "email",
               example: "admin@example.com",
             },
-            role: { type: "string", enum: ["ADMIN", "OPERATOR"] },
+            role: { type: "string", enum: ["ADMIN", "OPERATOR", "VIEWER"] },
             createdAt: { type: "string", format: "date-time" },
           },
         },
@@ -189,7 +189,7 @@ const options: swaggerJsdoc.Options = {
               format: "email",
               example: "admin@example.com",
             },
-            password: { type: "string", example: "admin123" },
+            password: { type: "string", example: "your-password" },
           },
         },
         RegisterRequest: {
@@ -204,8 +204,8 @@ const options: swaggerJsdoc.Options = {
             },
             password: {
               type: "string",
-              minLength: 6,
-              example: "password123",
+              minLength: 12,
+              example: "a-long-password",
             },
           },
         },
@@ -246,7 +246,7 @@ const options: swaggerJsdoc.Options = {
             group: { type: "string", example: "Stations" },
             roles: {
               type: "array",
-              items: { type: "string", enum: ["ADMIN", "OPERATOR"] },
+              items: { type: "string", enum: ["ADMIN", "OPERATOR", "VIEWER"] },
             },
           },
         },
@@ -357,11 +357,11 @@ const options: swaggerJsdoc.Options = {
           type: "object",
           required: ["currentPassword", "newPassword"],
           properties: {
-            currentPassword: { type: "string", example: "admin123" },
+            currentPassword: { type: "string", example: "your-password" },
             newPassword: {
               type: "string",
-              minLength: 6,
-              example: "newpassword123",
+              minLength: 12,
+              example: "a-long-new-password",
             },
           },
         },
@@ -369,7 +369,7 @@ const options: swaggerJsdoc.Options = {
           type: "object",
           required: ["role"],
           properties: {
-            role: { type: "string", enum: ["ADMIN", "OPERATOR"] },
+            role: { type: "string", enum: ["ADMIN", "OPERATOR", "VIEWER"] },
           },
         },
         CreateScheduleRequest: {

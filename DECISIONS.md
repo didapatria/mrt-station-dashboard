@@ -4,6 +4,9 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | New role `VIEWER`, read-only, for every sign-up and first Google sign-in. Only an admin promotes. | `OPERATOR` was the lowest role and may write incidents. |
+| 2026-12-22 | Passwords need 12 characters, at sign-in too. | Every published default was shorter, so an old account that still has one is locked until `npm run account` gives it a new password, and no list of old defaults is needed in the code. |
+| 2026-12-22 | No default passwords in the seed: from the environment, or random. | A default in a public repository is known to everybody. |
 | 2026-12-22 | Audit only, no deployment. Findings and hosting plan: `docs/AUDIT-2026-12.md`. | The owner decides about hosting. |
 | 2026-12-22 | Recommended hosting: Vercel, Neon and Fly.io, not the MRT3D Sim server. | Almost free, and a demo with open findings stays away from the live project. |
 | 2026-12-22 | Nothing deploys on push. Deploys start by hand from the CI workflow; Vercel's Git deployments are off. | A push must not publish the app before the open findings are closed. |

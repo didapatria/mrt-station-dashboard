@@ -7,6 +7,7 @@
     "build": "npx prisma generate --schema=src/prisma/schema.prisma && tsc && cp -r src/prisma dist/",
     "start": "npx prisma migrate deploy --schema=dist/prisma/schema.prisma && node dist/index.js",
     "seed": "tsx src/prisma/seed.ts",
+    "account": "tsx src/scripts/account.ts",
     "db:migrate": "npx prisma migrate dev",
     "db:fresh": "npx prisma migrate reset --force",
     "db:fresh:seed": "npx prisma migrate reset --force && npm run seed",

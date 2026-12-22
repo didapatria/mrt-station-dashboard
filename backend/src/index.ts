@@ -21,6 +21,7 @@ import { sseService } from "./services/sse.service";
 import { startSimulator } from "./services/simulator.service";
 import { jwtSecret, verifyToken } from "./config/jwt";
 import { authMiddleware } from "./middlewares/auth.middleware";
+import { adminMiddleware } from "./middlewares/admin.middleware";
 import { apiGuard } from "./middlewares/api-guard.middleware";
 import { errorHandler } from "./middlewares/error.middleware";
 
@@ -108,7 +109,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ success: true, message: "MRT Station API is running" });
 });
 
-app.get("/api/system/status", authMiddleware, (_req, res) => {
+app.get("/api/system/status", authMiddleware, adminMiddleware, (_req, res) => {
   res.json({
     success: true,
     data: {

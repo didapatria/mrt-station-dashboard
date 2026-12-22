@@ -156,7 +156,7 @@ authRouter.get("/profile", authMiddleware, authController.getProfile);
  *             required: [currentPassword, newPassword]
  *             properties:
  *               currentPassword: { type: string }
- *               newPassword: { type: string, minLength: 6 }
+ *               newPassword: { type: string, minLength: 12 }
  *     responses:
  *       200:
  *         description: Password changed

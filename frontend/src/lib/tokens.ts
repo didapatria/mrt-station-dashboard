@@ -89,7 +89,7 @@ export const color = {
 // ─── Status → color mapping ───────────────────────────────────────────────────
 export type StationStatus = "ACTIVE" | "MAINTENANCE" | "INACTIVE";
 export type ScheduleStatus = "ON_TIME" | "DELAYED" | "CANCELLED";
-export type UserRole = "ADMIN" | "OPERATOR";
+export type UserRole = "ADMIN" | "OPERATOR" | "VIEWER";
 
 export const statusColors: Record<StationStatus, { text: string; glow: string; bg: string }> = {
   ACTIVE: {
@@ -125,6 +125,11 @@ export const roleColors: Record<UserRole, { text: string; bg: string; border: st
     text: "#5bc4c9",
     bg: "rgba(91,196,201,0.1)",
     border: "rgba(91,196,201,0.2)",
+  },
+  VIEWER: {
+    text: "#94a3b8",
+    bg: "rgba(148,163,184,0.1)",
+    border: "rgba(148,163,184,0.2)",
   },
 };
 

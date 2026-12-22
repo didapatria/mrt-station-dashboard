@@ -29,7 +29,7 @@ userRouter.use(authMiddleware, adminMiddleware);
  *         schema: { type: string }
  *       - in: query
  *         name: role
- *         schema: { type: string, enum: [ADMIN, OPERATOR] }
+ *         schema: { type: string, enum: [ADMIN, OPERATOR, VIEWER] }
  *     responses:
  *       200:
  *         description: List of users
@@ -60,7 +60,7 @@ userRouter.get("/", userController.getAll);
  *           schema:
  *             type: object
  *             properties:
- *               role: { type: string, enum: [ADMIN, OPERATOR] }
+ *               role: { type: string, enum: [ADMIN, OPERATOR, VIEWER] }
  *     responses:
  *       200:
  *         description: Role updated
