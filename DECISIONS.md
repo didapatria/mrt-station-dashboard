@@ -4,13 +4,16 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Hosted on the MRT3D Sim server after all, in one container of 256 MB that serves the frontend too. | The open audit points are closed, that server now has a memory limit for every service, and one container needs less than API and nginx apart. Details: `docs/HOSTING.md`. |
+| 2026-12-22 | Sign-up is closed in production; visitors use a demo account that can only read, opened with one click. | No personal data of visitors, no text from strangers, nothing to reset at night, and no published password. |
+| 2026-12-22 | 600 API requests per address in 15 minutes instead of 100. | A visitor who opened every page reached 100. Sign-in keeps its own limit of 20. |
 | 2026-12-22 | Prisma 7 with the `pg` adapter, one client for the process, one Prisma folder. `effect` and `mysql2` are raised by `overrides`. | Closes the four high findings. Before, 14 clients each had their own pool. The overrides can go when Prisma's command line tools ask for fixed versions themselves. |
 | 2026-12-22 | TypeScript 7 only in the backend; the frontend stays on 6. | `typescript-eslint` allows TypeScript below 6.1 only, so lint cannot run on 7. |
 | 2026-12-22 | New role `VIEWER`, read-only, for every sign-up and first Google sign-in. Only an admin promotes. | `OPERATOR` was the lowest role and may write incidents. |
 | 2026-12-22 | Passwords need 12 characters, at sign-in too. | Every published default was shorter, so an old account that still has one is locked until `npm run account` gives it a new password, and no list of old defaults is needed in the code. |
 | 2026-12-22 | No default passwords in the seed: from the environment, or random. | A default in a public repository is known to everybody. |
 | 2026-12-22 | Audit only, no deployment. Findings and hosting plan: `docs/AUDIT-2026-12.md`. | The owner decides about hosting. |
-| 2026-12-22 | Recommended hosting: Vercel, Neon and Fly.io, not the MRT3D Sim server. | Almost free, and a demo with open findings stays away from the live project. |
+| 2026-12-22 | (Replaced the same day, see above.) Recommended hosting: Vercel, Neon and Fly.io, not the MRT3D Sim server. | Almost free, and a demo with open findings stays away from the live project. |
 | 2026-12-22 | Nothing deploys on push. Deploys start by hand from the CI workflow; Vercel's Git deployments are off. | A push must not publish the app before the open findings are closed. |
 | 2026-12-22 | Neutral teal design, own wordmark, disclaimer on every page, no sponsor names. | The author works at PT MRT Jakarta; the project must not look official. |
 | 2026-12-22 | The repository keeps its name. | Renaming breaks links, and the README says at the top that it is a demo. |

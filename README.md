@@ -8,9 +8,6 @@
   <a href="https://github.com/didapatria/mrt-station-dashboard/actions/workflows/ci.yml">
     <img src="https://github.com/didapatria/mrt-station-dashboard/actions/workflows/ci.yml/badge.svg" alt="CI" />
   </a>
-  <a href="https://didapatria.github.io/mrt-station-dashboard/">
-    <img src="https://img.shields.io/badge/E2E%20Report-GitHub%20Pages-0969da?logo=github&logoColor=white" alt="E2E Report" />
-  </a>
   <img src="https://img.shields.io/badge/version-2.18.0-blue" />
 </p>
 
@@ -29,9 +26,9 @@ Full-stack web application for managing the stations and train schedules of a si
 
 ## Status
 
-Not hosted at the moment: the API is offline, so the old demo address cannot sign anybody in. The [E2E report](https://didapatria.github.io/mrt-station-dashboard/) is online. The audit of December 2026 and the hosting plan are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md), decisions in [DECISIONS.md](DECISIONS.md).
+Made for one small container; how it is hosted: [docs/HOSTING.md](docs/HOSTING.md). The audit of December 2026 is in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md), decisions in [DECISIONS.md](DECISIONS.md).
 
-Case study: [didapatria.vercel.app/mrt](https://didapatria.vercel.app/mrt)
+Portfolio: [didapatria.com](https://didapatria.com)
 
 ## Highlights
 
@@ -40,7 +37,7 @@ Case study: [didapatria.vercel.app/mrt](https://didapatria.vercel.app/mrt)
 - 🔐 JWT Authentication + Google OAuth + Spatie-style 5-table RBAC
 - 🗺 Interactive map with Leaflet (station markers + location picker)
 - 🚨 Incident Management — full CRUD lifecycle (OPEN → MONITORING → RESOLVED), SSE broadcast, dashboard stat card
-- 🧪 127 E2E Playwright tests — screenshots on every test, report on [GitHub Pages](https://didapatria.github.io/mrt-station-dashboard/)
+- 🧪 127 E2E Playwright tests — screenshots on every test, the report is an artifact of each [CI run](https://github.com/didapatria/mrt-station-dashboard/actions/workflows/ci.yml)
 - 📦 Dockerized with GitHub Actions (lint, typecheck, unit, E2E; deploys only by hand)
 - 🌐 Internationalization (EN/ID) + PWA + Real-time SSE notifications
 
@@ -277,6 +274,7 @@ Everybody who signs up starts as `VIEWER` and can only read. An admin promotes o
 | POST | `/api/auth/register` | Register new user |
 | POST | `/api/auth/login` | Login |
 | POST | `/api/auth/google` | Login/Register with Google OAuth |
+| POST | `/api/auth/demo` | Open the read-only demo account, when `DEMO_LOGIN=true` |
 | GET | `/api/auth/profile` | Get current user profile |
 
 ### Stations
@@ -347,7 +345,7 @@ Everybody who signs up starts as `VIEWER` and can only read. An admin promotes o
 
 ## UI Screenshots
 
-The full Playwright HTML report can be published by hand (CI workflow, `deploy: report`) to **[GitHub Pages](https://didapatria.github.io/mrt-station-dashboard/)**. The `ui-screenshots.spec.ts` suite captures full-page PNGs of all 13 pages; they appear inside the HTML report under that spec.
+The full Playwright HTML report is an artifact of each [CI run](https://github.com/didapatria/mrt-station-dashboard/actions/workflows/ci.yml). The `ui-screenshots.spec.ts` suite captures full-page PNGs of all 13 pages; they appear inside the HTML report under that spec.
 
 On test failure, screenshots and video traces are captured automatically (`screenshot: "only-on-failure"`, `video: "retain-on-failure"`, `trace: "retain-on-failure"`) and uploaded as GitHub Actions artifacts:
 - **`playwright-report`** — full HTML report (retained 30 days)
@@ -425,7 +423,7 @@ npm run playwright:ci
 | `theme.spec.ts` | 6 | ThemeToggle visibility, dark/light toggle, localStorage persistence, cross-page persistence |
 | `ui-screenshots.spec.ts` | 13 | Full-page UI screenshots of all 14 pages (Dashboard→404) — appear in GitHub Pages report |
 
-> **UI Screenshots**: Every test captures a screenshot (`screenshot: "on"`). `ui-screenshots.spec.ts` additionally saves full-page PNGs to `playwright-report/screenshots/`. The full HTML report with all screenshots can be published by hand to **[GitHub Pages](https://didapatria.github.io/mrt-station-dashboard/)**.
+> **UI Screenshots**: Every test captures a screenshot (`screenshot: "on"`). `ui-screenshots.spec.ts` additionally saves full-page PNGs to `playwright-report/screenshots/`. The full HTML report with all screenshots is an artifact of each CI run.
 
 ## Database Schema
 
