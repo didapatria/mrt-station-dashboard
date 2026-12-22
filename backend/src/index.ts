@@ -41,8 +41,8 @@ app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
-        // Only avatars, fonts, the map and the sign-in button of Google come from other hosts.
-        "img-src": ["'self'", "data:", "blob:", "https://api.dicebear.com", "https://*.googleusercontent.com"],
+        // Only the initials pictures, fonts, the map and the sign-in button of Google come from other hosts.
+        "img-src": ["'self'", "data:", "blob:", "https://api.dicebear.com"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://accounts.google.com/gsi/style"],
         "font-src": ["'self'", "https://fonts.gstatic.com"],
         "connect-src": ["'self'", "https://tiles.openfreemap.org", "https://accounts.google.com/gsi/"],

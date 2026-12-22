@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import request from "supertest";
 
 const db = vi.hoisted(() => ({
-  user: { findUnique: vi.fn(), create: vi.fn() },
+  user: { findUnique: vi.fn(), create: vi.fn(), update: vi.fn() },
   role: { findUnique: vi.fn() },
   modelHasRole: { findMany: vi.fn(), upsert: vi.fn() },
   modelHasPermission: { findMany: vi.fn() },
@@ -171,6 +171,74 @@ describe("Google sign-in while sign-up is closed", () => {
     const res = await google({ email: "u1@example.com", email_verified: false, sub: "g3" });
     expect(res.status).toBe(401);
     expect(db.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  describe("name and picture", () => {
+    const payload = {
+      email: "u1@example.com",
+      email_verified: true,
+      sub: "g1",
+      name: "User One",
+      picture: "https://lh3.googleusercontent.com/a/photo=s96-c",
+    };
+    const copy = `data:image/png;base64,${Buffer.from("photo").toString("base64")}`;
+    const upload = "data:image/png;base64,dXBsb2Fk";
+    const fetchMock = vi.fn();
+    const signIn = async (stored: object, claims: object = {}) => {
+      db.user.findUnique.mockResolvedValue({ id: "u1", email: "u1@example.com", role: "ADMIN", name: "u1", avatarUrl: null, avatarFromGoogle: false, ...stored });
+      const res = await google({ ...payload, ...claims });
+      expect(res.status).toBe(200);
+      return res.body.data.user;
+    };
+    beforeEach(() => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      fetchMock.mockImplementation(async () => new Response("photo", { headers: { "content-type": "image/png" } }));
+      vi.stubGlobal("fetch", fetchMock);
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("the first sign-in fills both", async () => {
+      expect(await signIn({})).toMatchObject({ name: "User One", avatarUrl: copy, role: "ADMIN" });
+      expect(db.user.update).toHaveBeenCalledWith({
+        where: { id: "u1" },
+        data: { name: "User One", avatarUrl: copy, avatarFromGoogle: true },
+      });
+    });
+
+    it("fills an empty name", async () => {
+      expect((await signIn({ name: "" })).name).toBe("User One");
+    });
+
+    it("keeps a name that was changed", async () => {
+      expect((await signIn({ name: "My Own Name" })).name).toBe("My Own Name");
+      expect(db.user.update.mock.calls[0][0].data).not.toHaveProperty("name");
+    });
+
+    it("keeps an uploaded picture", async () => {
+      expect((await signIn({ avatarUrl: upload })).avatarUrl).toBe(upload);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(db.user.update.mock.calls[0][0].data).toEqual({ name: "User One" });
+    });
+
+    it("replaces an older copy of the Google picture", async () => {
+      expect((await signIn({ avatarUrl: upload, avatarFromGoogle: true })).avatarUrl).toBe(copy);
+    });
+
+    it.each([
+      ["another host", { picture: "https://example.com/photo.png" }, 0, "image/png"],
+      ["something that is no picture", {}, 1, "text/html"],
+    ])("signs in without a picture from %s", async (_name, claims, calls, type) => {
+      fetchMock.mockImplementation(async () => new Response("photo", { headers: { "content-type": type } }));
+      expect((await signIn({ name: "My Own Name" }, claims)).avatarUrl).toBeNull();
+      expect(fetchMock).toHaveBeenCalledTimes(calls);
+      expect(db.user.update).not.toHaveBeenCalled();
+    });
+
+    it("a picture uploaded later counts as the user's own", async () => {
+      signedInAs("ADMIN");
+      await request(app).patch("/api/auth/avatar").set("Authorization", `Bearer ${signToken({ userId: "u1", email: "u1@example.com" })}`).send({ avatarUrl: upload });
+      expect(db.user.update.mock.calls[0][0].data).toEqual({ avatarUrl: upload, avatarFromGoogle: false });
+    });
   });
 
   it("tells the sign-in page the client ID", async () => {

@@ -2,7 +2,7 @@ import type { UserRole } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { prisma } from "../config/prisma";
-import { DEMO_EMAIL } from "./auth.service";
+import { DEMO_EMAIL, defaultName } from "./auth.service";
 
 interface ListUsersParams {
   page?: number;
@@ -94,17 +94,17 @@ export const userService = {
   },
 
   /** For the command line: makes, promotes or resets an account. The caller shows the password once. */
-  async setAccount(email: string, givenRole?: UserRole) {
+  async setAccount(email: string, givenRole?: UserRole, name?: string) {
     if (email === DEMO_EMAIL) throw new Error("The shared demo account stays read-only, without a password");
     const existing = await prisma.user.findUnique({ where: { email } });
     if (!existing && !givenRole) throw new Error(`No account ${email}. To make it, add a role: ${email} ADMIN`);
 
     const password = randomBytes(18).toString("base64url");
     const hash = await bcrypt.hash(password, 12);
-    const user = existing ?? (await prisma.user.create({ data: { email, name: email.split("@")[0], password: hash } }));
+    const user = existing ?? (await prisma.user.create({ data: { email, name: name ?? defaultName(email), password: hash } }));
     // The role first: if it fails, the old password still works.
     const { role } = await userService.updateRole(user.id, givenRole ?? user.role);
-    await prisma.user.update({ where: { id: user.id }, data: { password: hash } });
+    await prisma.user.update({ where: { id: user.id }, data: { password: hash, ...(name && { name }) } });
     return { created: !existing, role, password };
   },
 

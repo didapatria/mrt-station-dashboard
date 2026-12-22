@@ -27,6 +27,7 @@ At start it applies the migrations, runs the seed when `RUN_SEED=true` (it only 
 
 ```bash
 node dist/scripts/account.js you@example.com ADMIN   # makes the account, or promotes it, with a new password
+node dist/scripts/account.js you@example.com ADMIN "Full Name"   # the same, and sets the name
 node dist/scripts/account.js you@example.com         # only a new password; the role stays
 ```
 

@@ -20,7 +20,7 @@ vi.mock("@prisma/client", () => ({
 import { DEMO_EMAIL } from "../services/auth.service";
 import { userService } from "../services/user.service";
 
-type User = { id: string; email: string; role: string; password: string };
+type User = { id: string; name?: string; email: string; role: string; password: string };
 const email = "owner@example.com";
 let stored: User | null;
 
@@ -51,6 +51,16 @@ describe("Account command", () => {
     expect(stored.role).toBe("ADMIN");
     expect(await bcrypt.compare(result.password, stored.password)).toBe(true);
     expect(db.user.create).not.toHaveBeenCalled();
+  });
+
+  it("names a new account after its address, or as asked, and can rename", async () => {
+    await userService.setAccount(email, "ADMIN");
+    expect(stored?.name).toBe("owner");
+    stored = null;
+    await userService.setAccount(email, "ADMIN", "The Owner");
+    expect(stored).toMatchObject({ name: "The Owner" });
+    await userService.setAccount(email, undefined, "New Name");
+    expect(stored).toMatchObject({ name: "New Name", role: "ADMIN" });
   });
 
   it("resets a password without changing the role", async () => {
