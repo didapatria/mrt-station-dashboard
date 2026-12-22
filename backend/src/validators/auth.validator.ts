@@ -5,6 +5,7 @@ export const MIN_PASSWORD_LENGTH = 12;
 export const registerSchema = z.object({
   name: z
     .string()
+    .trim()
     .min(2, "Name must be at least 2 characters")
     .max(100, "Name must be at most 100 characters"),
   email: z.string().email("Invalid email address"),
@@ -27,6 +28,8 @@ export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
   newPassword: registerSchema.shape.password,
 });
+
+export const updateProfileSchema = registerSchema.pick({ name: true });
 
 export const updateRoleSchema = z.object({
   role: z.enum(["ADMIN", "OPERATOR", "VIEWER"]),

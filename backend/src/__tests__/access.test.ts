@@ -124,6 +124,7 @@ describe("Hosted demo", () => {
   it.each([
     ["post", "/api/feedback"],
     ["patch", "/api/auth/avatar"],
+    ["patch", "/api/auth/profile"],
     ["post", "/api/auth/change-password"],
     ["post", "/api/incidents"],
     ["delete", "/api/stations/s1"],
@@ -185,7 +186,7 @@ describe("Google sign-in while sign-up is closed", () => {
     const upload = "data:image/png;base64,dXBsb2Fk";
     const fetchMock = vi.fn();
     const signIn = async (stored: object, claims: object = {}) => {
-      db.user.findUnique.mockResolvedValue({ id: "u1", email: "u1@example.com", role: "ADMIN", name: "u1", avatarUrl: null, avatarFromGoogle: false, ...stored });
+      db.user.findUnique.mockResolvedValue({ id: "u1", email: "u1@example.com", role: "ADMIN", name: "u1", avatarUrl: null, avatarFromGoogle: false, nameIsOwn: false, ...stored });
       const res = await google({ ...payload, ...claims });
       expect(res.status).toBe(200);
       return res.body.data.user;
@@ -211,6 +212,11 @@ describe("Google sign-in while sign-up is closed", () => {
 
     it("keeps a name that was changed", async () => {
       expect((await signIn({ name: "My Own Name" })).name).toBe("My Own Name");
+      expect(db.user.update.mock.calls[0][0].data).not.toHaveProperty("name");
+    });
+
+    it("keeps an own name even when it equals the default", async () => {
+      expect((await signIn({ name: "u1", nameIsOwn: true })).name).toBe("u1");
       expect(db.user.update.mock.calls[0][0].data).not.toHaveProperty("name");
     });
 
@@ -243,6 +249,31 @@ describe("Google sign-in while sign-up is closed", () => {
 
   it("tells the sign-in page the client ID", async () => {
     expect((await request(app).get("/api/public/access")).body.data.googleClientId).toBe("client-1");
+  });
+});
+
+describe("Own profile", () => {
+  const patch = (url: string, body: object) => request(app).patch(url).set("Authorization", bearer).send(body);
+  beforeEach(() => signedInAs("VIEWER"));
+
+  it("changes the name, trimmed, and marks it as the user's own", async () => {
+    db.user.update.mockResolvedValue({ id: "u1", name: "New Name" });
+    const res = await patch("/api/auth/profile", { name: "  New Name ", role: "ADMIN" });
+    expect(res.status).toBe(200);
+    expect(db.user.update.mock.calls[0][0]).toMatchObject({ where: { id: "u1" } });
+    expect(db.user.update.mock.calls[0][0].data).toEqual({ name: "New Name", nameIsOwn: true });
+  });
+
+  it.each(["", "   ", "A", "x".repeat(101), undefined])("refuses the name %j", async (name) => {
+    expect((await patch("/api/auth/profile", { name })).status).toBe(422);
+    expect(db.user.update).not.toHaveBeenCalled();
+  });
+
+  it("says so when a picture is above the limit of the server", async () => {
+    const res = await patch("/api/auth/avatar", { avatarUrl: `data:image/png;base64,${"A".repeat(110_000)}` });
+    expect(res.status).toBe(413);
+    expect(res.body.error).toBe("The request is too large");
+    expect(db.user.update).not.toHaveBeenCalled();
   });
 });
 

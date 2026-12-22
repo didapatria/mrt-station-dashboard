@@ -40,6 +40,13 @@ export const authService = {
     return response.data;
   },
 
+  async updateName(name: string) {
+    const response = await api.patch<ApiResponse<User>>("/auth/profile", {
+      name,
+    });
+    return response.data;
+  },
+
   async updateAvatar(avatarUrl: string) {
     const response = await api.patch<ApiResponse<User>>("/auth/avatar", {
       avatarUrl,

@@ -53,6 +53,7 @@ model User {
   updatedAt        DateTime @updatedAt @map("updated_at")
   avatarUrl        String?  @map("avatar_url")
   avatarFromGoogle Boolean  @default(false) @map("avatar_from_google")
+  nameIsOwn        Boolean  @default(false) @map("name_is_own")
 
   activityLogs     ActivityLog[]
   feedbacks        Feedback[]

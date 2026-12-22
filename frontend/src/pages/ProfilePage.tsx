@@ -16,6 +16,7 @@ import {
   Camera,
   Loader2,
 } from "lucide-react";
+import { isAxiosError } from "axios";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -31,7 +32,8 @@ import { useThemeStore } from "@/store/theme.store";
 import { usePermission } from "@/hooks/use-permission";
 import { useMyPermissions } from "@/hooks/use-permissions";
 import { authService } from "@/services/auth.service";
-import { useUpdateAvatar } from "@/hooks/use-auth";
+import { useUpdateAvatar, useUpdateName } from "@/hooks/use-auth";
+import { shrinkPhoto } from "@/lib/avatar";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { PageHeader } from "@/components/PageHeader";
 
@@ -48,6 +50,66 @@ const passwordSchema = z
 
 type PasswordFormData = z.infer<typeof passwordSchema>;
 
+const nameSchema = z.object({ name: z.string().trim().min(2).max(100) });
+
+const serverError = (error: unknown): string | undefined =>
+  isAxiosError(error) ? error.response?.data?.error : undefined;
+
+function NameForm({ name }: { name: string }) {
+  const { t } = useTranslation();
+  const updateName = useUpdateName();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isDirty },
+  } = useForm({ resolver: zodResolver(nameSchema), values: { name } });
+
+  const onSubmit = handleSubmit((data) =>
+    updateName.mutate(data.name, {
+      onSuccess: () => toast.success(t("profile.nameSaved")),
+      onError: (error) =>
+        toast.error(serverError(error) || t("profile.nameFailed")),
+    }),
+  );
+
+  return (
+    <form onSubmit={onSubmit} className="py-2 border-b border-border">
+      <div className="flex items-center gap-3">
+        <div className="ops-icon-box">
+          <User size={15} className="text-muted-foreground" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <Label htmlFor="fullName" className="ops-mono-label">
+            {t("auth.name")}
+          </Label>
+          <div className="flex gap-2 mt-1">
+            <Input
+              id="fullName"
+              autoComplete="name"
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "fullName-error" : undefined}
+              {...register("name")}
+            />
+            <Button
+              type="submit"
+              size="sm"
+              className="ops-btn-mono h-9"
+              disabled={!isDirty || updateName.isPending}
+            >
+              {updateName.isPending ? t("profile.saving") : t("profile.save")}
+            </Button>
+          </div>
+          {errors.name && (
+            <p id="fullName-error" role="alert" className="ops-form-error">
+              {t("profile.nameLength")}
+            </p>
+          )}
+        </div>
+      </div>
+    </form>
+  );
+}
+
 export default function ProfilePage() {
   usePageMeta({ title: "Profile", path: "/profile" });
   const { t, i18n } = useTranslation();
@@ -59,31 +121,34 @@ export default function ProfilePage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const updateAvatarMutation = useUpdateAvatar();
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleAvatarChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const input = e.target;
+    const file = input.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file");
+    let photo: string;
+    try {
+      photo = await shrinkPhoto(file);
+    } catch {
+      toast.error(t("profile.photoUnreadable"));
       return;
+    } finally {
+      // Otherwise the same file cannot be chosen again.
+      input.value = "";
     }
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("Image must be under 2MB");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const dataUrl = ev.target?.result as string;
-      setAvatarPreview(dataUrl);
-      updateAvatarMutation.mutate(dataUrl, {
-        onSuccess: () => toast.success("Avatar updated"),
-        onError: () => toast.error("Failed to update avatar"),
-      });
-    };
-    reader.readAsDataURL(file);
+    updateAvatarMutation.mutate(photo, {
+      onSuccess: () => toast.success(t("profile.photoSaved")),
+      onError: (error) =>
+        toast.error(
+          isAxiosError(error) && error.response?.status === 413
+            ? t("profile.photoTooLarge")
+            : serverError(error) || t("profile.photoFailed"),
+        ),
+    });
   };
 
   const {
@@ -116,7 +181,6 @@ export default function ProfilePage() {
   };
 
   const profileItems = [
-    { icon: User, label: t("auth.name"), value: user.name },
     { icon: Mail, label: t("auth.email"), value: user.email },
     { icon: Shield, label: "Role", value: user.role },
     {
@@ -242,7 +306,6 @@ export default function ProfilePage() {
                       <Avatar className="h-16 w-16">
                         <AvatarImage
                           src={
-                            avatarPreview ||
                             user.avatarUrl ||
                             `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(user.name)}`
                           }
@@ -257,6 +320,7 @@ export default function ProfilePage() {
                         onClick={() => fileInputRef.current?.click()}
                         disabled={updateAvatarMutation.isPending}
                         className="ops-avatar-btn"
+                        aria-label={t("profile.changePhoto")}
                       >
                         {updateAvatarMutation.isPending ? (
                           <Loader2
@@ -293,6 +357,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 <div className="p-[16px_24px_20px]">
+                  <NameForm name={user.name} />
                   {profileItems.map((item) => {
                     const Icon = item.icon;
                     return (

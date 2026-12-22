@@ -92,6 +92,17 @@ export const authController = {
     }
   },
 
+  async updateProfile(req: AuthRequest, res: Response): Promise<void> {
+    try {
+      const user = await authService.updateName(req.user!.userId, req.body.name);
+      res.json({ success: true, data: user });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to update profile";
+      res.status(500).json({ success: false, error: message });
+    }
+  },
+
   async updateAvatar(req: AuthRequest, res: Response): Promise<void> {
     try {
       const { avatarUrl } = req.body;

@@ -176,6 +176,21 @@ export const authService = {
     return user;
   },
 
+  async updateName(userId: string, name: string) {
+    return prisma.user.update({
+      where: { id: userId },
+      data: { name, nameIsOwn: true },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
+        avatarUrl: true,
+      },
+    });
+  },
+
   async updateAvatar(userId: string, avatarUrl: string) {
     const user = await prisma.user.update({
       where: { id: userId },
@@ -220,6 +235,7 @@ export const authService = {
         createdAt: true,
         avatarUrl: true,
         avatarFromGoogle: true,
+        nameIsOwn: true,
       },
     });
 
@@ -246,13 +262,14 @@ export const authService = {
           createdAt: true,
           avatarUrl: true,
           avatarFromGoogle: true,
+          nameIsOwn: true,
         },
       });
 
       await assignRole(user.id, user.role);
     } else {
       const data: { name?: string; avatarUrl?: string; avatarFromGoogle?: boolean } = {};
-      if (name && (!user.name.trim() || user.name === defaultName(user.email))) data.name = name;
+      if (name && !user.nameIsOwn && (!user.name.trim() || user.name === defaultName(user.email))) data.name = name;
       if (!user.avatarUrl || user.avatarFromGoogle) {
         const copy = await copyGooglePicture(picture);
         if (copy) Object.assign(data, { avatarUrl: copy, avatarFromGoogle: true });
