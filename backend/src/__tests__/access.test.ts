@@ -97,3 +97,40 @@ describe("Failed sign-in", () => {
     expect(console.error).toHaveBeenCalledWith("Sign-in refused:", "connect ECONNREFUSED db:5432");
   });
 });
+
+describe("Hosted demo", () => {
+  const demo = `Bearer ${signToken({ userId: "u1", email: "demo@example.com", demo: true })}`;
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("is off, like sign-up, until production switches it on", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("REGISTRATION", "");
+    vi.stubEnv("DEMO_LOGIN", "");
+    expect((await request(app).get("/api/public/access")).body.data).toEqual({ registration: false, demo: false });
+    expect((await request(app).post("/api/auth/demo")).status).toBe(404);
+    const signUp = await request(app)
+      .post("/api/auth/register")
+      .send({ name: "New", email: "new@example.com", password: "a-long-password" });
+    expect(signUp.status).toBe(403);
+    expect(db.user.create).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["post", "/api/feedback"],
+    ["patch", "/api/auth/avatar"],
+    ["post", "/api/auth/change-password"],
+    ["post", "/api/incidents"],
+    ["delete", "/api/stations/s1"],
+  ] as const)("its token cannot %s %s, whatever the role", async (method, url) => {
+    signedInAs("ADMIN");
+    const res = await request(app)[method](url).set("Authorization", demo).send({});
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe("The demo account can only read.");
+  });
+});
+
+it("an unknown address below /api is a 404 in JSON, not the page of the app", async () => {
+  const res = await request(app).get("/api/nothing-here");
+  expect(res.status).toBe(404);
+  expect(res.body.success).toBe(false);
+});

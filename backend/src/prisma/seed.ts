@@ -1,6 +1,7 @@
 import { prisma } from "../config/prisma";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
+import { DEMO_EMAIL } from "../services/auth.service";
 import { MIN_PASSWORD_LENGTH } from "../validators/auth.validator";
 
 // There is no default. Without a value a new account gets a random password, which `npm run account` can replace.
@@ -41,6 +42,18 @@ async function main() {
     },
   });
   console.log("Created operator user:", operator.email);
+
+  // The account behind "Open the demo": no password that anybody knows, and its token can only read.
+  await prisma.user.upsert({
+    where: { email: DEMO_EMAIL },
+    update: { role: "VIEWER" },
+    create: {
+      name: "Demo Visitor",
+      email: DEMO_EMAIL,
+      password: await bcrypt.hash(randomBytes(18).toString("base64url"), 12),
+      role: "VIEWER",
+    },
+  });
 
   // Public station names without their naming-rights sponsors; the timetable and the incidents are made up
   const stationsData = [

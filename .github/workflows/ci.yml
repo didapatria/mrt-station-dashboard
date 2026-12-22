@@ -173,6 +173,7 @@ jobs:
           PORT: 3000
           NODE_ENV: development
           CORS_ORIGIN: http://localhost:5173
+          DEMO_LOGIN: "true"
         run: npm run dev &
 
       - name: Install frontend dependencies
@@ -181,6 +182,8 @@ jobs:
 
       - name: Start frontend
         working-directory: frontend
+        env:
+          VITE_GOOGLE_CLIENT_ID: e2e
         run: npm run dev &
 
       - name: Wait for services
@@ -222,9 +225,6 @@ jobs:
           echo "## E2E Test Results" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "📊 **Artifacts:** [playwright-report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) · [test-results](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            echo "🌐 **Live Report:** https://didapatria.github.io/mrt-station-dashboard/" >> $GITHUB_STEP_SUMMARY
-          fi
 
       - name: Check for Playwright HTML report
         id: report-check
@@ -312,3 +312,28 @@ jobs:
         env:
           JWT_SECRET: build-only
         run: docker compose build
+
+  image:
+    name: Hosted image
+    runs-on: ubuntu-latest
+    needs: [frontend, backend, e2e]
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: |
+          docker build \
+            --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
+            --label org.opencontainers.image.revision=${{ github.sha }} \
+            -t $IMAGE:main -t $IMAGE:${{ github.sha }} .
+
+      - name: Push
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker push -a $IMAGE

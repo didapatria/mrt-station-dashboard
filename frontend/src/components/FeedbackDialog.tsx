@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Star, MessageSquare } from "lucide-react";
 import { toast } from "sonner";
+import { isAxiosError } from "axios";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -51,8 +52,8 @@ export function FeedbackDialog({ open, onOpenChange }: FeedbackDialogProps) {
           reset();
           onOpenChange(false);
         },
-        onError: () => {
-          toast.error(t("feedback.error"));
+        onError: (error) => {
+          toast.error(isAxiosError(error) && error.response?.status === 403 ? t("auth.demoHint") : t("feedback.error"));
         },
       },
     );

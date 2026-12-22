@@ -21,11 +21,17 @@ export const authMiddleware = (
 
   try {
     req.user = verifyToken(token);
-    next();
   } catch {
     res.status(401).json({
       success: false,
       error: "Invalid or expired token.",
     });
+    return;
   }
+
+  if (req.user.demo && !["GET", "HEAD"].includes(req.method)) {
+    res.status(403).json({ success: false, error: "The demo account can only read." });
+    return;
+  }
+  next();
 };

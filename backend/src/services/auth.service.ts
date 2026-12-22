@@ -23,8 +23,20 @@ export class InvalidCredentialsError extends Error {}
 // Compared when the address is unknown, so that the answer takes as long as for a known one.
 const NO_ACCOUNT_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString("hex"), 12);
 
+export class RegistrationClosedError extends Error {}
+
+export const DEMO_EMAIL = "demo@example.com";
+
+/** In production both are off until they are switched on. */
+export const accessOptions = () => ({
+  registration: process.env.NODE_ENV !== "production" || process.env.REGISTRATION === "open",
+  demo: process.env.DEMO_LOGIN === "true",
+});
+
 export const authService = {
   async register(input: RegisterInput) {
+    if (!accessOptions().registration) throw new RegistrationClosedError("Registration is closed");
+
     const existingUser = await prisma.user.findUnique({
       where: { email: input.email },
     });
@@ -89,6 +101,16 @@ export const authService = {
       token,
       permissions,
     };
+  },
+
+  async demoLogin() {
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { email: DEMO_EMAIL },
+      select: { id: true, name: true, email: true, role: true, createdAt: true },
+    });
+    const token = signToken({ userId: user.id, email: user.email, demo: true });
+    const permissions = await permissionService.getPermissionsForUser(user.id);
+    return { user, token, permissions };
   },
 
   async changePassword(
@@ -176,6 +198,8 @@ export const authService = {
     });
 
     if (!user) {
+      if (!accessOptions().registration) throw new RegistrationClosedError("Registration is closed");
+
       const randomPassword = crypto.randomBytes(32).toString("hex");
       const hashedPassword = await bcrypt.hash(randomPassword, 12);
 

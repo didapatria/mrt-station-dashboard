@@ -28,6 +28,13 @@ export const authService = {
     return response.data;
   },
 
+  async demo() {
+    const response = await api.post<
+      ApiResponse<{ user: User; token: string; permissions: string[] }>
+    >("/auth/demo");
+    return response.data;
+  },
+
   async getProfile() {
     const response = await api.get<ApiResponse<User>>("/auth/profile");
     return response.data;

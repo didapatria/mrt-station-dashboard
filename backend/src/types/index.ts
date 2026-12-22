@@ -3,6 +3,8 @@ import { Request } from "express";
 export interface JwtPayload {
   userId: string;
   email: string;
+  /** Set for visitors of the shared demo account, which can only read. */
+  demo?: true;
 }
 
 export interface AuthRequest extends Request {

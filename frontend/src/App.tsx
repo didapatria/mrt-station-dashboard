@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 import { useAuthStore } from "@/store/auth.store";
 import { useThemeStore } from "@/store/theme.store";
 import { permissionService } from "@/services/permission.service";
@@ -82,54 +81,50 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <GoogleOAuthProvider
-        clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || ""}
-      >
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                {/* Auth routes */}
-                <Route element={<AuthLayout />}>
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route path="/register" element={<RegisterPage />} />
-                </Route>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              {/* Auth routes */}
+              <Route element={<AuthLayout />}>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+              </Route>
 
-                {/* Dashboard routes */}
-                <Route element={<DashboardLayout />}>
-                  <Route path="/dashboard" element={<DashboardPage />} />
-                  <Route path="/stations" element={<StationsPage />} />
-                  <Route path="/stations/:id" element={<StationDetailPage />} />
-                  <Route path="/schedules" element={<SchedulesPage />} />
-                  <Route path="/map" element={<MapPage />} />
-                  <Route path="/route-planner" element={<RoutePlannerPage />} />
-                  <Route path="/compare" element={<StationComparePage />} />
-                  <Route path="/users" element={<UsersPage />} />
-                  <Route path="/access" element={<AccessManagementPage />} />
-                  <Route path="/activity" element={<ActivityLogPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
-                  <Route path="/changelog" element={<ChangelogPage />} />
-                  <Route path="/command" element={<CommandCenterPage />} />
-                  <Route path="/incidents" element={<IncidentsPage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
-                </Route>
+              {/* Dashboard routes */}
+              <Route element={<DashboardLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/stations" element={<StationsPage />} />
+                <Route path="/stations/:id" element={<StationDetailPage />} />
+                <Route path="/schedules" element={<SchedulesPage />} />
+                <Route path="/map" element={<MapPage />} />
+                <Route path="/route-planner" element={<RoutePlannerPage />} />
+                <Route path="/compare" element={<StationComparePage />} />
+                <Route path="/users" element={<UsersPage />} />
+                <Route path="/access" element={<AccessManagementPage />} />
+                <Route path="/activity" element={<ActivityLogPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/changelog" element={<ChangelogPage />} />
+                <Route path="/command" element={<CommandCenterPage />} />
+                <Route path="/incidents" element={<IncidentsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+              </Route>
 
-                {/* 404 */}
-                <Route path="/404" element={<NotFoundPage />} />
+              {/* 404 */}
+              <Route path="/404" element={<NotFoundPage />} />
 
-                {/* Default redirect */}
-                <Route
-                  path="/"
-                  element={<Navigate to="/dashboard" replace />}
-                />
-                <Route path="*" element={<Navigate to="/404" replace />} />
-              </Routes>
-            </Suspense>
-            <Toaster />
-          </BrowserRouter>
-          <ReactQueryDevtools initialIsOpen={false} />
-        </QueryClientProvider>
-      </GoogleOAuthProvider>
+              {/* Default redirect */}
+              <Route
+                path="/"
+                element={<Navigate to="/dashboard" replace />}
+              />
+              <Route path="*" element={<Navigate to="/404" replace />} />
+            </Routes>
+          </Suspense>
+          <Toaster />
+        </BrowserRouter>
+        <ReactQueryDevtools initialIsOpen={false} />
+      </QueryClientProvider>
     </ErrorBoundary>
   );
 }

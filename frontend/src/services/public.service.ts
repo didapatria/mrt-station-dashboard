@@ -18,6 +18,13 @@ export const publicStationService = {
 };
 
 export const publicSystemService = {
+  async getAccess(): Promise<{ registration: boolean; demo: boolean }> {
+    const response = await publicApi.get<{
+      data: { registration: boolean; demo: boolean };
+    }>("/public/access");
+    return response.data.data;
+  },
+
   async getStatus(): Promise<SystemStatusData> {
     const response = await publicApi.get<{
       success: boolean;

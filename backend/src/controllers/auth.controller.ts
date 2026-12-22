@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { authService, InvalidCredentialsError } from "../services/auth.service";
+import { accessOptions, authService, InvalidCredentialsError, RegistrationClosedError } from "../services/auth.service";
 import { AuthRequest } from "../types";
 
 export const authController = {
@@ -14,7 +14,8 @@ export const authController = {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Registration failed";
-      const status = message === "Email already registered" ? 409 : 500;
+      const status =
+        error instanceof RegistrationClosedError ? 403 : message === "Email already registered" ? 409 : 500;
       res.status(status).json({ success: false, error: message });
     }
   },
@@ -35,6 +36,14 @@ export const authController = {
         res.status(500).json({ success: false, error: "Sign-in is not available right now" });
       }
     }
+  },
+
+  async demoLogin(_req: Request, res: Response): Promise<void> {
+    if (!accessOptions().demo) {
+      res.status(404).json({ success: false, error: "The demo account is off" });
+      return;
+    }
+    res.json({ success: true, data: await authService.demoLogin() });
   },
 
   async googleAuth(req: Request, res: Response): Promise<void> {
