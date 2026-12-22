@@ -1,10 +1,17 @@
 import { test as base, expect, Page } from "@playwright/test";
 import path from "path";
 
+// The seed and the tests read the same variables; there are no default passwords.
+function seedPassword(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} is required, with the value the database was seeded with`);
+  return value;
+}
+
 const ADMIN_EMAIL = "admin@example.com";
-const ADMIN_PASSWORD = "admin123";
+const ADMIN_PASSWORD = seedPassword("SEED_ADMIN_PASSWORD");
 const OPERATOR_EMAIL = "operator@example.com";
-const OPERATOR_PASSWORD = "operator123";
+const OPERATOR_PASSWORD = seedPassword("SEED_OPERATOR_PASSWORD");
 const API_URL = "http://localhost:3000/api";
 
 async function navigateTo(page: Page, targetPath: string): Promise<void> {

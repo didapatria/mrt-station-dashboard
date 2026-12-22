@@ -1,11 +1,8 @@
 import { chromium, FullConfig, expect } from "@playwright/test";
 import fs from "fs";
 import path from "path";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, OPERATOR_EMAIL, OPERATOR_PASSWORD } from "./fixtures/auth";
 
-const ADMIN_EMAIL = "admin@example.com";
-const ADMIN_PASSWORD = "admin123";
-const OPERATOR_EMAIL = "operator@example.com";
-const OPERATOR_PASSWORD = "operator123";
 
 async function loginAndSave(
   email: string,

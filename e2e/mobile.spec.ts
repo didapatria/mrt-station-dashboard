@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { ADMIN_PASSWORD } from "./fixtures/auth";
 
 // All tests run on Pixel 7 viewport (412x915) via playwright.config.ts mobile-tests project
 
@@ -205,7 +206,7 @@ test.describe("Mobile — Auth", () => {
     }
 
     await emailInput.fill("admin@example.com");
-    await page.locator("input[type='password']").first().fill("admin123");
+    await page.locator("input[type='password']").first().fill(ADMIN_PASSWORD);
     await page.locator("button[type='submit']").first().tap();
     await page.waitForTimeout(3000);
 

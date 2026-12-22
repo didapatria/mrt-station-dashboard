@@ -147,6 +147,14 @@ jobs:
         working-directory: backend
         run: npm ci
 
+      - name: Make passwords for the seeded accounts
+        run: |
+          for name in SEED_ADMIN_PASSWORD SEED_OPERATOR_PASSWORD; do
+            value=$(openssl rand -hex 16)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> $GITHUB_ENV
+          done
+
       - name: Setup database
         working-directory: backend
         env:

@@ -1,4 +1,4 @@
-import { test, expect, navigateTo } from "./fixtures/auth";
+import { test, expect, navigateTo, ADMIN_PASSWORD } from "./fixtures/auth";
 
 test.describe("Profile Page", () => {
   test("should display profile info and sections", async ({
@@ -25,7 +25,7 @@ test.describe("Profile Page", () => {
   test("should validate password change form", async ({ adminPage: page }) => {
     await navigateTo(page, "/profile");
 
-    await page.locator("#currentPassword").fill("admin123");
+    await page.locator("#currentPassword").fill(ADMIN_PASSWORD);
     await page.locator("#newPassword").fill("newpass123");
     await page.locator("#confirmPassword").fill("differentpass");
 

@@ -1,21 +1,23 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
+import { MIN_PASSWORD_LENGTH } from "../validators/auth.validator";
 
 const prisma = new PrismaClient();
 
-// Outside development and tests the demo accounts need passwords of their own: the defaults are public.
-function seedPassword(name: string, devDefault: string): string {
+// There is no default. Without a value a new account gets a random password, which `npm run account` can replace.
+function seedPassword(name: string): string {
   const value = process.env[name];
-  if (value) return value;
-  if (process.env.NODE_ENV === "production") throw new Error(`${name} is required`);
-  return devDefault;
+  if (!value) return randomBytes(18).toString("base64url");
+  if (value.length < MIN_PASSWORD_LENGTH) throw new Error(`${name} must have at least ${MIN_PASSWORD_LENGTH} characters`);
+  return value;
 }
 
 async function main() {
   console.log("Seeding database...");
 
   // Create admin user
-  const adminPassword = await bcrypt.hash(seedPassword("SEED_ADMIN_PASSWORD", "admin123"), 12);
+  const adminPassword = await bcrypt.hash(seedPassword("SEED_ADMIN_PASSWORD"), 12);
   const admin = await prisma.user.upsert({
     where: { email: "admin@example.com" },
     update: {},
@@ -29,7 +31,7 @@ async function main() {
   console.log("Created admin user:", admin.email);
 
   // Create operator user
-  const operatorPassword = await bcrypt.hash(seedPassword("SEED_OPERATOR_PASSWORD", "operator123"), 12);
+  const operatorPassword = await bcrypt.hash(seedPassword("SEED_OPERATOR_PASSWORD"), 12);
   const operator = await prisma.user.upsert({
     where: { email: "operator@example.com" },
     update: {},
@@ -351,6 +353,7 @@ async function main() {
   const rolesData = [
     { name: "ADMIN", label: "Administrator" },
     { name: "OPERATOR", label: "Operator" },
+    { name: "VIEWER", label: "Viewer" },
   ];
 
   for (const r of rolesData) {
@@ -363,62 +366,28 @@ async function main() {
   console.log("Seeded roles:", rolesData.length);
 
   // Seed role_has_permissions
-  const adminRole = await prisma.role.findUnique({ where: { name: "ADMIN" } });
-  const operatorRole = await prisma.role.findUnique({
-    where: { name: "OPERATOR" },
-  });
-
-  const adminPermNames = permissionsData.map((p) => p.name);
-  const operatorPermNames = [
+  const viewerPermNames = [
     "dashboard.view",
     "stations.view",
     "schedules.view",
     "activity_logs.view",
     "map.view",
     "settings.view",
-    "settings.edit",
     "incidents.view",
-    "incidents.create",
   ];
+  const permNamesByRole = {
+    ADMIN: permissionsData.map((p) => p.name),
+    OPERATOR: [...viewerPermNames, "settings.edit", "incidents.create"],
+    VIEWER: viewerPermNames,
+  };
 
-  if (adminRole) {
-    for (const permName of adminPermNames) {
-      const perm = await prisma.permission.findUnique({
-        where: { name: permName },
-      });
-      if (perm) {
-        await prisma.roleHasPermission.upsert({
-          where: {
-            roleId_permissionId: {
-              roleId: adminRole.id,
-              permissionId: perm.id,
-            },
-          },
-          update: {},
-          create: { roleId: adminRole.id, permissionId: perm.id },
-        });
-      }
-    }
-  }
-
-  if (operatorRole) {
-    for (const permName of operatorPermNames) {
-      const perm = await prisma.permission.findUnique({
-        where: { name: permName },
-      });
-      if (perm) {
-        await prisma.roleHasPermission.upsert({
-          where: {
-            roleId_permissionId: {
-              roleId: operatorRole.id,
-              permissionId: perm.id,
-            },
-          },
-          update: {},
-          create: { roleId: operatorRole.id, permissionId: perm.id },
-        });
-      }
-    }
+  for (const [roleName, permNames] of Object.entries(permNamesByRole)) {
+    const role = await prisma.role.findUniqueOrThrow({ where: { name: roleName } });
+    const permissions = await prisma.permission.findMany({ where: { name: { in: permNames } } });
+    await prisma.roleHasPermission.createMany({
+      data: permissions.map((p) => ({ roleId: role.id, permissionId: p.id })),
+      skipDuplicates: true,
+    });
   }
   console.log("Seeded role_has_permissions");
 
