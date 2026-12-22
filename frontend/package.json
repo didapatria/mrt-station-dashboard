@@ -30,7 +30,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
-    "react-i18next": "^17.0.2",
+    "react-i18next": "^18.0.3",
     "react-joyride": "^3.2.0",
     "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.14.0",
