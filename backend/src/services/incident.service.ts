@@ -1,7 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../config/prisma";
 import { CreateIncidentInput, UpdateIncidentInput } from "../validators/incident.validator";
-
-const prisma = new PrismaClient();
 
 const incidentSelect = {
   id: true,

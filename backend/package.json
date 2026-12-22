@@ -4,8 +4,8 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "npx prisma generate --schema=src/prisma/schema.prisma && tsc && cp -r src/prisma dist/",
-    "start": "npx prisma migrate deploy --schema=dist/prisma/schema.prisma && node dist/index.js",
+    "build": "prisma generate && tsc",
+    "start": "prisma migrate deploy && node dist/index.js",
     "seed": "tsx src/prisma/seed.ts",
     "account": "tsx src/scripts/account.ts",
     "db:migrate": "npx prisma migrate dev",
@@ -56,5 +56,9 @@
     "tsx": "^4.21.0",
     "typescript": "^7.1.2",
     "vitest": "^4.1.4"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.24.7"
   }
 }

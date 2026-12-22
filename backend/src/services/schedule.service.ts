@@ -1,10 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../config/prisma";
 import {
   CreateScheduleInput,
   UpdateScheduleInput,
 } from "../validators/schedule.validator";
-
-const prisma = new PrismaClient();
 
 export const scheduleService = {
   async getAll(params: {

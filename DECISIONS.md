@@ -4,6 +4,8 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Prisma 7 with the `pg` adapter, one client for the process, one Prisma folder. `effect` and `mysql2` are raised by `overrides`. | Closes the four high findings. Before, 14 clients each had their own pool. The overrides can go when Prisma's command line tools ask for fixed versions themselves. |
+| 2026-12-22 | TypeScript 7 only in the backend; the frontend stays on 6. | `typescript-eslint` allows TypeScript below 6.1 only, so lint cannot run on 7. |
 | 2026-12-22 | New role `VIEWER`, read-only, for every sign-up and first Google sign-in. Only an admin promotes. | `OPERATOR` was the lowest role and may write incidents. |
 | 2026-12-22 | Passwords need 12 characters, at sign-in too. | Every published default was shorter, so an old account that still has one is locked until `npm run account` gives it a new password, and no list of old defaults is needed in the code. |
 | 2026-12-22 | No default passwords in the seed: from the environment, or random. | A default in a public repository is known to everybody. |
@@ -13,4 +15,4 @@ Newest first.
 | 2026-12-22 | Neutral teal design, own wordmark, disclaimer on every page, no sponsor names. | The author works at PT MRT Jakarta; the project must not look official. |
 | 2026-12-22 | The repository keeps its name. | Renaming breaks links, and the README says at the top that it is a demo. |
 | 2026-12-22 | Git history is not rewritten, although it holds an old JWT secret and development passwords. | They protect nothing that runs today and must not be used again. |
-| 2026-12-22 | Stay on Prisma 6 for now, with four known findings in its command line tools. | Prisma 7 is a major change and those tools do not handle requests. |
+| 2026-12-22 | (Replaced the same day, see above.) Stay on Prisma 6 for now, with four known findings in its command line tools. | Prisma 7 is a major change and those tools do not handle requests. |

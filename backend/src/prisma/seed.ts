@@ -1,9 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../config/prisma";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import { MIN_PASSWORD_LENGTH } from "../validators/auth.validator";
-
-const prisma = new PrismaClient();
 
 // There is no default. Without a value a new account gets a random password, which `npm run account` can replace.
 function seedPassword(name: string): string {

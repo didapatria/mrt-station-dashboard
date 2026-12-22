@@ -1,6 +1,5 @@
-import { PrismaClient, UserRole } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import type { UserRole } from "@prisma/client";
+import { prisma } from "../config/prisma";
 
 interface ListUsersParams {
   page?: number;

@@ -1,7 +1,5 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../config/prisma";
 import { sseService } from "./sse.service";
-
-const prisma = new PrismaClient();
 
 interface ListLogsParams {
   page?: number;

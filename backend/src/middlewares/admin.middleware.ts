@@ -1,8 +1,7 @@
 import { Response, NextFunction } from "express";
-import { PrismaClient, UserRole } from "@prisma/client";
+import type { UserRole } from "@prisma/client";
+import { prisma } from "../config/prisma";
 import { AuthRequest } from "../types";
-
-const prisma = new PrismaClient();
 
 const requireRole = (refusal: string, ...roles: UserRole[]) => async (
   req: AuthRequest,

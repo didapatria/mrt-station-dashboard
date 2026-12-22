@@ -1,10 +1,8 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../config/prisma";
 import {
   CreateStationInput,
   UpdateStationInput,
 } from "../validators/station.validator";
-
-const prisma = new PrismaClient();
 
 export const stationService = {
   async getAll(params: {

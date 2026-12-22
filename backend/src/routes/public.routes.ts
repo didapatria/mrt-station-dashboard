@@ -1,9 +1,7 @@
 import { Router } from "express";
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../config/prisma";
 
 const publicRouter = Router();
-const prisma = new PrismaClient();
-
 type OperationsStatus = "ACTIVE" | "DEGRADED" | "INCIDENT";
 
 /**
