@@ -1,5 +1,7 @@
 name: CI
 
+# The ruleset of main requires "Frontend", "Backend", "E2E Tests" and "Docker Build" on an up-to-date branch,
+# so main holds exactly what the pull request tested: a push there only builds, smoke-tests and publishes the image.
 on:
   push:
     branches: [main]
@@ -24,6 +26,7 @@ concurrency:
 jobs:
   frontend:
     name: Frontend
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
 
     steps:
@@ -62,6 +65,7 @@ jobs:
 
   backend:
     name: Backend
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
 
     steps:
@@ -94,27 +98,56 @@ jobs:
         working-directory: backend
         run: npm run build
 
-  e2e:
-    name: E2E Tests
+  changes:
+    name: Changes
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    needs: [frontend, backend]
+    permissions:
+      pull-requests: read
     outputs:
-      report-found: ${{ steps.report-check.outputs.found }}
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - name: Look for anything but documents
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          code=true
+          if [ -n "$PR" ]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)' > files.txt
+            grep -qvE '^docs/|\.md$' files.txt || code=false
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
+  e2e-shard:
+    name: E2E ${{ matrix.shard }}/4
+    runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    # The browser and its system packages are in the image. The tag must be the version of @playwright/test.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/mrt_station_db?schema=public
 
     services:
       postgres:
-        image: postgres:16
+        image: postgres:16-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: mrt_station_db
-        ports:
-          - 5432:5432
         options: >-
           --health-cmd pg_isready
-          --health-interval 10s
+          --health-interval 2s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 20
 
     steps:
       - uses: actions/checkout@v7
@@ -123,25 +156,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: "**/package-lock.json"
 
       - name: Install root dependencies
         run: npm ci
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ hashFiles('package-lock.json') }}-chromium
-
-      - name: Install Playwright browsers + system deps
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
-
-      - name: Install Playwright system deps
-        if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
 
       - name: Install backend dependencies
         working-directory: backend
@@ -157,8 +175,6 @@ jobs:
 
       - name: Setup database
         working-directory: backend
-        env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mrt_station_db?schema=public
         run: |
           npx prisma generate
           npx prisma migrate deploy
@@ -167,7 +183,6 @@ jobs:
       - name: Start backend
         working-directory: backend
         env:
-          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mrt_station_db?schema=public
           JWT_SECRET: ci-test-secret-key
           JWT_EXPIRES_IN: 7d
           PORT: 3000
@@ -199,13 +214,13 @@ jobs:
         run: mkdir -p playwright-report/screenshots
 
       - name: Run E2E tests
-        run: npx playwright test
+        run: npx playwright test --shard=${{ matrix.shard }}/4
 
       - name: Upload Playwright report artifact
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 30
 
@@ -213,54 +228,79 @@ jobs:
         uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: test-results
+          name: test-results-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
 
-      - name: Add E2E summary
-        if: always()
-        run: |
-          echo "## E2E Test Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "📊 **Artifacts:** [playwright-report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) · [test-results](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> $GITHUB_STEP_SUMMARY
-
-      - name: Check for Playwright HTML report
-        id: report-check
-        if: always() && github.ref == 'refs/heads/main'
-        run: |
-          if [ -f "playwright-report/index.html" ]; then
-            echo "found=true" >> $GITHUB_OUTPUT
-          else
-            echo "found=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        if: always() && github.ref == 'refs/heads/main' && steps.report-check.outputs.found == 'true'
+      - name: Upload the part for the public report
+        uses: actions/upload-artifact@v7
+        if: always() && inputs.deploy == 'report'
         with:
-          path: playwright-report/
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 1
+
+  # The one name the ruleset knows, for all parts. Without this job a skipped or cancelled part could pass.
+  e2e:
+    name: E2E Tests
+    runs-on: ubuntu-latest
+    needs: [changes, e2e-shard]
+    if: always() && github.event_name != 'push'
+    steps:
+      - name: Every part passed, or only documents changed
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          PARTS: ${{ needs.e2e-shard.result }}
+        run: |
+          echo "changes: $CHANGES, code changed: $CODE, tests: $PARTS" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$CHANGES" = success ]
+          [ "$PARTS" = success ] || { [ "$CODE" = false ] && [ "$PARTS" = skipped ]; }
 
   deploy-report:
     name: Deploy Playwright Report to GitHub Pages
     runs-on: ubuntu-latest
-    needs: [e2e]
-    if: always() && github.ref == 'refs/heads/main' && inputs.deploy == 'report' && needs.e2e.outputs.report-found == 'true'
+    needs: [e2e-shard]
+    if: always() && github.ref == 'refs/heads/main' && inputs.deploy == 'report'
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: blob-report-*
+          path: blob-report
+          merge-multiple: true
+
+      - name: Put the parts together
+        run: npx playwright merge-reports --reporter html blob-report
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: playwright-report/
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
 
   docker:
     name: Docker Build
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
-    needs: [frontend, backend]
     steps:
       - uses: actions/checkout@v7
 
@@ -272,7 +312,6 @@ jobs:
   image:
     name: Hosted image
     runs-on: ubuntu-latest
-    needs: [frontend, backend, e2e]
     permissions:
       contents: read
       packages: write
@@ -287,6 +326,21 @@ jobs:
             --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
             --label org.opencontainers.image.revision=${{ github.sha }} \
             -t $IMAGE:main -t $IMAGE:${{ github.sha }} .
+
+      # With the limits of the server.
+      - name: Smoke test
+        run: |
+          docker network create smoke
+          docker run -d --name db --network smoke -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18-alpine
+          docker run -d --name app --network smoke -p 127.0.0.1:3000:3000 --read-only --tmpfs /tmp --memory 256m --restart on-failure:5 \
+            -e POSTGRES_DSN=postgresql://postgres@db/postgres -e JWT_SECRET="$(openssl rand -hex 32)" \
+            -e DEMO_LOGIN=true -e RUN_SEED=true $IMAGE:main
+          url=http://127.0.0.1:3000
+          timeout 90 bash -c "until curl -fs $url/api/health; do sleep 1; done" || { docker logs app; exit 1; }
+          curl -fsS $url/ | grep -q 'not an official MRT Jakarta product'
+          curl -fsS $url/api/public/access | grep -q '"registration":false'
+          curl -fsS $url/api/public/stations | grep -q '"code"'
+          curl -fsS -o /dev/null -X POST $url/api/auth/demo
 
       - name: Push
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

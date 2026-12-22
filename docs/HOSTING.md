@@ -41,7 +41,7 @@ It needs four things:
 
 1. **Google Cloud**, APIs & Services → Credentials: an OAuth client of the type "Web application" with the public address (for example `https://mrt-dashboard.didapatria.com`, without a path) under "Authorized JavaScript origins". No redirect URI, because the button uses a window and not a redirect. While the consent screen is in "Testing", only its test users can sign in.
 2. **`GOOGLE_CLIENT_ID`** in the environment of the container. The page asks the API for it, so the image needs no new build. The client secret is not used.
-3. **A way out to `www.googleapis.com`**: the API reads the public keys of Google there. On a network without a way out every sign-in ends with 401, and the log says `Failed to retrieve verification certificates`.
+3. **A way out to `www.googleapis.com` and `lh3.googleusercontent.com`**: the API reads the public keys of Google at the first and copies the picture of the account from the second. It needs no other address: the server lets the container reach only these two, through a forwarder (`deploy/compose.mrt-dashboard.yml` in `mrt3d-sim/platform`). Without the second only the picture is missing. On a network without a way out every sign-in ends with 401, and the log says `Failed to retrieve verification certificates`.
 4. **Headers**: the app sends them itself (`Content-Security-Policy` allows `accounts.google.com/gsi/`, `Cross-Origin-Opener-Policy` is `same-origin-allow-popups`). A proxy must not replace them.
 
 Every page has the notice "Concept/demo — not an official MRT Jakarta product. All operational data is simulated."
