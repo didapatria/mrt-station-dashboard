@@ -27,6 +27,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set it in .env, for example with openssl rand -hex 32}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
       SEED_OPERATOR_PASSWORD: ${SEED_OPERATOR_PASSWORD:-}
+      REGISTRATION: open
       JWT_EXPIRES_IN: 7d
       PORT: 3000
       NODE_ENV: production
