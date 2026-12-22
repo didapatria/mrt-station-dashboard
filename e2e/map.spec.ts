@@ -12,6 +12,15 @@ test.describe("Station Map Page", () => {
       timeout: 10000,
     });
 
+    // Tiles and credit of OpenStreetMap
+    await expect(page.locator(".leaflet-tile").first()).toHaveAttribute(
+      "src",
+      /^https:\/\/tile\.openstreetmap\.org\//,
+    );
+    await expect(page.locator(".leaflet-control-attribution")).toContainText(
+      "© OpenStreetMap contributors",
+    );
+
     // Status indicators
     await expect(page.locator("text=/active/i").first()).toBeVisible();
 

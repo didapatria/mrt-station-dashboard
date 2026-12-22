@@ -33,7 +33,7 @@ const PORT = process.env.PORT || 3000;
 const MAX_STREAMS = 200;
 const isDev = process.env.NODE_ENV !== "production";
 
-// Number of proxies in front (1 on Fly.io or behind Caddy), so the rate limits count per visitor.
+// Number of proxies in front (1 behind Caddy), so the rate limits count per visitor.
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
 
 // Middlewares
@@ -42,15 +42,16 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         // Avatars, fonts and map tiles are the only things from other hosts.
-        "img-src": ["'self'", "data:", "blob:", "https://mt1.google.com", "https://api.dicebear.com", "https://*.googleusercontent.com"],
+        "img-src": ["'self'", "data:", "blob:", "https://tile.openstreetmap.org", "https://api.dicebear.com", "https://*.googleusercontent.com"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         "font-src": ["'self'", "https://fonts.gstatic.com"],
-        "connect-src": ["'self'", "https://mt1.google.com"],
+        "connect-src": ["'self'"],
         "frame-ancestors": ["'none'"],
         "upgrade-insecure-requests": null,
       },
     },
     crossOriginEmbedderPolicy: false,
+    // OpenStreetMap refuses tiles to sites that hide where they come from.
     referrerPolicy: { policy: "strict-origin-when-cross-origin" },
   }),
 );
