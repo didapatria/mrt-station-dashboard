@@ -10,6 +10,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { BaseMapLayer } from "@/components/BaseMapLayer";
 import { Badge } from "@/components/ui/badge";
+import { useThemeStore } from "@/store/theme.store";
 import type { Station } from "@/types";
 
 const createStationIcon = (status: Station["status"]) => {
@@ -58,7 +59,7 @@ function FitBounds({ stations }: { stations: Station[] }) {
     const bounds = L.latLngBounds(
       withCoords.map((s) => [s.latitude!, s.longitude!]),
     );
-    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+    map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16 });
   }, [map, stations]);
 
   return null;
@@ -75,6 +76,7 @@ export function StationMap({
   selectedStationId,
   onStationClick,
 }: StationMapProps) {
+  const { theme } = useThemeStore();
   const withCoords = stations.filter((s) => s.latitude && s.longitude);
 
   const sortedStations = [...withCoords].sort((a, b) => a.order - b.order);
@@ -92,6 +94,7 @@ export function StationMap({
     <MapContainer
       center={center}
       zoom={13}
+      zoomSnap={0.25}
       maxZoom={19}
       className="h-full w-full rounded-lg"
     >
@@ -103,9 +106,9 @@ export function StationMap({
         <Polyline
           positions={routeLine}
           pathOptions={{
-            color: "#0b7a82",
-            weight: 4,
-            opacity: 0.7,
+            color: theme === "dark" ? "#2cc5cf" : "#0b7a82",
+            weight: 5,
+            opacity: 0.95,
             dashArray: "8, 8",
           }}
         />
