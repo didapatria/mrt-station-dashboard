@@ -44,14 +44,15 @@ enum IncidentStatus {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      UserRole @default(VIEWER)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  avatarUrl String?  @map("avatar_url")
+  id               String   @id @default(uuid())
+  name             String
+  email            String   @unique
+  password         String
+  role             UserRole @default(VIEWER)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+  avatarUrl        String?  @map("avatar_url")
+  avatarFromGoogle Boolean  @default(false) @map("avatar_from_google")
 
   activityLogs     ActivityLog[]
   feedbacks        Feedback[]
