@@ -36,6 +36,8 @@ const queryClient = new QueryClient({
       staleTime: 1000 * 60 * 5,
       retry: 1,
       refetchOnWindowFocus: false,
+      // The default waits silently while offline, and a page that waits looks empty.
+      networkMode: "always",
     },
   },
 });

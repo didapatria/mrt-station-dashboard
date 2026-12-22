@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
+import { activityMessage, timeAgo, type ActivityAction, type ActivityEntity } from "@/lib/format";
 import { useAuthStore } from "@/store/auth.store";
 
 interface Notification {
@@ -17,6 +19,7 @@ interface Notification {
 }
 
 export function NotificationCenter() {
+  const { t } = useTranslation();
   const token = useAuthStore((s) => s.token);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -39,17 +42,14 @@ export function NotificationCenter() {
     es.addEventListener("activity", (e) => {
       try {
         const data = JSON.parse(e.data) as {
-          action: string;
-          entity: string;
+          action: ActivityAction;
+          entity: ActivityEntity;
           details: string;
           user: { name: string };
           simulated?: boolean;
         };
         if (data.simulated) return;
-        addNotification(
-          `${data.user.name} ${data.action.toLowerCase()}d a ${data.entity}`,
-          data.details,
-        );
+        addNotification(activityMessage(data), data.details);
       } catch {
         /* ignore */
       }
@@ -65,16 +65,6 @@ export function NotificationCenter() {
     const interval = setInterval(() => setNow(Date.now()), 30000);
     return () => clearInterval(interval);
   }, []);
-
-  const timeAgo = useCallback(
-    (d: Date) => {
-      const s = Math.floor((now - d.getTime()) / 1000);
-      if (s < 60) return "just now";
-      if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-      return `${Math.floor(s / 3600)}h ago`;
-    },
-    [now],
-  );
 
   return (
     <DropdownMenu
@@ -93,12 +83,12 @@ export function NotificationCenter() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80">
-        <div className="px-3 py-2 font-semibold text-sm">Notifications</div>
+        <div className="px-3 py-2 font-semibold text-sm">{t("settings.notifications")}</div>
         <Separator />
         <div className="max-h-64 overflow-y-auto">
           {notifications.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-6">
-              No notifications yet
+              {t("notifications.none")}
             </p>
           ) : (
             notifications.map((n) => (
@@ -113,7 +103,7 @@ export function NotificationCenter() {
                   </p>
                 )}
                 <p className="text-[10px] text-muted-foreground mt-1">
-                  {timeAgo(n.time)}
+                  {timeAgo(n.time, now)}
                 </p>
               </div>
             ))

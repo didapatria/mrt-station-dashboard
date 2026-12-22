@@ -5,6 +5,7 @@ import {
   useNavigate,
   useLocation,
 } from "react-router-dom";
+import type { ParseKeys, TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/store/auth.store";
 import { useLogout } from "@/hooks/use-auth";
@@ -55,6 +56,7 @@ import { Separator } from "@/components/ui/separator";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { CommandSearch } from "@/components/CommandSearch";
+import { useSystemStatusLabel } from "@/hooks/use-system-status";
 import { useRole } from "@/hooks/use-role";
 import { useQueryClient } from "@tanstack/react-query";
 import { PageBreadcrumb } from "@/components/PageBreadcrumb";
@@ -69,12 +71,12 @@ import { cn } from "@/lib/utils";
 interface NavItem {
   to: string;
   icon: typeof LayoutDashboard;
-  labelKey: string;
+  labelKey: ParseKeys;
   adminOnly?: boolean;
 }
 
 interface NavGroup {
-  labelKey: string;
+  labelKey: ParseKeys;
   items: NavItem[];
 }
 
@@ -129,7 +131,7 @@ function NavItemLink({
   item: NavItem;
   onClick?: () => void;
   collapsed?: boolean;
-  t: (key: string) => string;
+  t: TFunction;
 }) {
   const Icon = item.icon;
   return (
@@ -187,6 +189,7 @@ export default function DashboardLayout() {
   const { t } = useTranslation();
   const { token, user } = useAuthStore();
   const { isAdmin } = useRole();
+  const system = useSystemStatusLabel();
   const logout = useLogout();
   const navigate = useNavigate();
   const location = useLocation();
@@ -243,7 +246,7 @@ export default function DashboardLayout() {
               STATION DEMO
             </span>
             <span className="sidebar-group-label tracking-[0.16em]">
-              N-S LINE
+              {t("common.line")}
             </span>
           </div>
         )}
@@ -279,8 +282,11 @@ export default function DashboardLayout() {
       {!collapsed && (
         <div className="border-t border-[rgba(255,255,255,0.04)] px-4 py-2.5 flex items-center justify-between shrink-0 relative z-1">
           <div className="flex items-center gap-1.5">
-            <div className="w-1.25 h-1.25 rounded-full bg-[#22c55e] shadow-[0_0_4px_rgba(34,197,94,0.6)] shrink-0" />
-            <span className="sidebar-sub-text">SYS ONLINE</span>
+            <div
+              className="w-1.25 h-1.25 rounded-full shrink-0"
+              style={{ background: system.color, boxShadow: `0 0 4px ${system.color}` }}
+            />
+            <span className="sidebar-sub-text">{system.label}</span>
           </div>
           <span className="font-mono text-[8px] tracking-widest text-muted-foreground">
             v2.18.0
@@ -307,7 +313,7 @@ export default function DashboardLayout() {
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent side="left" className="w-60 p-0">
           <SheetHeader className="sr-only">
-            <SheetTitle>Navigation</SheetTitle>
+            <SheetTitle>{t("common.navigation")}</SheetTitle>
           </SheetHeader>
           {sidebarNav(() => setSheetOpen(false))}
         </SheetContent>
@@ -368,6 +374,7 @@ export default function DashboardLayout() {
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-muted-foreground hidden sm:inline-flex"
+            title={t("common.refresh")}
             onClick={() => queryClient.invalidateQueries()}
           >
             <RefreshCw className="h-4 w-4" />

@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { MapPin, Navigation, Search, Train } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { StationMap } from "@/components/StationMap";
 import { useStations } from "@/hooks/use-stations";
@@ -19,9 +20,9 @@ const statusLED = (status: string) => {
 };
 
 export default function MapPage() {
-  usePageMeta({ title: "Station Map", path: "/map" });
   const { t } = useTranslation();
-  const { data, isLoading } = useStations({ limit: 100 });
+  usePageMeta({ title: t("nav.stationMap"), path: "/map" });
+  const { data, isLoading, isLoadingError, refetch } = useStations({ limit: 100 });
   const stations = useMemo(() => data?.stations ?? [], [data]);
   const [selectedStation, setSelectedStation] = useState<Station | null>(null);
   const [mapSearch, setMapSearch] = useState("");
@@ -83,8 +84,12 @@ export default function MapPage() {
     <div>
       <PageHeader
         title={t("map.title")}
-        subtitle={`${t("map.subtitle")} — ${withCoords.length} ${t("map.mapped")}`}
-        right={statusChips}
+        subtitle={
+          data
+            ? `${t("map.subtitle")} — ${withCoords.length} ${t("map.mapped")}`
+            : t("map.subtitle")
+        }
+        right={data && statusChips}
       />
 
       <div
@@ -100,6 +105,8 @@ export default function MapPage() {
           <div className="ops-card">
             {isLoading ? (
               <Skeleton className="h-125 w-full" />
+            ) : isLoadingError ? (
+              <ErrorState onRetry={refetch} />
             ) : (
               <div className="h-125">
                 <StationMap
@@ -130,7 +137,7 @@ export default function MapPage() {
                 </p>
               </div>
               <p className="ops-mono-xs mt-0.75">
-                {withCoords.length} stations mapped
+                {data && `${withCoords.length} ${t("map.mapped")}`}
               </p>
             </div>
 
@@ -152,6 +159,10 @@ export default function MapPage() {
 
             {/* List */}
             <div className="flex-1 overflow-y-auto">
+              {isLoading && <Skeleton className="h-40 m-4" />}
+              {data && withCoords.length === 0 && (
+                <p className="ops-mono-data text-center py-8 px-4">{t("map.noStations")}</p>
+              )}
               {filteredStations
                 .filter((s) => s.latitude && s.longitude)
                 .sort((a, b) => a.order - b.order)
@@ -225,7 +236,7 @@ export default function MapPage() {
                             }}
                           />
                           <span className="ops-mono-data text-[10px] tracking-widest">
-                            {selectedStation.status}
+                            {t(`status.${selectedStation.status}`).toUpperCase()}
                           </span>
                         </>
                       );

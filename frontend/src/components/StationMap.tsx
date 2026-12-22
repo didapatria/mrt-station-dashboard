@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import {
   MapContainer,
   Marker,
@@ -76,6 +77,7 @@ export function StationMap({
   selectedStationId,
   onStationClick,
 }: StationMapProps) {
+  const { t } = useTranslation();
   const { theme } = useThemeStore();
   const withCoords = stations.filter((s) => s.latitude && s.longitude);
 
@@ -140,7 +142,7 @@ export function StationMap({
                   }
                   className="text-[10px] px-1.5 py-0"
                 >
-                  {station.status}
+                  {t(`status.${station.status}`).toUpperCase()}
                 </Badge>
               </div>
               <p className="font-medium text-sm">{station.name}</p>

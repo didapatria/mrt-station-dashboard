@@ -4,6 +4,10 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Hover colours are CSS, never `whileHover` with a colour. | Framer Motion leaves the colour it returns to as an inline style, so a card that was hovered in the light theme stayed white in the dark one. |
+| 2026-12-22 | A query without data shows `ErrorState` with a retry; TanStack Query runs with `networkMode: "always"`. | Pages looked empty at the request limit. While offline the default waits silently, which looks empty too. |
+| 2026-12-22 | The status on the sign-in page and in the sidebar comes from `/api/public/system-status`; a failed request reads as unknown. | "OPERATIONAL" was fixed text, also during an incident. It describes the simulated line. |
+| 2026-12-22 | Missing translations fail the checks: unknown keys in `tsc`, missing or untranslated Indonesian texts in `locales.test.ts`, hard-coded text in ESLint. | No new dependency. Entries of the changelog, names of permissions in Profile, saved details in the activity log and error texts of the API stay English. |
 | 2026-12-22 | The browser shrinks a photo to at most 512 px before the upload; the limit of the server stays at 100 KB. | Pictures live in the database and in the answer of the user list, so they must be small. A name set in Profile gets `name_is_own`, and Google never replaces it. |
 | 2026-12-22 | A Google sign-in fills a default name and copies the Google picture into the database (`avatar_from_google`). An own name or an uploaded picture stays. | The page then never loads from the image host of Google, so that host is out of the CSP. The flag lets a new Google picture replace the old copy, never an upload. |
 | 2026-12-22 | Positron and Dark get stronger paint in `BaseMapLayer`: yellow toll roads, clear main roads, blue water, brighter dark labels. | Plain Positron looked empty at the default zoom. Bright and Liberty paint every main road orange on beige, which hides the line. |

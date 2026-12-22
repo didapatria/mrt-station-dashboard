@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { Joyride } from "react-joyride";
 
 const TOUR_KEY = "mrt-onboarding-done";
@@ -6,28 +7,29 @@ const TOUR_KEY = "mrt-onboarding-done";
 const steps = [
   {
     target: "[data-tour='sidebar-nav']",
-    content: "Navigate between pages using the sidebar menu.",
-    placement: "right" as const,
+    contentKey: "tour.sidebar",
+    placement: "right",
   },
   {
     target: "[data-tour='search-btn']",
-    content: "Search pages and stations with ⌘K.",
+    contentKey: "tour.search",
   },
   {
     target: "[data-tour='notifications']",
-    content: "Real-time notifications appear here.",
+    contentKey: "tour.notifications",
   },
   {
     target: "[data-tour='language']",
-    content: "Switch between English and Indonesian.",
+    contentKey: "tour.language",
   },
-  { target: "[data-tour='theme']", content: "Toggle light and dark mode." },
-  { target: "[data-tour='user-menu']", content: "Access profile and logout." },
-];
+  { target: "[data-tour='theme']", contentKey: "tour.theme" },
+  { target: "[data-tour='user-menu']", contentKey: "tour.user" },
+] as const;
 
 export function OnboardingTour() {
+  const { t } = useTranslation();
   const [run, setRun] = useState(false);
-  const [visible, setVisible] = useState(steps);
+  const [visible, setVisible] = useState<readonly (typeof steps)[number][]>(steps);
 
   useEffect(() => {
     if (!localStorage.getItem(TOUR_KEY)) {
@@ -42,7 +44,14 @@ export function OnboardingTour() {
 
   return (
     <Joyride
-      steps={visible}
+      steps={visible.map(({ contentKey, ...step }) => ({ ...step, content: t(contentKey) }))}
+      locale={{
+        back: t("tour.back"),
+        close: t("tour.close"),
+        last: t("tour.last"),
+        next: t("tour.next"),
+        skip: t("tour.skip"),
+      }}
       options={{ skipBeacon: true, closeButtonAction: "skip", primaryColor: "#0b7a82" }}
       run={run}
       continuous

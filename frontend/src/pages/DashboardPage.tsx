@@ -44,7 +44,9 @@ import { useSystemStatus } from "@/hooks/use-system-status";
 import { dashboardService } from "@/services/dashboard.service";
 import { useAuthStore } from "@/store/auth.store";
 import { useThemeStore } from "@/store/theme.store";
+import { timeAgo } from "@/lib/format";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { ErrorState } from "@/components/ErrorState";
 import { OperationsStatusBanner } from "@/components/OperationsStatusBanner";
 
 const stagger = {
@@ -56,13 +58,6 @@ const fadeUp = {
   show: { opacity: 1, y: 0, transition: { duration: 0.35 } },
 };
 
-function formatRelative(d: Date): string {
-  const s = Math.floor((Date.now() - d.getTime()) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  return `${Math.floor(s / 3600)}h ago`;
-}
-
 const ACCENT_COLORS = [
   "#1c949c",
   "#10b981",
@@ -73,17 +68,41 @@ const ACCENT_COLORS = [
 ];
 
 export default function DashboardPage() {
-  usePageMeta({ title: "Dashboard", path: "/dashboard" });
   const { t } = useTranslation();
+  usePageMeta({ title: t("nav.dashboard"), path: "/dashboard" });
   const user = useAuthStore((s) => s.user);
   const { theme } = useThemeStore();
   const isDark = theme === "dark";
-  const { data: stationsData } = useStations({ limit: 100 });
-  const { data: schedulesData } = useSchedules({ limit: 10 });
-  const { data: stats, isLoading: statsLoading } = useDashboardStats();
-  const { data: hourlyData = [] } = useSchedulesByHour();
+  const {
+    data: stationsData,
+    isLoading: stationsLoading,
+    isLoadingError: stationsFailed,
+    refetch: refetchStations,
+  } = useStations({ limit: 100 });
+  const {
+    data: schedulesData,
+    isLoading: schedulesLoading,
+    isLoadingError: schedulesFailed,
+    refetch: refetchSchedules,
+  } = useSchedules({ limit: 10 });
+  const {
+    data: stats,
+    isLoading: statsLoading,
+    isLoadingError: statsFailed,
+    refetch: refetchStats,
+  } = useDashboardStats();
+  const {
+    data: hourlyData = [],
+    isLoading: hourlyLoading,
+    isLoadingError: hourlyFailed,
+    refetch: refetchHourly,
+  } = useSchedulesByHour();
   const { status: sseStatus, lastActivityAt } = useRealtimeNotifications();
-  const { data: systemStatus, isLoading: systemStatusLoading } = useSystemStatus();
+  const {
+    data: systemStatus,
+    isError: systemStatusFailed,
+    refetch: refetchSystemStatus,
+  } = useSystemStatus();
 
   const stations = stationsData?.stations ?? [];
   const schedules = schedulesData?.schedules ?? [];
@@ -91,18 +110,18 @@ export default function DashboardPage() {
   const handleExportStations = async () => {
     try {
       await dashboardService.exportStationsCSV();
-      toast.success("Stations exported successfully");
+      toast.success(t("dashboard.stationsExported"));
     } catch {
-      toast.error("Failed to export stations");
+      toast.error(t("dashboard.stationsExportFailed"));
     }
   };
 
   const handleExportSchedules = async () => {
     try {
       await dashboardService.exportSchedulesCSV();
-      toast.success("Schedules exported successfully");
+      toast.success(t("dashboard.schedulesExported"));
     } catch {
-      toast.error("Failed to export schedules");
+      toast.error(t("dashboard.schedulesExportFailed"));
     }
   };
 
@@ -155,9 +174,9 @@ export default function DashboardPage() {
 
   const greeting = (() => {
     const h = new Date().getHours();
-    if (h < 12) return "Good Morning";
-    if (h < 17) return "Good Afternoon";
-    return "Good Evening";
+    if (h < 12) return t("dashboard.greeting.morning");
+    if (h < 17) return t("dashboard.greeting.afternoon");
+    return t("dashboard.greeting.evening");
   })();
 
   const firstName = user?.name?.split(" ")[0]?.toUpperCase() ?? "";
@@ -226,15 +245,15 @@ export default function DashboardPage() {
                       : { background: "#6b7280" }
                 }
               />
-              Operations Center ·{" "}
+              {t("dashboard.operationsCenter")} ·{" "}
               {sseStatus === "connected"
-                ? "Live"
+                ? t("dashboard.live")
                 : sseStatus === "reconnecting"
-                  ? "Reconnecting…"
-                  : "Offline"}
+                  ? t("dashboard.reconnecting")
+                  : t("dashboard.offline")}
               {lastActivityAt && (
                 <span className="opacity-50 normal-case">
-                  · updated {formatRelative(lastActivityAt)}
+                  · {t("dashboard.updated", { time: timeAgo(lastActivityAt) })}
                 </span>
               )}
             </div>
@@ -287,9 +306,9 @@ export default function DashboardPage() {
 
       {/* ── Operations Status Banner ── */}
       <OperationsStatusBanner
-        status={systemStatus?.status}
         data={systemStatus}
-        isLoading={systemStatusLoading}
+        isError={systemStatusFailed}
+        onRetry={refetchSystemStatus}
       />
 
       {/* ── Page header + export actions ── */}
@@ -301,7 +320,7 @@ export default function DashboardPage() {
           <p className="font-mono text-[10.5px] text-muted-foreground tracking-widest uppercase mt-1.25">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-1.25 h-1.25 rounded-full bg-[#22c55e] shadow-[0_0_6px_rgba(34,197,94,0.7)] shrink-0" />
-              N–S Line · Real-time Overview
+              {t("common.line")} · {t("dashboard.realtimeOverview")}
             </span>
           </p>
         </div>
@@ -351,6 +370,10 @@ export default function DashboardPage() {
             />
           ))}
         </div>
+      ) : statsFailed ? (
+        <div className="ops-card mb-8">
+          <ErrorState onRetry={refetchStats} />
+        </div>
       ) : (
         <motion.div
           variants={stagger}
@@ -365,19 +388,15 @@ export default function DashboardPage() {
             return (
               <motion.div
                 key={stat.title}
+                data-testid="stat-card"
                 variants={fadeUp}
-                className="bg-card relative md:last:col-span-2 lg:last:col-span-3 p-[22px_24px] overflow-hidden cursor-default transition-[background] duration-150 ease-linear"
+                className="bg-card relative md:last:col-span-2 lg:last:col-span-3 p-[22px_24px] overflow-hidden cursor-default hover:bg-accent transition-[background] duration-150 ease-linear"
                 style={{
                   borderRadius: isFirst
                     ? "11px 0 0 0"
                     : isLast
                       ? "0 0 11px 0"
                       : 0,
-                }}
-                whileHover={{
-                  backgroundColor: isDark
-                    ? "rgba(255,255,255,0.02)"
-                    : "rgba(0,0,0,0.01)",
                 }}
               >
                 {/* Left accent bar with pulse animation */}
@@ -429,19 +448,19 @@ export default function DashboardPage() {
         <div className="grid gap-6 lg:grid-cols-2 mb-8">
           {[
             {
-              title: `${t("dashboard.totalStations")} Breakdown`,
+              title: t("dashboard.stationsBreakdown"),
               data: [
-                { name: "Active", value: stats.activeStations, color: "#22c55e" },
-                { name: "Maintenance", value: stats.maintenanceStations, color: "#f59e0b" },
-                { name: "Inactive", value: stats.inactiveStations, color: "#ef4444" },
+                { name: t("status.ACTIVE"), value: stats.activeStations, color: "#22c55e" },
+                { name: t("status.MAINTENANCE"), value: stats.maintenanceStations, color: "#f59e0b" },
+                { name: t("status.INACTIVE"), value: stats.inactiveStations, color: "#ef4444" },
               ].filter((d) => d.value > 0),
             },
             {
-              title: `${t("dashboard.totalSchedules")} Breakdown`,
+              title: t("dashboard.schedulesBreakdown"),
               data: [
-                { name: "Active", value: stats.activeSchedules, color: "#1c949c" },
-                { name: "Delayed", value: stats.delayedSchedules, color: "#f59e0b" },
-                { name: "Cancelled", value: stats.cancelledSchedules, color: "#ef4444" },
+                { name: t("status.ACTIVE"), value: stats.activeSchedules, color: "#1c949c" },
+                { name: t("status.DELAYED"), value: stats.delayedSchedules, color: "#f59e0b" },
+                { name: t("status.CANCELLED"), value: stats.cancelledSchedules, color: "#ef4444" },
               ].filter((d) => d.value > 0),
             },
           ].map(({ title, data }) => (
@@ -498,7 +517,17 @@ export default function DashboardPage() {
       )}
 
       {/* ── Hourly bar chart ── */}
-      {hourlyData.length > 0 && (
+      {hourlyLoading ? (
+        <Skeleton className="h-80 rounded-xl mb-8" />
+      ) : hourlyFailed ? (
+        <div className="ops-card mb-8">
+          <ErrorState onRetry={refetchHourly} />
+        </div>
+      ) : hourlyData.length === 0 ? (
+        <p className="ops-card ops-mono-data text-center py-8 mb-8">
+          {t("dashboard.noHourly")}
+        </p>
+      ) : (
         <motion.div variants={fadeUp} initial="hidden" animate="show">
           <div className="ops-card mb-8">
             {/* Top accent gradient line */}
@@ -515,7 +544,9 @@ export default function DashboardPage() {
               <div className="flex shrink-0 items-center gap-1.5 bg-muted rounded-md px-2.5 py-1.25">
                 <TrendingUp className="w-3 h-3 text-muted-foreground" />
                 <span className="font-mono text-[10.5px] text-muted-foreground tracking-[0.06em]">
-                  {hourlyData.reduce((a, b) => a + b.count, 0)} total
+                  {t("dashboard.total", {
+                    count: hourlyData.reduce((a, b) => a + b.count, 0),
+                  })}
                 </span>
               </div>
             </div>
@@ -571,7 +602,10 @@ export default function DashboardPage() {
                       radius: 4,
                     }}
                     labelFormatter={(v) => `${v}`}
-                    formatter={(value) => [`${value} schedules`, "Count"]}
+                    formatter={(value) => [
+                      t("dashboard.scheduleCount", { count: Number(value) }),
+                      t("dashboard.count"),
+                    ]}
                   />
                   <Bar
                     dataKey="count"
@@ -593,11 +627,11 @@ export default function DashboardPage() {
             <TabsList>
               <TabsTrigger value="stations">
                 <MapPin className="w-3.25 h-3.25 mr-1.5" />
-                Stations
+                {t("nav.stations")}
               </TabsTrigger>
               <TabsTrigger value="schedules">
                 <Clock className="w-3.25 h-3.25 mr-1.5" />
-                Schedules
+                {t("nav.schedules")}
               </TabsTrigger>
             </TabsList>
           </div>
@@ -611,14 +645,14 @@ export default function DashboardPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="ops-table-head px-4 py-3">
-                        Code
+                        {t("stations.code")}
                       </TableHead>
-                      <TableHead className="ops-table-head">Name</TableHead>
+                      <TableHead className="ops-table-head">{t("dashboard.name")}</TableHead>
                       <TableHead className="ops-table-head hidden sm:table-cell">
-                        Location
+                        {t("stations.location")}
                       </TableHead>
                       <TableHead className="ops-table-head text-right px-4 py-3">
-                        Status
+                        {t("stations.status")}
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -646,14 +680,30 @@ export default function DashboardPage() {
                                   : "destructive"
                             }
                           >
-                            {station.status}
+                            {t(`status.${station.status}`).toUpperCase()}
                           </Badge>
                         </TableCell>
                       </TableRow>
                     ))}
+                    {stationsLoading &&
+                      Array.from({ length: 5 }).map((_, i) => (
+                        <TableRow key={i}>
+                          <TableCell colSpan={4} className="px-4 py-3">
+                            <Skeleton className="h-5 w-full" />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    {stationsData?.stations.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={4} className="ops-mono-data text-center py-8">
+                          {t("stations.noStations")}
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </div>
+              {stationsFailed && <ErrorState onRetry={refetchStations} />}
             </div>
           </TabsContent>
 
@@ -665,7 +715,12 @@ export default function DashboardPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      {["Train", "Route", "Time", "Status"].map((h, i) => (
+                      {[
+                        t("dashboard.train"),
+                        t("schedules.route"),
+                        t("schedules.time"),
+                        t("stations.status"),
+                      ].map((h, i) => (
                         <TableHead
                           key={h}
                           className={[
@@ -710,14 +765,30 @@ export default function DashboardPage() {
                                   : "destructive"
                             }
                           >
-                            {schedule.status}
+                            {t(`status.${schedule.status}`).toUpperCase()}
                           </Badge>
                         </TableCell>
                       </TableRow>
                     ))}
+                    {schedulesLoading &&
+                      Array.from({ length: 5 }).map((_, i) => (
+                        <TableRow key={i}>
+                          <TableCell colSpan={4} className="px-4 py-3">
+                            <Skeleton className="h-5 w-full" />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    {schedulesData?.schedules.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={4} className="ops-mono-data text-center py-8">
+                          {t("schedules.noSchedules")}
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </div>
+              {schedulesFailed && <ErrorState onRetry={refetchSchedules} />}
             </div>
           </TabsContent>
         </Tabs>

@@ -1,11 +1,12 @@
 import api from "./api";
+import type { ActivityAction, ActivityEntity } from "@/lib/format";
 import type { ApiResponse } from "@/types";
 
 export interface ActivityLog {
   id: string;
   userId: string;
-  action: string;
-  entity: string;
+  action: ActivityAction;
+  entity: ActivityEntity;
   entityId: string;
   details: string | null;
   createdAt: string;

@@ -4,23 +4,28 @@ import { useThemeStore } from "@/store/theme.store";
 import { motion } from "framer-motion";
 import { Train } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Disclaimer } from "@/components/Disclaimer";
 import { usePublicStations } from "@/hooks/use-stations";
+import { useSystemStatusLabel } from "@/hooks/use-system-status";
 
 const ACCENT = "#0b7a82";
 
 export default function AuthLayout() {
+  const { t } = useTranslation();
   const { token } = useAuthStore();
   const { theme } = useThemeStore();
   const isDark = theme === "dark";
   const [time, setTime] = useState(new Date());
 
-  const { data: routeStations = [], isLoading } = usePublicStations();
+  const { data: routeStations = [], isLoading, isSuccess } = usePublicStations();
+  const stationCount = isSuccess ? routeStations.length : undefined;
+  const system = useSystemStatusLabel();
 
   useEffect(() => {
-    const t = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(timer);
   }, []);
 
   if (token) return <Navigate to="/dashboard" replace />;
@@ -161,10 +166,18 @@ export default function AuthLayout() {
 
             {/* Status + Clock */}
             <div className="flex items-center gap-3.5">
-              <div className="flex items-center gap-1.5 bg-[rgba(16,185,129,0.07)] border border-[rgba(16,185,129,0.22)] rounded-[3px] px-2 py-0.75">
+              <div
+                role="status"
+                className="flex items-center gap-1.5 rounded-[3px] px-2 py-0.75 border"
+                style={{
+                  color: system.color,
+                  background: `color-mix(in srgb, ${system.color} 7%, transparent)`,
+                  borderColor: `color-mix(in srgb, ${system.color} 22%, transparent)`,
+                }}
+              >
                 <span className="auth-status-dot" />
-                <span className="font-mono text-[8.5px] text-[#10b981] tracking-[0.14em]">
-                  OPERATIONAL
+                <span className="font-mono text-[8.5px] tracking-[0.14em]">
+                  {system.label}
                 </span>
               </div>
               <span
@@ -189,7 +202,7 @@ export default function AuthLayout() {
           >
             <div className="font-display leading-[0.9] tracking-[0.03em] mb-4 text-[clamp(54px,5.8vw,76px)]">
               <span className="block" style={{ color: p.headlineMain }}>
-                STATION
+                {t("auth.headlineTop")}
               </span>
               <span
                 style={{
@@ -198,7 +211,7 @@ export default function AuthLayout() {
                   display: "block",
                 }}
               >
-                CONTROL
+                {t("auth.headlineBottom")}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -210,7 +223,8 @@ export default function AuthLayout() {
                 className="font-mono text-[9.5px] tracking-[0.14em] uppercase"
                 style={{ color: p.subtitleText }}
               >
-                North–South Line · {isLoading ? "…" : `${routeStations.length} Stations`}
+                {t("common.lineLong")} ·{" "}
+                {stationCount === undefined ? "…" : t("auth.stationCount", { count: stationCount })}
               </span>
             </div>
           </motion.div>
@@ -223,9 +237,9 @@ export default function AuthLayout() {
             className="flex gap-2 mb-6 mt-5 flex-wrap"
           >
             {[
-              { label: "STATIONS", value: isLoading ? "…" : String(routeStations.length) },
-              { label: "STATUS", value: "ACTIVE" },
-              { label: "LINE", value: "N–S" },
+              { label: t("auth.chipStations"), value: stationCount ?? "–" },
+              { label: t("stations.status").toUpperCase(), value: system.label },
+              { label: t("auth.chipLine"), value: t("common.lineShort") },
             ].map(({ label, value }) => (
               <div
                 key={label}
@@ -360,7 +374,7 @@ export default function AuthLayout() {
               className="font-mono text-[9px] tracking-widest"
               style={{ color: p.footerText }}
             >
-              STATION DEMO · N–S LINE · {new Date().getFullYear()}
+              STATION DEMO · {t("common.line").toUpperCase()} · {new Date().getFullYear()}
             </span>
             <span
               className="font-mono text-[9px] tracking-[0.08em]"

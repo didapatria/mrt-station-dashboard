@@ -116,6 +116,28 @@ test.describe("Theme Toggle — Dashboard", () => {
     await toggle2.click();
   });
 
+  test("stat cards follow the theme after the mouse was on them", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/dashboard");
+    const cards = page.getByTestId("stat-card");
+    await expect(cards).toHaveCount(7);
+    for (const index of [2, 5, 6]) {
+      await cards.nth(index).hover();
+      await page.waitForTimeout(300);
+    }
+    await page.getByRole("button", { name: /switch to dark mode/i }).hover();
+
+    const colors = () =>
+      cards.evaluateAll((all) => [...new Set(all.map((card) => getComputedStyle(card).backgroundColor))]);
+    const card = () =>
+      page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--card").trim());
+    for (const next of ["dark", "light", "dark"]) {
+      await page.getByRole("button", { name: `Switch to ${next} mode` }).click();
+      await expect.poll(colors).toHaveLength(1);
+      await expect.poll(async () => (await colors())[0]).toBe(await card());
+    }
+  });
+
   test("html element has correct dark class after toggle", async ({ page }) => {
     await page.goto("/dashboard");
     await page.waitForTimeout(1500);

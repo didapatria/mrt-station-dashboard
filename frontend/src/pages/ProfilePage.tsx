@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import {
@@ -35,20 +36,22 @@ import { authService } from "@/services/auth.service";
 import { useUpdateAvatar, useUpdateName } from "@/hooks/use-auth";
 import { shrinkPhoto } from "@/lib/avatar";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { ErrorState } from "@/components/ErrorState";
+import { dateLocale } from "@/lib/format";
 import { PageHeader } from "@/components/PageHeader";
 
-const passwordSchema = z
+const passwordSchema = (t: TFunction) => z
   .object({
-    currentPassword: z.string().min(1, "Current password is required"),
-    newPassword: z.string().min(12, "Must be at least 12 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    currentPassword: z.string().min(1, t("validation.currentPassword")),
+    newPassword: z.string().min(12, t("validation.passwordLength")),
+    confirmPassword: z.string().min(1, t("validation.passwordConfirm")),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Passwords do not match",
+    message: t("validation.passwordMatch"),
     path: ["confirmPassword"],
   });
 
-type PasswordFormData = z.infer<typeof passwordSchema>;
+type PasswordFormData = z.infer<ReturnType<typeof passwordSchema>>;
 
 const nameSchema = z.object({ name: z.string().trim().min(2).max(100) });
 
@@ -111,13 +114,13 @@ function NameForm({ name }: { name: string }) {
 }
 
 export default function ProfilePage() {
-  usePageMeta({ title: "Profile", path: "/profile" });
   const { t, i18n } = useTranslation();
+  usePageMeta({ title: t("nav.profile"), path: "/profile" });
   const { user } = useAuthStore();
   const { theme } = useThemeStore();
   const isDark = theme === "dark";
   const { permissions } = usePermission();
-  useMyPermissions();
+  const { data: loadedPermissions, isLoadingError, refetch } = useMyPermissions();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
@@ -157,7 +160,7 @@ export default function ProfilePage() {
     reset,
     formState: { errors },
   } = useForm<PasswordFormData>({
-    resolver: zodResolver(passwordSchema),
+    resolver: zodResolver(passwordSchema(t)),
   });
 
   if (!user) return null;
@@ -173,7 +176,7 @@ export default function ProfilePage() {
       reset();
     } catch (error: unknown) {
       const err = error as { response?: { data?: { error?: string } } };
-      const msg = err?.response?.data?.error || "Failed to change password";
+      const msg = err?.response?.data?.error || t("profile.passwordFailed");
       toast.error(msg);
     } finally {
       setIsSubmitting(false);
@@ -182,12 +185,12 @@ export default function ProfilePage() {
 
   const profileItems = [
     { icon: Mail, label: t("auth.email"), value: user.email },
-    { icon: Shield, label: "Role", value: user.role },
+    { icon: Shield, label: t("profile.role"), value: t(`role.${user.role}`).toUpperCase() },
     {
       icon: Calendar,
       label: t("profile.memberSince"),
       value: new Date(user.createdAt).toLocaleDateString(
-        i18n.language === "id" ? "id-ID" : "en-US",
+        dateLocale(),
         { year: "numeric", month: "long", day: "numeric" },
       ),
     },
@@ -196,20 +199,20 @@ export default function ProfilePage() {
   const preferencesItems = [
     {
       icon: Globe,
-      label: t("nav.menu") + " Language",
+      label: t("profile.language"),
       value: i18n.language === "id" ? "Indonesia" : "English",
     },
     {
       icon: Palette,
-      label: "Theme",
-      value: theme === "dark" ? "Dark" : "Light",
+      label: t("settings.theme"),
+      value: theme === "dark" ? t("settings.dark") : t("settings.light"),
     },
     {
       icon: Monitor,
-      label: "Platform",
-      value: navigator.userAgent.includes("Mac") ? "macOS" : "Desktop",
+      label: t("profile.platform"),
+      value: navigator.userAgent.includes("Mac") ? "macOS" : t("profile.desktop"),
     },
-    { icon: Bell, label: "Notifications", value: "Real-time (SSE)" },
+    { icon: Bell, label: t("settings.notifications"), value: t("profile.realtime") },
   ];
 
   const frontendStack = [
@@ -260,14 +263,14 @@ export default function ProfilePage() {
     "Vitest",
     "React Testing Library",
     "Supertest",
-    "Playwright (112 E2E, GitHub Pages report)",
+    "Playwright",
   ];
 
   return (
     <div>
       <PageHeader
-        title="PROFILE"
-        subtitle={`${user.role} · ${t("profile.subtitle")}`}
+        title={t("profile.title")}
+        subtitle={`${t(`role.${user.role}`).toUpperCase()} · ${t("profile.subtitle")}`}
       />
 
       <motion.div
@@ -349,7 +352,7 @@ export default function ProfilePage() {
                             user.role === "ADMIN" ? "default" : "secondary"
                           }
                         >
-                          {user.role}
+                          {t(`role.${user.role}`).toUpperCase()}
                         </Badge>
                         <span className="ops-mono-data">{user.email}</span>
                       </div>
@@ -383,9 +386,9 @@ export default function ProfilePage() {
             <div className="ops-card">
               <div className="ops-accent-line" />
               <div className="ops-card-header">
-                <div className="ops-card-title">PREFERENCES</div>
+                <div className="ops-card-title">{t("profile.preferences")}</div>
                 <div className="ops-card-subtitle">
-                  Current environment settings
+                  {t("profile.preferencesHint")}
                 </div>
               </div>
               <div className="py-2">
@@ -413,12 +416,11 @@ export default function ProfilePage() {
               <div className="ops-card-header">
                 <div className="ops-card-title flex items-center gap-2">
                   <Shield size={15} />
-                  PERMISSIONS
+                  {t("profile.permissions")}
                 </div>
                 <div className="ops-card-subtitle">
-                  {permissions.length > 0
-                    ? `${permissions.length} permissions via role`
-                    : "Loading permissions..."}
+                  {permissions.length > 0 &&
+                    t("profile.permissionCount", { count: permissions.length })}
                 </div>
               </div>
               <div className="p-[16px_24px_20px]">
@@ -428,12 +430,17 @@ export default function ProfilePage() {
                       {perm}
                     </span>
                   ))}
-                  {permissions.length === 0 && (
+                  {permissions.length === 0 && !isLoadingError && (
                     <span className="ops-mono-data">
-                      Fetching permissions...
+                      {loadedPermissions
+                        ? t("profile.noPermissions")
+                        : t("profile.permissionsLoading")}
                     </span>
                   )}
                 </div>
+                {permissions.length === 0 && isLoadingError && (
+                  <ErrorState onRetry={refetch} />
+                )}
               </div>
             </div>
           </div>
@@ -550,11 +557,13 @@ export default function ProfilePage() {
                   {t("profile.techStack").toUpperCase()}
                 </div>
                 <div className="ops-card-subtitle">
-                  {frontendStack.length +
-                    backendStack.length +
-                    infraStack.length +
-                    testingStack.length}{" "}
-                  technologies
+                  {t("profile.technologies", {
+                    count:
+                      frontendStack.length +
+                      backendStack.length +
+                      infraStack.length +
+                      testingStack.length,
+                  })}
                 </div>
               </div>
               <div className="p-[16px_24px_20px]">
@@ -582,7 +591,7 @@ export default function ProfilePage() {
                       value="testing"
                       className="flex-1 font-mono text-[10px]"
                     >
-                      Testing
+                      {t("profile.testing")}
                     </TabsTrigger>
                   </TabsList>
                   {[

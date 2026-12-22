@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   LayoutDashboard,
   MapPin,
@@ -15,21 +16,23 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { ErrorState } from "@/components/ErrorState";
 import { useStations } from "@/hooks/use-stations";
 
 const navPages = [
-  { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { name: "Stations", path: "/stations", icon: MapPin },
-  { name: "Schedules", path: "/schedules", icon: Clock },
-  { name: "Station Map", path: "/map", icon: Map },
-  { name: "Profile", path: "/profile", icon: User },
-];
+  { labelKey: "nav.dashboard", path: "/dashboard", icon: LayoutDashboard },
+  { labelKey: "nav.stations", path: "/stations", icon: MapPin },
+  { labelKey: "nav.schedules", path: "/schedules", icon: Clock },
+  { labelKey: "nav.stationMap", path: "/map", icon: Map },
+  { labelKey: "nav.profile", path: "/profile", icon: User },
+] as const;
 
 export function CommandSearch() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
-  const { data } = useStations({ limit: 100 });
+  const { t } = useTranslation();
+  const { data, isLoadingError, refetch } = useStations({ limit: 100 });
   const stations = useMemo(() => data?.stations ?? [], [data]);
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function CommandSearch() {
     if (!q) return { pages: navPages, stations: stations.slice(0, 5) };
 
     return {
-      pages: navPages.filter((p) => p.name.toLowerCase().includes(q)),
+      pages: navPages.filter((p) => t(p.labelKey).toLowerCase().includes(q)),
       stations: stations
         .filter(
           (s) =>
@@ -58,7 +61,7 @@ export function CommandSearch() {
         )
         .slice(0, 5),
     };
-  }, [query, stations]);
+  }, [query, stations, t]);
 
   const handleSelect = (path: string) => {
     navigate(path);
@@ -70,12 +73,12 @@ export function CommandSearch() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md p-0 gap-0 overflow-hidden">
         <DialogHeader className="sr-only">
-          <DialogTitle>Search</DialogTitle>
+          <DialogTitle>{t("search.title")}</DialogTitle>
         </DialogHeader>
         <div className="flex items-center border-b px-3">
           <Search className="h-4 w-4 text-muted-foreground shrink-0" />
           <Input
-            placeholder="Search pages, stations..."
+            placeholder={t("search.placeholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="border-0 focus-visible:ring-0 shadow-none"
@@ -89,7 +92,7 @@ export function CommandSearch() {
           {filtered.pages.length > 0 && (
             <div className="mb-2">
               <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Pages
+                {t("search.pages")}
               </p>
               {filtered.pages.map((page) => (
                 <button
@@ -98,7 +101,7 @@ export function CommandSearch() {
                   className="flex items-center gap-3 w-full px-2 py-2 rounded-md text-sm hover:bg-accent transition-colors"
                 >
                   <page.icon className="h-4 w-4 text-muted-foreground" />
-                  {page.name}
+                  {t(page.labelKey)}
                 </button>
               ))}
             </div>
@@ -107,7 +110,7 @@ export function CommandSearch() {
           {filtered.stations.length > 0 && (
             <div>
               <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Stations
+                {t("nav.stations")}
               </p>
               {filtered.stations.map((station) => (
                 <button
@@ -129,9 +132,11 @@ export function CommandSearch() {
             </div>
           )}
 
-          {filtered.pages.length === 0 && filtered.stations.length === 0 && (
+          {isLoadingError && <ErrorState onRetry={refetch} />}
+
+          {!isLoadingError && filtered.pages.length === 0 && filtered.stations.length === 0 && (
             <p className="text-center py-6 text-sm text-muted-foreground">
-              No results found.
+              {t("search.none")}
             </p>
           )}
         </div>

@@ -14,8 +14,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { OpsCard } from "@/components/OpsCard";
 
 export default function SettingsPage() {
-  usePageMeta({ title: "Settings", path: "/settings" });
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  usePageMeta({ title: t("nav.settings"), path: "/settings" });
   const { theme, toggleTheme } = useThemeStore();
 
   const changeLanguage = (lang: string) => {
@@ -26,8 +26,8 @@ export default function SettingsPage() {
   return (
     <div>
       <PageHeader
-        title="SETTINGS"
-        subtitle="System Configuration · Preferences"
+        title={t("nav.settings")}
+        subtitle={t("settings.subtitle")}
       />
 
       <motion.div
@@ -37,12 +37,12 @@ export default function SettingsPage() {
       >
         {/* Language */}
         <OpsCard
-          title="LANGUAGE"
-          subtitle="Localization settings"
+          title={t("profile.language")}
+          subtitle={t("settings.languageHint")}
           icon={<Globe size={15} />}
         >
           <div className="ops-setting-row">
-            <span className="ops-mono-label">Active Language</span>
+            <span className="ops-mono-label">{t("settings.activeLanguage")}</span>
             <Select value={i18n.language} onValueChange={changeLanguage}>
               <SelectTrigger className="w-40 font-mono text-[11px]">
                 <SelectValue />
@@ -61,22 +61,22 @@ export default function SettingsPage() {
 
         {/* Appearance */}
         <OpsCard
-          title="APPEARANCE"
-          subtitle="Customize the look and feel"
+          title={t("settings.appearance")}
+          subtitle={t("settings.appearanceHint")}
           icon={<Palette size={15} />}
         >
           <div className="ops-setting-row">
-            <span className="ops-mono-label">Color Theme</span>
+            <span className="ops-mono-label">{t("settings.theme")}</span>
             <Select value={theme} onValueChange={() => toggleTheme()}>
               <SelectTrigger className="w-40 font-mono text-[11px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="light">
-                  <span className="font-mono text-[11px]">Light</span>
+                  <span className="font-mono text-[11px]">{t("settings.light")}</span>
                 </SelectItem>
                 <SelectItem value="dark">
-                  <span className="font-mono text-[11px]">Dark</span>
+                  <span className="font-mono text-[11px]">{t("settings.dark")}</span>
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -85,35 +85,35 @@ export default function SettingsPage() {
 
         {/* Notifications */}
         <OpsCard
-          title="NOTIFICATIONS"
-          subtitle="Real-time notification preferences"
+          title={t("settings.notifications")}
+          subtitle={t("settings.notificationsHint")}
           icon={<Bell size={15} />}
         >
           <div className="ops-setting-row">
             <div>
-              <div className="ops-mono-label">Real-time Updates</div>
+              <div className="ops-mono-label">{t("settings.realtime")}</div>
               <div className="text-muted-foreground font-['Sora',sans-serif] text-[11px] mt-0.5">
-                Receive notifications via SSE when data changes
+                {t("settings.realtimeHint")}
               </div>
             </div>
-            <span className="ops-status-active">ENABLED</span>
+            <span className="ops-status-active">{t("settings.enabled")}</span>
           </div>
         </OpsCard>
 
         {/* About */}
         <OpsCard
-          title="ABOUT"
-          subtitle="System information"
+          title={t("settings.about")}
+          subtitle={t("settings.aboutHint")}
           icon={<Monitor size={15} />}
         >
           <div>
             {[
-              { key: "VERSION", value: "2.18.0" },
+              { key: t("settings.version"), value: "2.18.0" },
               { key: "FRONTEND", value: "React 19 + Vite 8 + Tailwind 4" },
               { key: "BACKEND", value: "Express.js 5 + TypeScript" },
-              { key: "DATABASE", value: "PostgreSQL + Prisma ORM" },
-              { key: "AUTH", value: "JWT + Google OAuth" },
-              { key: "E2E TESTS", value: "112 Playwright tests" },
+              { key: t("settings.database"), value: "PostgreSQL + Prisma ORM" },
+              { key: t("settings.auth"), value: "JWT + Google OAuth" },
+              { key: t("settings.tests"), value: t("settings.testsValue") },
             ].map(({ key, value }) => (
               <div key={key} className="ops-data-row">
                 <span className="ops-mono-label">{key}</span>

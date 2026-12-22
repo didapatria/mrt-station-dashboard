@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { MapPin, Navigation, Hash, Calendar } from "lucide-react";
 import {
@@ -25,8 +26,9 @@ const statusLED = (status: string) => {
 
 interface StationCardProps {
   station: Station | undefined;
-  scheduleCount: number;
-  otherScheduleCount: number;
+  /** Undefined while it loads and when it could not be loaded. */
+  scheduleCount: number | undefined;
+  otherScheduleCount: number | undefined;
 }
 
 function StationCard({
@@ -34,16 +36,17 @@ function StationCard({
   scheduleCount,
   otherScheduleCount,
 }: StationCardProps) {
+  const { t } = useTranslation();
   if (!station) {
     return (
       <div className="ops-card">
         <div className="ops-accent-line" />
         <div className="p-[60px_24px] flex flex-col items-center justify-center gap-3">
           <p className="font-display text-[18px] tracking-widest text-muted-foreground m-0">
-            SELECT A STATION
+            {t("compare.select")}
           </p>
           <p className="font-mono text-[10px] tracking-widest text-muted-foreground m-0 uppercase">
-            Choose from the dropdown above
+            {t("compare.selectHint")}
           </p>
         </div>
       </div>
@@ -51,7 +54,7 @@ function StationCard({
   }
 
   const led = statusLED(station.status);
-  const schedulesWin = scheduleCount > otherScheduleCount;
+  const schedulesWin = (scheduleCount ?? 0) > (otherScheduleCount ?? 0);
 
   const rows: {
     icon: React.ReactNode;
@@ -61,7 +64,7 @@ function StationCard({
   }[] = [
     {
       icon: <Hash size={13} className="text-muted-foreground" />,
-      label: "ORDER",
+      label: t("stations.order"),
       value: (
         <span className="font-mono text-[14px]">
           {String(station.order).padStart(2, "0")}
@@ -75,16 +78,16 @@ function StationCard({
           style={{ background: led.color, boxShadow: led.shadow }}
         />
       ),
-      label: "STATUS",
+      label: t("stations.status"),
       value: (
         <span className="font-mono text-[11px] tracking-[0.08em]">
-          {station.status}
+          {t(`status.${station.status}`).toUpperCase()}
         </span>
       ),
     },
     {
       icon: <Calendar size={13} className="text-muted-foreground" />,
-      label: "SCHEDULES",
+      label: t("schedules.title"),
       value: (
         <span
           className="font-mono text-[14px]"
@@ -93,14 +96,14 @@ function StationCard({
             fontWeight: schedulesWin ? 700 : 400,
           }}
         >
-          {scheduleCount}
+          {scheduleCount ?? "–"}
         </span>
       ),
       highlight: schedulesWin,
     },
     {
       icon: <MapPin size={13} className="text-muted-foreground" />,
-      label: "LOCATION",
+      label: t("stations.location"),
       value: (
         <span className="font-['Sora',sans-serif] text-[12px]">
           {station.location}
@@ -109,7 +112,7 @@ function StationCard({
     },
     {
       icon: <Navigation size={13} className="text-muted-foreground" />,
-      label: "COORDINATES",
+      label: t("stations.coordinates"),
       value: (
         <span className="font-mono text-[10px]">
           {station.latitude?.toFixed(4)}, {station.longitude?.toFixed(4)}
@@ -160,9 +163,9 @@ function StationCard({
 }
 
 export default function StationComparePage() {
-  usePageMeta({ title: "Compare Stations", path: "/compare" });
-  useTranslation();
-  const { data: stationsData } = useStations({ limit: 100 });
+  const { t } = useTranslation();
+  usePageMeta({ title: t("compare.pageTitle"), path: "/compare" });
+  const { data: stationsData, isLoadingError, refetch } = useStations({ limit: 100 });
   const stations = stationsData?.stations ?? [];
   const [leftId, setLeftId] = useState("");
   const [rightId, setRightId] = useState("");
@@ -178,14 +181,14 @@ export default function StationComparePage() {
 
   const left = stations.find((s) => s.id === leftId);
   const right = stations.find((s) => s.id === rightId);
-  const leftCount = leftSchedules?.meta?.total ?? 0;
-  const rightCount = rightSchedules?.meta?.total ?? 0;
+  const leftCount = leftSchedules?.meta?.total;
+  const rightCount = rightSchedules?.meta?.total;
 
   return (
     <div>
       <PageHeader
-        title="STATION COMPARE"
-        subtitle="Side-by-side station analysis"
+        title={t("compare.title")}
+        subtitle={t("compare.subtitle")}
       />
 
       <motion.div
@@ -195,15 +198,16 @@ export default function StationComparePage() {
         {/* Selector area */}
         <div className="ops-card mb-6">
           <div className="ops-accent-line" />
-          <div className="p-[20px_24px]">
+          {isLoadingError && <ErrorState onRetry={refetch} />}
+          <div className="p-[20px_24px]" hidden={isLoadingError}>
             <div
               className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
             >
               <div>
-                <p className="ops-table-head mb-2">Station A</p>
+                <p className="ops-table-head mb-2">{t("compare.stationA")}</p>
                 <Select value={leftId} onValueChange={setLeftId}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select station" />
+                    <SelectValue placeholder={t("common.selectStation")} />
                   </SelectTrigger>
                   <SelectContent>
                     {stations.map((s) => (
@@ -224,10 +228,10 @@ export default function StationComparePage() {
               </div>
 
               <div>
-                <p className="ops-table-head mb-2">Station B</p>
+                <p className="ops-table-head mb-2">{t("compare.stationB")}</p>
                 <Select value={rightId} onValueChange={setRightId}>
                   <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select station" />
+                    <SelectValue placeholder={t("common.selectStation")} />
                   </SelectTrigger>
                   <SelectContent>
                     {stations.map((s) => (
