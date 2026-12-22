@@ -13,7 +13,7 @@ describe("Auth Endpoints", () => {
   it("POST /api/auth/login should reject invalid email", async () => {
     const res = await request(app).post("/api/auth/login").send({
       email: "not-an-email",
-      password: "password123",
+      password: "a-long-password",
     });
 
     expect(res.status).toBe(422);

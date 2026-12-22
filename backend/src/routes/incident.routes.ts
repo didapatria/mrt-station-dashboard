@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { incidentController } from "../controllers/incident.controller";
 import { authMiddleware } from "../middlewares/auth.middleware";
-import { adminMiddleware } from "../middlewares/admin.middleware";
+import { adminMiddleware, operatorMiddleware } from "../middlewares/admin.middleware";
 import { validate } from "../middlewares/validate.middleware";
 import { createIncidentSchema, updateIncidentSchema } from "../validators/incident.validator";
 
@@ -73,7 +73,7 @@ incidentRouter.get("/", incidentController.getAll);
  *                 success: { type: boolean }
  *                 data: { $ref: '#/components/schemas/Incident' }
  */
-incidentRouter.post("/", validate(createIncidentSchema), incidentController.create);
+incidentRouter.post("/", operatorMiddleware, validate(createIncidentSchema), incidentController.create);
 
 /**
  * @swagger

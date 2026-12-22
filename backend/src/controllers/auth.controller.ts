@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { authService } from "../services/auth.service";
+import { authService, InvalidCredentialsError } from "../services/auth.service";
 import { AuthRequest } from "../types";
 
 export const authController = {
@@ -28,8 +28,12 @@ export const authController = {
         data: result,
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Login failed";
-      res.status(401).json({ success: false, error: message });
+      console.error("Sign-in refused:", error instanceof Error ? error.message : error);
+      if (error instanceof InvalidCredentialsError) {
+        res.status(401).json({ success: false, error: "Invalid email or password" });
+      } else {
+        res.status(500).json({ success: false, error: "Sign-in is not available right now" });
+      }
     }
   },
 
@@ -42,9 +46,8 @@ export const authController = {
         data: result,
       });
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Google authentication failed";
-      res.status(401).json({ success: false, error: message });
+      console.error("Google sign-in refused:", error instanceof Error ? error.message : error);
+      res.status(401).json({ success: false, error: "Google sign-in failed" });
     }
   },
 

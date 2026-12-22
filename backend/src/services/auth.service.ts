@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { PrismaClient } from "@prisma/client";
 import { OAuth2Client } from "google-auth-library";
-import { RegisterInput, LoginInput } from "../validators/auth.validator";
+import { MIN_PASSWORD_LENGTH, RegisterInput, LoginInput } from "../validators/auth.validator";
 import { signToken } from "../config/jwt";
 import { permissionService } from "./permission.service";
 
@@ -16,6 +16,14 @@ function getGoogleClient() {
 }
 
 const prisma = new PrismaClient();
+
+const LOWEST_ROLE = "VIEWER";
+
+// Every other error of a sign-in is a fault of ours: the client gets a general text, the log the details.
+export class InvalidCredentialsError extends Error {}
+
+// Compared when the address is unknown, so that the answer takes as long as for a known one.
+const NO_ACCOUNT_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString("hex"), 12);
 
 export const authService = {
   async register(input: RegisterInput) {
@@ -34,6 +42,7 @@ export const authService = {
         name: input.name,
         email: input.email,
         password: hashedPassword,
+        role: LOWEST_ROLE,
       },
       select: {
         id: true,
@@ -44,8 +53,7 @@ export const authService = {
       },
     });
 
-    // Assign default OPERATOR role in model_has_roles
-    await assignDefaultRole(user.id, user.role);
+    await assignRole(user.id, user.role);
 
     const token = signToken({ userId: user.id, email: user.email });
     const permissions = await permissionService.getPermissionsForUser(user.id);
@@ -58,14 +66,15 @@ export const authService = {
       where: { email: input.email },
     });
 
-    if (!user) {
-      throw new Error("Invalid email or password");
+    const isPasswordValid = await bcrypt.compare(input.password, user?.password ?? NO_ACCOUNT_HASH);
+
+    if (!user || !isPasswordValid) {
+      throw new InvalidCredentialsError(user ? "wrong password" : "unknown address");
     }
 
-    const isPasswordValid = await bcrypt.compare(input.password, user.password);
-
-    if (!isPasswordValid) {
-      throw new Error("Invalid email or password");
+    // Locks every account that still has a published default password: all of them were shorter.
+    if (input.password.length < MIN_PASSWORD_LENGTH) {
+      throw new InvalidCredentialsError(`user ${user.id} needs a new password: npm run account -- <email>`);
     }
 
     const token = signToken({ userId: user.id, email: user.email });
@@ -177,6 +186,7 @@ export const authService = {
           name: name || email.split("@")[0],
           email,
           password: hashedPassword,
+          role: LOWEST_ROLE,
           avatarUrl: picture || null,
         },
         select: {
@@ -190,8 +200,7 @@ export const authService = {
         },
       });
 
-      // Assign default OPERATOR role in model_has_roles
-      await assignDefaultRole(user.id, user.role);
+      await assignRole(user.id, user.role);
     }
 
     const token = signToken({ userId: user.id, email: user.email });
@@ -212,7 +221,7 @@ export const authService = {
   },
 };
 
-async function assignDefaultRole(userId: string, roleName: string) {
+async function assignRole(userId: string, roleName: string) {
   const roleRecord = await prisma.role.findUnique({ where: { name: roleName } });
   if (!roleRecord) return; // roles table not yet seeded — skip silently
   await prisma.modelHasRole.upsert({

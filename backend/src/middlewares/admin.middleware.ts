@@ -1,10 +1,10 @@
 import { Response, NextFunction } from "express";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, UserRole } from "@prisma/client";
 import { AuthRequest } from "../types";
 
 const prisma = new PrismaClient();
 
-export const adminMiddleware = async (
+const requireRole = (refusal: string, ...roles: UserRole[]) => async (
   req: AuthRequest,
   res: Response,
   next: NextFunction,
@@ -19,13 +19,16 @@ export const adminMiddleware = async (
     select: { role: true },
   });
 
-  if (!user || user.role !== "ADMIN") {
+  if (!user || !roles.includes(user.role)) {
     res.status(403).json({
       success: false,
-      error: "Access denied. Admin privileges required.",
+      error: refusal,
     });
     return;
   }
 
   next();
 };
+
+export const adminMiddleware = requireRole("Access denied. Admin privileges required.", "ADMIN");
+export const operatorMiddleware = requireRole("Access denied. This account can only read.", "ADMIN", "OPERATOR");

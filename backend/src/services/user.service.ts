@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, UserRole } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -58,7 +58,7 @@ export const userService = {
     };
   },
 
-  async updateRole(userId: string, role: "ADMIN" | "OPERATOR") {
+  async updateRole(userId: string, role: UserRole) {
     const [user, roleRecord] = await Promise.all([
       prisma.user.findUnique({ where: { id: userId } }),
       prisma.role.findUnique({ where: { name: role } }),
