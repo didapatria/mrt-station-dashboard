@@ -187,9 +187,7 @@ export default function ProfilePage() {
   const infraStack = [
     "Docker",
     "docker-compose",
-    "Fly.io",
-    "Supabase",
-    "Vercel",
+    "GHCR",
     "GitHub Actions",
     "PWA",
     "Playwright",

@@ -523,7 +523,7 @@ tbody tr:hover::after {
     header,
     nav,
     [data-tour],
-    .leaflet-control {
+    .leaflet-control-zoom {
         display: none !important;
     }
     main {

@@ -1,7 +1,8 @@
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapPin } from "lucide-react";
+import { OsmTileLayer } from "@/components/OsmTileLayer";
 
 const pickerIcon = L.divIcon({
   className: "map-picker-marker",
@@ -68,9 +69,8 @@ export function MapLocationPicker({
           center={center}
           zoom={13}
           style={{ height: "100%", width: "100%" }}
-          attributionControl={false}
         >
-          <TileLayer url="https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}" />
+          <OsmTileLayer />
           <ClickHandler onPick={onPick} />
           {hasCoords && <Marker position={[lat!, lng!]} icon={pickerIcon} />}
         </MapContainer>

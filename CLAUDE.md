@@ -71,8 +71,8 @@ Full-stack web application for managing the stations and schedules of a simulate
 ### Infrastructure
 - Docker + docker-compose (PostgreSQL, backend, frontend)
 - Hosted as one image (root `Dockerfile`, `docs/HOSTING.md`): Express serves the built frontend; sign-up closed, read-only demo account
-- GitHub Actions (lint, type check, test, build, E2E, image to GHCR on `main`). Nothing deploys on push; `workflow_dispatch` has a deploy input, and Vercel's Git deployments are off in `vercel.json`
-- PWA (manifest, service worker, offline map tiles)
+- GitHub Actions (lint, type check, test, build, E2E, image to GHCR on `main`). Nothing deploys on push; run by hand with `deploy: report`, the workflow publishes the E2E report on GitHub Pages
+- PWA (manifest, service worker without a cache). Map tiles: OpenStreetMap, within its usage policy
 - Playwright (E2E testing)
 
 ## Architecture

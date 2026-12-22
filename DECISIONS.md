@@ -4,6 +4,8 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Map tiles from OpenStreetMap, with its credit on the map and no copies in the service worker. | Google's tiles were loaded without a key, against its terms. The usage policy of OpenStreetMap forbids offline copies and wants its cache headers followed. |
+| 2026-12-22 | No deploy jobs for Fly.io and Vercel any more. Both `vercel.json` files stay, only to keep Vercel's Git deployments off while a project there may be linked. | The app is hosted as one image. |
 | 2026-12-22 | Hosted on the MRT3D Sim server after all, in one container of 256 MB that serves the frontend too. | The open audit points are closed, that server now has a memory limit for every service, and one container needs less than API and nginx apart. Details: `docs/HOSTING.md`. |
 | 2026-12-22 | Sign-up is closed in production; visitors use a demo account that can only read, opened with one click. | No personal data of visitors, no text from strangers, nothing to reset at night, and no published password. |
 | 2026-12-22 | 600 API requests per address in 15 minutes instead of 100. | A visitor who opened every page reached 100. Sign-in keeps its own limit of 20. |
@@ -14,7 +16,7 @@ Newest first.
 | 2026-12-22 | No default passwords in the seed: from the environment, or random. | A default in a public repository is known to everybody. |
 | 2026-12-22 | Audit only, no deployment. Findings and hosting plan: `docs/AUDIT-2026-12.md`. | The owner decides about hosting. |
 | 2026-12-22 | (Replaced the same day, see above.) Recommended hosting: Vercel, Neon and Fly.io, not the MRT3D Sim server. | Almost free, and a demo with open findings stays away from the live project. |
-| 2026-12-22 | Nothing deploys on push. Deploys start by hand from the CI workflow; Vercel's Git deployments are off. | A push must not publish the app before the open findings are closed. |
+| 2026-12-22 | (Deploy jobs removed the same day, see above.) Nothing deploys on push. Deploys start by hand from the CI workflow; Vercel's Git deployments are off. | A push must not publish the app before the open findings are closed. |
 | 2026-12-22 | Neutral teal design, own wordmark, disclaimer on every page, no sponsor names. | The author works at PT MRT Jakarta; the project must not look official. |
 | 2026-12-22 | The repository keeps its name. | Renaming breaks links, and the README says at the top that it is a demo. |
 | 2026-12-22 | Git history is not rewritten, although it holds an old JWT secret and development passwords. | They protect nothing that runs today and must not be used again. |

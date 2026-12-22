@@ -38,7 +38,7 @@ Portfolio: [didapatria.com](https://didapatria.com)
 - 🗺 Interactive map with Leaflet (station markers + location picker)
 - 🚨 Incident Management — full CRUD lifecycle (OPEN → MONITORING → RESOLVED), SSE broadcast, dashboard stat card
 - 🧪 127 E2E Playwright tests — screenshots on every test, the report is an artifact of each [CI run](https://github.com/didapatria/mrt-station-dashboard/actions/workflows/ci.yml)
-- 📦 Dockerized with GitHub Actions (lint, typecheck, unit, E2E; deploys only by hand)
+- 📦 Dockerized with GitHub Actions (lint, typecheck, unit, E2E; image to GHCR)
 - 🌐 Internationalization (EN/ID) + PWA + Real-time SSE notifications
 
 ## What's New in v2.18.0
@@ -452,14 +452,15 @@ roles                permissions            model_has_roles        model_has_per
 
 ## Deployment
 
-Not deployed. The hosting plan with costs, the open points to close first and the demo data rules are in [docs/AUDIT-2026-12.md](docs/AUDIT-2026-12.md#hosting-proposal).
+One image, built by CI and run on the server of the owner: [docs/HOSTING.md](docs/HOSTING.md).
 
 ### CI/CD
 GitHub Actions runs on pull requests and on every push to `main`:
 - **Frontend:** lint → type check → Vitest unit tests → build
 - **Backend:** Supertest unit tests → build
 - **E2E:** Playwright (127 tests, 22 spec files) against live services + postgres — `screenshot: "only-on-failure"`, `video: "retain-on-failure"`, `trace: "retain-on-failure"`. Artifacts: `playwright-report` (30 days) + `test-results` (7 days).
-- **Deploy:** by hand only. Run the workflow on `main` and pick `report`, `backend` or `frontend`
+- **Hosted image:** after green tests on `main`, pushed to `ghcr.io/didapatria/mrt-station-dashboard`
+- **E2E report on GitHub Pages:** by hand only. Run the workflow on `main` and pick `report`
 - **Docker:** `docker compose build` validation
 
 ## License

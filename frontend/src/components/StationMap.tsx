@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import {
   MapContainer,
-  TileLayer,
   Marker,
   Popup,
   Polyline,
@@ -9,6 +8,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { OsmTileLayer } from "@/components/OsmTileLayer";
 import { Badge } from "@/components/ui/badge";
 import type { Station } from "@/types";
 
@@ -93,9 +93,8 @@ export function StationMap({
       center={center}
       zoom={13}
       className="h-full w-full rounded-lg min-h-100"
-      attributionControl={false}
     >
-      <TileLayer url="https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}" />
+      <OsmTileLayer />
 
       <FitBounds stations={stations} />
 
