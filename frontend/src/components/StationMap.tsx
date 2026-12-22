@@ -8,7 +8,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { OsmTileLayer } from "@/components/OsmTileLayer";
+import { BaseMapLayer } from "@/components/BaseMapLayer";
 import { Badge } from "@/components/ui/badge";
 import type { Station } from "@/types";
 
@@ -58,7 +58,7 @@ function FitBounds({ stations }: { stations: Station[] }) {
     const bounds = L.latLngBounds(
       withCoords.map((s) => [s.latitude!, s.longitude!]),
     );
-    map.fitBounds(bounds, { padding: [50, 50] });
+    map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
   }, [map, stations]);
 
   return null;
@@ -92,9 +92,10 @@ export function StationMap({
     <MapContainer
       center={center}
       zoom={13}
-      className="h-full w-full rounded-lg min-h-100"
+      maxZoom={19}
+      className="h-full w-full rounded-lg"
     >
-      <OsmTileLayer />
+      <BaseMapLayer />
 
       <FitBounds stations={stations} />
 

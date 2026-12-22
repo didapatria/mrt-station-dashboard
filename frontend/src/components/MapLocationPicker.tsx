@@ -2,7 +2,7 @@ import { MapContainer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { MapPin } from "lucide-react";
-import { OsmTileLayer } from "@/components/OsmTileLayer";
+import { BaseMapLayer } from "@/components/BaseMapLayer";
 
 const pickerIcon = L.divIcon({
   className: "map-picker-marker",
@@ -68,9 +68,10 @@ export function MapLocationPicker({
         <MapContainer
           center={center}
           zoom={13}
+          maxZoom={19}
           style={{ height: "100%", width: "100%" }}
         >
-          <OsmTileLayer />
+          <BaseMapLayer />
           <ClickHandler onPick={onPick} />
           {hasCoords && <Marker position={[lat!, lng!]} icon={pickerIcon} />}
         </MapContainer>
