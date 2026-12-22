@@ -5,6 +5,10 @@ import id from "./locales/id.json";
 
 const savedLang = localStorage.getItem("language") || "en";
 
+i18n.on("languageChanged", (language) => {
+  document.documentElement.lang = language;
+});
+
 i18n.use(initReactI18next).init({
   resources: {
     en: { translation: en },

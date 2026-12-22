@@ -1,52 +1,37 @@
-import type { OperationsStatus, SystemStatusData } from "@/types";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { operationsColors } from "@/lib/tokens";
+import type { SystemStatusData } from "@/types";
 
 interface Props {
-  status: OperationsStatus | undefined;
   data: SystemStatusData | undefined;
-  isLoading?: boolean;
+  isError: boolean;
+  onRetry: () => unknown;
 }
 
-const CONFIG: Record<
-  OperationsStatus,
-  { label: string; sub: string; dot: string; glow: string; bg: string; border: string; text: string }
-> = {
-  ACTIVE: {
-    label: "All Systems Operational",
-    sub: "Network running normally",
-    dot: "#22c55e",
-    glow: "rgba(34,197,94,0.5)",
-    bg: "rgba(34,197,94,0.06)",
-    border: "rgba(34,197,94,0.2)",
-    text: "#16a34a",
-  },
-  DEGRADED: {
-    label: "Degraded Performance",
-    sub: "Some services affected",
-    dot: "#f59e0b",
-    glow: "rgba(245,158,11,0.5)",
-    bg: "rgba(245,158,11,0.06)",
-    border: "rgba(245,158,11,0.2)",
-    text: "#b45309",
-  },
-  INCIDENT: {
-    label: "Service Disruption",
-    sub: "Incident in progress",
-    dot: "#ef4444",
-    glow: "rgba(239,68,68,0.5)",
-    bg: "rgba(239,68,68,0.06)",
-    border: "rgba(239,68,68,0.2)",
-    text: "#dc2626",
-  },
-};
+export function OperationsStatusBanner({ data, isError, onRetry }: Props) {
+  const { t } = useTranslation();
 
-export function OperationsStatusBanner({ status, data, isLoading }: Props) {
-  if (isLoading || !status || !data) {
+  if (isError) {
+    return (
+      <div
+        role="alert"
+        className="flex items-center justify-between gap-3 px-4 py-1.5 rounded-lg border border-border bg-muted mb-4 text-sm text-muted-foreground"
+      >
+        {t("errors.loadTitle")}
+        <Button variant="ghost" size="sm" onClick={() => void onRetry()}>
+          {t("errors.retry")}
+        </Button>
+      </div>
+    );
+  }
+  if (!data) {
     return (
       <div className="h-10 rounded-lg bg-muted animate-pulse mb-4" />
     );
   }
 
-  const cfg = CONFIG[status];
+  const cfg = operationsColors[data.status];
 
   return (
     <div
@@ -68,10 +53,10 @@ export function OperationsStatusBanner({ status, data, isLoading }: Props) {
           />
         </span>
         <span className="font-semibold" style={{ color: cfg.text }}>
-          {cfg.label}
+          {t(`system.label.${data.status}`)}
         </span>
         <span className="text-muted-foreground text-xs hidden sm:inline">
-          — {cfg.sub}
+          — {t(`system.detail.${data.status}`)}
         </span>
       </div>
 
@@ -79,7 +64,7 @@ export function OperationsStatusBanner({ status, data, isLoading }: Props) {
         {data.openIncidents > 0 && (
           <span>
             <span className="text-[#ef4444] font-semibold">{data.openIncidents}</span>{" "}
-            incident{data.openIncidents !== 1 ? "s" : ""}
+            {t("system.incidents", { count: data.openIncidents })}
           </span>
         )}
         {data.maintenanceStations > 0 && (
@@ -87,7 +72,7 @@ export function OperationsStatusBanner({ status, data, isLoading }: Props) {
             <span className="text-[#f59e0b] font-semibold">
               {data.maintenanceStations}
             </span>{" "}
-            maintenance
+            {t("system.maintenance")}
           </span>
         )}
         {data.cancelledSchedules > 0 && (
@@ -95,12 +80,12 @@ export function OperationsStatusBanner({ status, data, isLoading }: Props) {
             <span className="text-[#ef4444] font-semibold">
               {data.cancelledSchedules}
             </span>{" "}
-            cancelled
+            {t("system.cancelled")}
           </span>
         )}
         {data.maintenanceStations === 0 && data.cancelledSchedules === 0 && (
           <span className="text-[#22c55e]">
-            {data.totalStations}/{data.totalStations} stations active
+            {t("system.stationsActive", { count: data.totalStations })}
           </span>
         )}
       </div>

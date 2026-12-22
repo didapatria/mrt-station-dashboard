@@ -1,4 +1,5 @@
 import { Columns3 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,12 +19,13 @@ export function ColumnToggle({
   isVisible,
   toggle,
 }: ColumnToggleProps) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm">
           <Columns3 className="h-4 w-4 mr-2" />
-          Columns
+          {t("common.columns")}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -66,44 +67,43 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { dashboardService } from "@/services/dashboard.service";
 import { useRole } from "@/hooks/use-role";
 import { usePageMeta } from "@/hooks/use-page-meta";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import type { Schedule } from "@/types";
 
-const scheduleSchema = z.object({
-  trainNumber: z.string().min(1, "Train number is required"),
-  departureStationId: z.string().min(1, "Select departure station"),
-  arrivalStationId: z.string().min(1, "Select arrival station"),
-  departureTime: z.string().regex(/^\d{2}:\d{2}$/, "Format: HH:mm"),
-  arrivalTime: z.string().regex(/^\d{2}:\d{2}$/, "Format: HH:mm"),
+const scheduleSchema = (t: TFunction) => z.object({
+  trainNumber: z.string().min(1, t("validation.trainNumber")),
+  departureStationId: z.string().min(1, t("validation.departureStation")),
+  arrivalStationId: z.string().min(1, t("validation.arrivalStation")),
+  departureTime: z.string().regex(/^\d{2}:\d{2}$/, t("validation.time")),
+  arrivalTime: z.string().regex(/^\d{2}:\d{2}$/, t("validation.time")),
   dayType: z.enum(["WEEKDAY", "WEEKEND", "HOLIDAY"]),
   status: z.enum(["ACTIVE", "CANCELLED", "DELAYED"]),
 });
 
-type ScheduleFormData = z.infer<typeof scheduleSchema>;
+type ScheduleFormData = z.infer<ReturnType<typeof scheduleSchema>>;
 
 const STATUS_LED: Record<
-  string,
-  { color: string; glow: string; label: string }
+  Schedule["status"],
+  { color: string; glow: string }
 > = {
   ACTIVE: {
     color: "#22c55e",
     glow: "rgba(34,197,94,0.4)",
-    label: "ACTIVE",
   },
   DELAYED: {
     color: "#f59e0b",
     glow: "rgba(245,158,11,0.4)",
-    label: "DELAYED",
   },
   CANCELLED: {
     color: "#ef4444",
     glow: "rgba(239,68,68,0.4)",
-    label: "CANCELLED",
   },
 };
 
-function StatusLED({ status }: { status: string }) {
-  const cfg = STATUS_LED[status] ?? STATUS_LED["ACTIVE"];
+function StatusLED({ status }: { status: Schedule["status"] }) {
+  const { t } = useTranslation();
+  const cfg = STATUS_LED[status];
   return (
     <>
       <style>
@@ -125,7 +125,7 @@ function StatusLED({ status }: { status: string }) {
           className="font-mono text-[10px] tracking-widest uppercase"
           style={{ color: cfg.color }}
         >
-          {cfg.label}
+          {t(`status.${status}`).toUpperCase()}
         </span>
       </div>
     </>
@@ -133,8 +133,8 @@ function StatusLED({ status }: { status: string }) {
 }
 
 export default function SchedulesPage() {
-  usePageMeta({ title: "Schedules", path: "/schedules" });
   const { t } = useTranslation();
+  usePageMeta({ title: t("nav.schedules"), path: "/schedules" });
   const { isAdmin } = useRole();
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("q") ?? "");
@@ -178,7 +178,7 @@ export default function SchedulesPage() {
 
   // The timeline shows a whole day, so it needs more than one page of the table.
   const isTimeline = view === "calendar";
-  const { data, isLoading } = useSchedules({
+  const { data, isLoading, isLoadingError, refetch } = useSchedules({
     page: isTimeline ? 1 : page,
     search: debouncedSearch || undefined,
     dayType: dayTypeFilter !== "ALL" ? dayTypeFilter : undefined,
@@ -213,7 +213,7 @@ export default function SchedulesPage() {
     setValue,
     formState: { errors },
   } = useForm<ScheduleFormData>({
-    resolver: zodResolver(scheduleSchema),
+    resolver: zodResolver(scheduleSchema(t)),
     defaultValues: { dayType: "WEEKDAY", status: "ACTIVE" },
   });
 
@@ -249,14 +249,14 @@ export default function SchedulesPage() {
     try {
       if (editingSchedule) {
         await updateMutation.mutateAsync({ id: editingSchedule.id, data });
-        toast.success("Schedule updated successfully");
+        toast.success(t("schedules.updated"));
       } else {
         await createMutation.mutateAsync(data);
-        toast.success("Schedule created successfully");
+        toast.success(t("schedules.created"));
       }
       setDialogOpen(false);
     } catch {
-      toast.error("Failed to save schedule");
+      toast.error(t("schedules.saveFailed"));
     }
   };
 
@@ -265,9 +265,9 @@ export default function SchedulesPage() {
       await dashboardService.exportSchedulesCSV(
         dayTypeFilter !== "ALL" ? dayTypeFilter : undefined,
       );
-      toast.success("Schedules exported to CSV");
+      toast.success(t("common.csvExported"));
     } catch {
-      toast.error("Failed to export");
+      toast.error(t("common.exportFailed"));
     }
   };
 
@@ -275,9 +275,9 @@ export default function SchedulesPage() {
     try {
       await deleteMutation.mutateAsync(id);
       setDeleteConfirm(null);
-      toast.success("Schedule deleted successfully");
+      toast.success(t("schedules.deleted"));
     } catch {
-      toast.error("Failed to delete schedule");
+      toast.error(t("schedules.deleteFailed"));
     }
   };
 
@@ -287,7 +287,11 @@ export default function SchedulesPage() {
     <div>
       <PageHeader
         title={t("schedules.title")}
-        subtitle={`N–S Line · Schedule Registry · ${totalCount} entries`}
+        subtitle={[
+          t("common.line"),
+          t("schedules.registry"),
+          ...(data ? [t("common.entries", { count: totalCount })] : []),
+        ].join(" · ")}
         right={
           <div className="flex gap-2 flex-wrap">
             <Button
@@ -321,24 +325,24 @@ export default function SchedulesPage() {
         </div>
         <Select value={dayTypeFilter} onValueChange={handleDayTypeChange}>
           <SelectTrigger className="w-35 ops-btn-mono">
-            <SelectValue placeholder="Day Type" />
+            <SelectValue placeholder={t("schedules.dayType")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All Days</SelectItem>
-            <SelectItem value="WEEKDAY">Weekday</SelectItem>
-            <SelectItem value="WEEKEND">Weekend</SelectItem>
-            <SelectItem value="HOLIDAY">Holiday</SelectItem>
+            <SelectItem value="ALL">{t("schedules.allDays")}</SelectItem>
+            <SelectItem value="WEEKDAY">{t("dayType.WEEKDAY")}</SelectItem>
+            <SelectItem value="WEEKEND">{t("dayType.WEEKEND")}</SelectItem>
+            <SelectItem value="HOLIDAY">{t("dayType.HOLIDAY")}</SelectItem>
           </SelectContent>
         </Select>
         <Select value={statusFilter} onValueChange={handleStatusChange}>
           <SelectTrigger className="w-35 ops-btn-mono">
-            <SelectValue placeholder="Status" />
+            <SelectValue placeholder={t("stations.status")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">{t("common.allStatus")}</SelectItem>
-            <SelectItem value="ACTIVE">Active</SelectItem>
-            <SelectItem value="CANCELLED">Cancelled</SelectItem>
-            <SelectItem value="DELAYED">Delayed</SelectItem>
+            <SelectItem value="ACTIVE">{t("status.ACTIVE")}</SelectItem>
+            <SelectItem value="CANCELLED">{t("status.CANCELLED")}</SelectItem>
+            <SelectItem value="DELAYED">{t("status.DELAYED")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -347,13 +351,13 @@ export default function SchedulesPage() {
       <Tabs value={view} onValueChange={setView} className="mb-4">
         <TabsList>
           <TabsTrigger value="table" className="ops-btn-mono tracking-widest">
-            TABLE
+            {t("schedules.table")}
           </TabsTrigger>
           <TabsTrigger
             value="calendar"
             className="ops-btn-mono tracking-widest"
           >
-            TIMELINE
+            {t("schedules.timeline")}
           </TabsTrigger>
         </TabsList>
 
@@ -361,10 +365,14 @@ export default function SchedulesPage() {
           <div className="ops-card">
             <div className="ops-accent-line" />
             <div className="ops-card-header">
-              <p className="ops-card-title">TIMELINE VIEW</p>
-              <p className="ops-card-subtitle">SCHEDULE CALENDAR</p>
+              <p className="ops-card-title">{t("schedules.timelineView")}</p>
+              <p className="ops-card-subtitle">{t("schedules.calendar")}</p>
             </div>
-            <ScheduleCalendar schedules={sortedSchedules} />
+            {isLoading ? (
+              <Skeleton className="h-96 m-4" />
+            ) : (
+              data && <ScheduleCalendar schedules={sortedSchedules} />
+            )}
           </div>
         </TabsContent>
 
@@ -377,9 +385,10 @@ export default function SchedulesPage() {
             <div className="ops-card">
               <div className="ops-accent-line" />
               <div className="ops-card-header">
-                <p className="ops-card-title">SCHEDULE REGISTRY</p>
+                <p className="ops-card-title">{t("schedules.registry")}</p>
                 <p className="ops-card-subtitle">
-                  {totalCount} RECORDS · NORTH–SOUTH LINE
+                  {data && `${t("schedules.records", { count: totalCount })} · `}
+                  {t("common.lineLong").toUpperCase()}
                 </p>
               </div>
               <div className="overflow-x-auto">
@@ -480,7 +489,7 @@ export default function SchedulesPage() {
                             </TableCell>
                             <TableCell>
                               <span className="ops-day-badge">
-                                {schedule.dayType}
+                                {t(`dayType.${schedule.dayType}`)}
                               </span>
                             </TableCell>
                             <TableCell>
@@ -538,7 +547,8 @@ export default function SchedulesPage() {
         </TabsContent>
       </Tabs>
 
-      {sortedSchedules.length === 0 && !isLoading && (
+      {isLoadingError && <ErrorState onRetry={refetch} />}
+      {data && sortedSchedules.length === 0 && (
         <EmptyState
           icon={Clock}
           title={
@@ -576,8 +586,8 @@ export default function SchedulesPage() {
             </DialogTitle>
             <DialogDescription className="ops-dialog-desc">
               {editingSchedule
-                ? "UPDATE THE SCHEDULE DETAILS BELOW."
-                : "FILL IN THE DETAILS TO CREATE A NEW SCHEDULE."}
+                ? t("schedules.editHint")
+                : t("schedules.createHint")}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -608,7 +618,7 @@ export default function SchedulesPage() {
                   onValueChange={(val) => setValue("departureStationId", val)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select station" />
+                    <SelectValue placeholder={t("common.selectStation")} />
                   </SelectTrigger>
                   <SelectContent>
                     {stations.map((s) => (
@@ -633,7 +643,7 @@ export default function SchedulesPage() {
                   onValueChange={(val) => setValue("arrivalStationId", val)}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select station" />
+                    <SelectValue placeholder={t("common.selectStation")} />
                   </SelectTrigger>
                   <SelectContent>
                     {stations.map((s) => (
@@ -710,9 +720,9 @@ export default function SchedulesPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="WEEKDAY">Weekday</SelectItem>
-                    <SelectItem value="WEEKEND">Weekend</SelectItem>
-                    <SelectItem value="HOLIDAY">Holiday</SelectItem>
+                    <SelectItem value="WEEKDAY">{t("dayType.WEEKDAY")}</SelectItem>
+                    <SelectItem value="WEEKEND">{t("dayType.WEEKEND")}</SelectItem>
+                    <SelectItem value="HOLIDAY">{t("dayType.HOLIDAY")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -731,9 +741,9 @@ export default function SchedulesPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="ACTIVE">Active</SelectItem>
-                    <SelectItem value="CANCELLED">Cancelled</SelectItem>
-                    <SelectItem value="DELAYED">Delayed</SelectItem>
+                    <SelectItem value="ACTIVE">{t("status.ACTIVE")}</SelectItem>
+                    <SelectItem value="CANCELLED">{t("status.CANCELLED")}</SelectItem>
+                    <SelectItem value="DELAYED">{t("status.DELAYED")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

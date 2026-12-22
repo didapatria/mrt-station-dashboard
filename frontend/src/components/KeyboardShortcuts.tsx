@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Dialog,
   DialogContent,
@@ -7,11 +8,12 @@ import {
 } from "@/components/ui/dialog";
 
 const shortcuts = [
-  { keys: ["⌘", "K"], desc: "Search pages and stations" },
-  { keys: ["?"], desc: "Show keyboard shortcuts" },
-];
+  { keys: ["⌘", "K"], labelKey: "shortcuts.search" },
+  { keys: ["?"], labelKey: "shortcuts.show" },
+] as const;
 
 export function KeyboardShortcuts() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -35,15 +37,15 @@ export function KeyboardShortcuts() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Keyboard Shortcuts</DialogTitle>
+          <DialogTitle>{t("shortcuts.title")}</DialogTitle>
         </DialogHeader>
         <div className="space-y-3 pt-2">
           {shortcuts.map((s) => (
             <div
-              key={s.desc}
+              key={s.labelKey}
               className="flex flex-row items-center justify-between"
             >
-              <span className="text-sm text-muted-foreground">{s.desc}</span>
+              <span className="text-sm text-muted-foreground">{t(s.labelKey)}</span>
               <div
                 className="flex flex-row gap-1"
               >

@@ -1,6 +1,7 @@
 import { MapContainer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { useTranslation } from "react-i18next";
 import { MapPin } from "lucide-react";
 import { BaseMapLayer } from "@/components/BaseMapLayer";
 
@@ -50,6 +51,7 @@ export function MapLocationPicker({
   longitude,
   onPick,
 }: MapLocationPickerProps) {
+  const { t } = useTranslation();
   const lat =
     typeof latitude === "number"
       ? latitude
@@ -80,7 +82,7 @@ export function MapLocationPicker({
         <MapPin className="w-3 h-3" />
         {hasCoords
           ? `${lat!.toFixed(6)}, ${lng!.toFixed(6)}`
-          : "Click map to set coordinates"}
+          : t("stations.pickHint")}
       </p>
     </div>
   );

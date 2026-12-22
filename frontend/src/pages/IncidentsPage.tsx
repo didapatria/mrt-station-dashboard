@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "framer-motion";
 import { useForm, Controller } from "react-hook-form";
@@ -41,11 +42,13 @@ import {
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { OpsCard } from "@/components/OpsCard";
 import { SkeletonTable } from "@/components/Skeleton";
 import { usePublicStations } from "@/hooks/use-stations";
 import { usePermission } from "@/hooks/use-permission";
+import { timeAgo } from "@/lib/format";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import {
   useIncidents,
@@ -97,49 +100,46 @@ const STATUS_COLORS = {
   },
 } as const;
 
+const SEVERITIES = ["CRITICAL", "HIGH", "MEDIUM", "LOW"] as const;
+const STATUSES = ["OPEN", "MONITORING", "RESOLVED"] as const;
+
 function SeverityBadge({
   severity,
 }: {
   severity: keyof typeof SEVERITY_COLORS;
 }) {
+  const { t } = useTranslation();
   const c = SEVERITY_COLORS[severity];
   return (
     <span
       className="font-mono text-[10px] px-1.5 py-0.5 rounded border uppercase tracking-wide"
       style={{ color: c.text, background: c.bg, borderColor: c.border }}
     >
-      {severity}
+      {t(`severity.${severity}`).toUpperCase()}
     </span>
   );
 }
 
 function StatusBadge({ status }: { status: keyof typeof STATUS_COLORS }) {
+  const { t } = useTranslation();
   const c = STATUS_COLORS[status];
   return (
     <span
       className="font-mono text-[10px] px-1.5 py-0.5 rounded border uppercase tracking-wide"
       style={{ color: c.text, background: c.bg, borderColor: c.border }}
     >
-      {status}
+      {t(`status.${status}`).toUpperCase()}
     </span>
   );
 }
 
-function formatRelative(dateStr: string): string {
-  const s = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  return `${Math.floor(s / 86400)}d ago`;
-}
-
-const createSchema = z.object({
-  title: z.string().min(1, "Title is required").max(200),
+const createSchema = (t: TFunction) => z.object({
+  title: z.string().min(1, t("validation.incidentTitle")).max(200, t("validation.incidentTitle")),
   description: z.string().optional(),
-  severity: z.enum(["CRITICAL", "HIGH", "MEDIUM", "LOW"]),
+  severity: z.enum(SEVERITIES),
   stationId: z.string().optional(),
 });
-type FormValues = z.infer<typeof createSchema>;
+type FormValues = z.infer<ReturnType<typeof createSchema>>;
 
 const stagger = {
   hidden: { opacity: 0 },
@@ -154,8 +154,8 @@ const MotionTableBody = motion(TableBody);
 const MotionTableRow = motion(TableRow);
 
 export default function IncidentsPage() {
-  usePageMeta({ title: "Incidents", path: "/incidents" });
   const { t } = useTranslation();
+  usePageMeta({ title: t("nav.incidents"), path: "/incidents" });
   const { can } = usePermission();
 
   const [page, setPage] = useState(1);
@@ -168,7 +168,7 @@ export default function IncidentsPage() {
   const [resolveTarget, setResolveTarget] = useState<Incident | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Incident | null>(null);
 
-  const { data, isLoading } = useIncidents({
+  const { data, isLoading, isLoadingError, refetch } = useIncidents({
     page,
     limit: 10,
     search: search || undefined,
@@ -185,7 +185,7 @@ export default function IncidentsPage() {
   const deleteMutation = useDeleteIncident();
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(createSchema),
+    resolver: zodResolver(createSchema(t)),
     defaultValues: {
       title: "",
       description: "",
@@ -195,7 +195,7 @@ export default function IncidentsPage() {
   });
 
   const editForm = useForm<FormValues>({
-    resolver: zodResolver(createSchema),
+    resolver: zodResolver(createSchema(t)),
     defaultValues: {
       title: "",
       description: "",
@@ -289,11 +289,12 @@ export default function IncidentsPage() {
             <SelectValue placeholder={t("incidents.severity")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All Severities</SelectItem>
-            <SelectItem value="CRITICAL">CRITICAL</SelectItem>
-            <SelectItem value="HIGH">HIGH</SelectItem>
-            <SelectItem value="MEDIUM">MEDIUM</SelectItem>
-            <SelectItem value="LOW">LOW</SelectItem>
+            <SelectItem value="ALL">{t("incidents.allSeverities")}</SelectItem>
+            {SEVERITIES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {t(`severity.${value}`).toUpperCase()}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
@@ -308,10 +309,12 @@ export default function IncidentsPage() {
             <SelectValue placeholder={t("incidents.status")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All Statuses</SelectItem>
-            <SelectItem value="OPEN">OPEN</SelectItem>
-            <SelectItem value="MONITORING">MONITORING</SelectItem>
-            <SelectItem value="RESOLVED">RESOLVED</SelectItem>
+            <SelectItem value="ALL">{t("common.allStatus")}</SelectItem>
+            {STATUSES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {t(`status.${value}`).toUpperCase()}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
@@ -337,7 +340,7 @@ export default function IncidentsPage() {
               setPage(1);
             }}
           >
-            Reset
+            {t("common.reset")}
           </Button>
         )}
       </div>
@@ -346,6 +349,8 @@ export default function IncidentsPage() {
       <OpsCard>
         {isLoading ? (
           <SkeletonTable rows={6} columns={7} />
+        ) : isLoadingError ? (
+          <ErrorState onRetry={refetch} />
         ) : incidents.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3 text-muted-foreground">
             <AlertTriangle className="h-8 w-8 opacity-30" />
@@ -359,7 +364,7 @@ export default function IncidentsPage() {
                   {t("incidents.severity")}
                 </TableHead>
                 <TableHead className="font-mono text-[10px] uppercase tracking-widest">
-                  Title
+                  {t("incidents.incidentTitle")}
                 </TableHead>
                 <TableHead className="font-mono text-[10px] uppercase tracking-widest w-32">
                   {t("incidents.station")}
@@ -371,10 +376,10 @@ export default function IncidentsPage() {
                   {t("incidents.reporter")}
                 </TableHead>
                 <TableHead className="font-mono text-[10px] uppercase tracking-widest w-24">
-                  Time
+                  {t("incidents.time")}
                 </TableHead>
                 <TableHead className="font-mono text-[10px] uppercase tracking-widest w-24 text-right">
-                  Actions
+                  {t("common.actions")}
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -410,7 +415,7 @@ export default function IncidentsPage() {
                       {incident.reportedBy.name}
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">
-                      {formatRelative(incident.createdAt)}
+                      {timeAgo(incident.createdAt)}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-end gap-1">
@@ -420,7 +425,7 @@ export default function IncidentsPage() {
                               variant="ghost"
                               size="icon"
                               className="h-7 w-7"
-                              title="Resolve"
+                              title={t("incidents.resolve")}
                               onClick={() => setResolveTarget(incident)}
                             >
                               <CheckCircle className="h-3.5 w-3.5 text-green-500" />
@@ -431,7 +436,7 @@ export default function IncidentsPage() {
                             variant="ghost"
                             size="icon"
                             className="h-7 w-7"
-                            title="Edit"
+                            title={t("common.edit")}
                             onClick={() => openEdit(incident)}
                           >
                             <Pencil className="h-3.5 w-3.5" />
@@ -442,7 +447,7 @@ export default function IncidentsPage() {
                             variant="ghost"
                             size="icon"
                             className="h-7 w-7"
-                            title="Delete"
+                            title={t("common.delete")}
                             onClick={() => setDeleteTarget(incident)}
                           >
                             <Trash2 className="h-3.5 w-3.5 text-destructive" />
@@ -461,7 +466,7 @@ export default function IncidentsPage() {
         {totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t text-xs text-muted-foreground">
             <span>
-              Page {page} of {totalPages}
+              {t("common.pageOf", { page, total: totalPages })}
             </span>
             <div className="flex gap-2">
               <Button
@@ -470,7 +475,7 @@ export default function IncidentsPage() {
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
               >
-                Previous
+                {t("common.previous")}
               </Button>
               <Button
                 variant="outline"
@@ -478,7 +483,7 @@ export default function IncidentsPage() {
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
               >
-                Next
+                {t("common.next")}
               </Button>
             </div>
           </div>
@@ -496,7 +501,7 @@ export default function IncidentsPage() {
             className="space-y-4"
           >
             <div className="space-y-1.5">
-              <Label htmlFor="create-title">Title *</Label>
+              <Label htmlFor="create-title">{t("incidents.incidentTitle")} *</Label>
               <Input id="create-title" {...form.register("title")} />
               {form.formState.errors.title && (
                 <p className="text-xs text-destructive">
@@ -505,7 +510,7 @@ export default function IncidentsPage() {
               )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="create-description">Description</Label>
+              <Label htmlFor="create-description">{t("incidents.description")}</Label>
               <Textarea
                 id="create-description"
                 {...form.register("description")}
@@ -528,10 +533,11 @@ export default function IncidentsPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="CRITICAL">CRITICAL</SelectItem>
-                      <SelectItem value="HIGH">HIGH</SelectItem>
-                      <SelectItem value="MEDIUM">MEDIUM</SelectItem>
-                      <SelectItem value="LOW">LOW</SelectItem>
+                      {SEVERITIES.map((value) => (
+                        <SelectItem key={value} value={value}>
+                          {t(`severity.${value}`).toUpperCase()}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 )}
@@ -575,11 +581,11 @@ export default function IncidentsPage() {
                 variant="outline"
                 onClick={() => setCreateOpen(false)}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" disabled={createMutation.isPending}>
                 {createMutation.isPending
-                  ? "Reporting..."
+                  ? t("incidents.reporting")
                   : t("incidents.reportIncident")}
               </Button>
             </DialogFooter>
@@ -601,7 +607,7 @@ export default function IncidentsPage() {
             className="space-y-4"
           >
             <div className="space-y-1.5">
-              <Label htmlFor="edit-title">Title *</Label>
+              <Label htmlFor="edit-title">{t("incidents.incidentTitle")} *</Label>
               <Input id="edit-title" {...editForm.register("title")} />
               {editForm.formState.errors.title && (
                 <p className="text-xs text-destructive">
@@ -610,7 +616,7 @@ export default function IncidentsPage() {
               )}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="edit-description">Description</Label>
+              <Label htmlFor="edit-description">{t("incidents.description")}</Label>
               <Textarea
                 id="edit-description"
                 {...editForm.register("description")}
@@ -633,10 +639,11 @@ export default function IncidentsPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="CRITICAL">CRITICAL</SelectItem>
-                      <SelectItem value="HIGH">HIGH</SelectItem>
-                      <SelectItem value="MEDIUM">MEDIUM</SelectItem>
-                      <SelectItem value="LOW">LOW</SelectItem>
+                      {SEVERITIES.map((value) => (
+                        <SelectItem key={value} value={value}>
+                          {t(`severity.${value}`).toUpperCase()}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 )}
@@ -680,10 +687,10 @@ export default function IncidentsPage() {
                 variant="outline"
                 onClick={() => setEditTarget(null)}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button type="submit" disabled={updateMutation.isPending}>
-                {updateMutation.isPending ? "Saving..." : "Save Changes"}
+                {updateMutation.isPending ? t("profile.saving") : t("incidents.saveChanges")}
               </Button>
             </DialogFooter>
           </form>
@@ -703,12 +710,12 @@ export default function IncidentsPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleResolve}
               disabled={resolveMutation.isPending}
             >
-              {resolveMutation.isPending ? "Resolving..." : "Resolve"}
+              {resolveMutation.isPending ? t("incidents.resolving") : t("incidents.resolve")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -727,13 +734,13 @@ export default function IncidentsPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               disabled={deleteMutation.isPending}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+              {deleteMutation.isPending ? t("incidents.deleting") : t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

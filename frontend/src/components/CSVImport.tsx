@@ -50,7 +50,7 @@ export function CSVImportDialog({
     const orderIdx = headers.indexOf("order");
 
     if (nameIdx === -1 || codeIdx === -1 || locationIdx === -1) {
-      toast.error("CSV must have name, code, location columns");
+      toast.error(t("csvImport.columns"));
       setImporting(false);
       return;
     }
@@ -74,7 +74,9 @@ export function CSVImportDialog({
       }
     }
     toast.success(
-      `Imported ${success} stations${failed > 0 ? `, ${failed} failed` : ""}`,
+      failed > 0
+        ? t("csvImport.doneWithFailures", { count: success, failed })
+        : t("csvImport.done", { count: success }),
     );
     queryClient.invalidateQueries({ queryKey: ["stations"] });
     setImporting(false);
@@ -86,9 +88,9 @@ export function CSVImportDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Import Stations CSV</DialogTitle>
+          <DialogTitle>{t("csvImport.title")}</DialogTitle>
           <DialogDescription>
-            Upload a CSV file with name, code, location, order columns.
+            {t("csvImport.description")}
           </DialogDescription>
         </DialogHeader>
         <input
@@ -123,7 +125,7 @@ export function CSVImportDialog({
               </tbody>
             </table>
             <p className="text-xs text-muted-foreground mt-2">
-              Showing first {preview.length - 1} rows
+              {t("csvImport.preview", { count: preview.length - 1 })}
             </p>
           </div>
         )}
@@ -136,7 +138,7 @@ export function CSVImportDialog({
             disabled={importing || preview.length < 2}
           >
             <Upload className="h-4 w-4 mr-2" />
-            {importing ? "Importing..." : "Import"}
+            {importing ? t("csvImport.importing") : t("common.import")}
           </Button>
         </div>
       </DialogContent>

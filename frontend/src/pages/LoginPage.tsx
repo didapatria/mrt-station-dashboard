@@ -3,17 +3,18 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useNavigate } from "react-router-dom";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { GoogleSignIn } from "@/components/GoogleSignIn";
 import { useAccessOptions, useDemoLogin, useLogin, useGoogleLogin } from "@/hooks/use-auth";
 import { Eye, EyeOff, Train } from "lucide-react";
 
-const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(1, "Password is required"),
+const loginSchema = (t: TFunction) => z.object({
+  email: z.string().email(t("validation.email")),
+  password: z.string().min(1, t("validation.passwordRequired")),
 });
 
-type LoginFormData = z.infer<typeof loginSchema>;
+type LoginFormData = z.infer<ReturnType<typeof loginSchema>>;
 
 export default function LoginPage() {
   const { t } = useTranslation();
@@ -29,7 +30,7 @@ export default function LoginPage() {
     handleSubmit,
     formState: { errors },
   } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(loginSchema(t)),
   });
 
   const onSubmit = async (data: LoginFormData) => {
@@ -77,7 +78,7 @@ export default function LoginPage() {
       <div className="mb-10">
         <div className="auth-heading">{t("auth.signIn")}</div>
         <p className="auth-subheading">
-          Enter credentials to access the system
+          {t("auth.enterSystem")}
         </p>
       </div>
 
@@ -166,7 +167,7 @@ export default function LoginPage() {
           disabled={loginMutation.isPending}
           className="auth-submit-btn"
         >
-          {loginMutation.isPending ? "AUTHENTICATING..." : "ACCESS SYSTEM"}
+          {loginMutation.isPending ? t("auth.authenticating") : t("auth.accessSystem")}
         </button>
       </form>
 

@@ -33,7 +33,24 @@
     "noResults": "Tidak ada hasil",
     "logout": "Keluar",
     "allStatus": "Semua Status",
-    "actions": "Aksi"
+    "actions": "Aksi",
+    "import": "Impor",
+    "csvExported": "Diekspor ke CSV",
+    "exportFailed": "Gagal mengekspor",
+    "line": "Lintas U–S",
+    "lineLong": "Lintas Utara–Selatan",
+    "entries": "{{count}} entri",
+    "pageOf": "Halaman {{page}} dari {{total}}",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "reset": "Atur Ulang",
+    "refresh": "Muat ulang data",
+    "selectStation": "Pilih stasiun",
+    "columns": "Kolom",
+    "switchToLight": "Ganti ke mode terang",
+    "switchToDark": "Ganti ke mode gelap",
+    "navigation": "Navigasi",
+    "lineShort": "U–S"
   },
   "auth": {
     "openDemo": "Buka demo",
@@ -52,7 +69,19 @@
     "hasAccount": "Sudah punya akun?",
     "orContinueWith": "Atau lanjutkan dengan",
     "continueWithGoogle": "Lanjutkan dengan Google",
-    "confirmPassword": "Konfirmasi Kata Sandi"
+    "confirmPassword": "Konfirmasi Kata Sandi",
+    "enterSystem": "Masukkan kredensial untuk mengakses sistem",
+    "accessSystem": "MASUK KE SISTEM",
+    "authenticating": "MEMVERIFIKASI...",
+    "createAccount": "BUAT AKUN",
+    "namePlaceholder": "Masukkan nama Anda",
+    "passwordPlaceholder": "Min. 12 karakter",
+    "confirmPlaceholder": "Masukkan ulang kata sandi",
+    "headlineTop": "KENDALI",
+    "headlineBottom": "STASIUN",
+    "stationCount": "{{count}} Stasiun",
+    "chipStations": "STASIUN",
+    "chipLine": "LINTAS"
   },
   "dashboard": {
     "title": "Dasbor",
@@ -68,7 +97,30 @@
     "exportStations": "Ekspor Stasiun",
     "exportSchedules": "Ekspor Jadwal",
     "recentSchedules": "Jadwal Terbaru",
-    "openIncidents": "Insiden Terbuka"
+    "openIncidents": "Insiden Terbuka",
+    "greeting": {
+      "morning": "Selamat Pagi",
+      "afternoon": "Selamat Siang",
+      "evening": "Selamat Malam"
+    },
+    "operationsCenter": "Pusat Operasi",
+    "live": "Langsung",
+    "reconnecting": "Menyambung ulang…",
+    "offline": "Terputus",
+    "updated": "diperbarui {{time}}",
+    "realtimeOverview": "Ringkasan Langsung",
+    "stationsExported": "Stasiun berhasil diekspor",
+    "stationsExportFailed": "Gagal mengekspor stasiun",
+    "schedulesExported": "Jadwal berhasil diekspor",
+    "schedulesExportFailed": "Gagal mengekspor jadwal",
+    "stationsBreakdown": "Rincian Total Stasiun",
+    "schedulesBreakdown": "Rincian Total Jadwal",
+    "total": "total {{count}}",
+    "count": "Jumlah",
+    "scheduleCount": "{{count}} jadwal",
+    "noHourly": "Tidak ada jadwal aktif pada hari kerja",
+    "train": "Kereta",
+    "name": "Nama"
   },
   "stations": {
     "title": "Stasiun",
@@ -87,7 +139,32 @@
     "longitude": "Bujur",
     "order": "Urutan",
     "status": "Status",
-    "coordinates": "Koordinat"
+    "coordinates": "Koordinat",
+    "registry": "Daftar Stasiun",
+    "updated": "Stasiun berhasil diperbarui",
+    "created": "Stasiun berhasil dibuat",
+    "saveFailed": "Gagal menyimpan stasiun",
+    "deleted": "Stasiun berhasil dihapus",
+    "deleteFailed": "Gagal menghapus stasiun",
+    "bulkDeleted": "{{count}} stasiun dihapus",
+    "bulkDeleteFailed": "Sebagian stasiun gagal dihapus",
+    "selectAll": "Pilih semua stasiun",
+    "select": "Pilih {{name}}",
+    "selected": "{{count}} dipilih",
+    "coords": "Koord.",
+    "editHint": "Perbarui detail stasiun di bawah ini.",
+    "createHint": "Isi detail untuk membuat stasiun baru.",
+    "pickHint": "Klik peta untuk menentukan koordinat",
+    "notFound": "Stasiun tidak ditemukan.",
+    "info": "Info Stasiun",
+    "infoHint": "Detail & metadata stasiun",
+    "coordinatesCopied": "Koordinat disalin",
+    "copy": "SALIN",
+    "schedulesHint": "Jadwal kereta di stasiun ini",
+    "noSchedules": "TIDAK ADA JADWAL",
+    "mapLocation": "Lokasi di Peta",
+    "copied": "Disalin: {{code}}",
+    "copyCode": "SALIN KODE STASIUN — {{code}}"
   },
   "schedules": {
     "title": "Jadwal",
@@ -106,7 +183,21 @@
     "arrivalTime": "Waktu Tiba",
     "dayType": "Tipe Hari",
     "route": "Rute",
-    "time": "Waktu"
+    "time": "Waktu",
+    "registry": "Daftar Jadwal",
+    "records": "{{count}} DATA",
+    "allDays": "Semua Hari",
+    "table": "TABEL",
+    "timeline": "LINIMASA",
+    "timelineView": "Tampilan Linimasa",
+    "calendar": "KALENDER JADWAL",
+    "updated": "Jadwal berhasil diperbarui",
+    "created": "Jadwal berhasil dibuat",
+    "saveFailed": "Gagal menyimpan jadwal",
+    "deleted": "Jadwal berhasil dihapus",
+    "deleteFailed": "Gagal menghapus jadwal",
+    "editHint": "Perbarui detail jadwal di bawah ini.",
+    "createHint": "Isi detail untuk membuat jadwal baru."
   },
   "profile": {
     "title": "Profil",
@@ -129,14 +220,44 @@
     "photoSaved": "Foto diperbarui",
     "photoUnreadable": "File ini tidak dapat dibaca sebagai foto. Coba JPEG, PNG, atau WebP.",
     "photoTooLarge": "Foto masih terlalu besar. Coba foto lain.",
-    "photoFailed": "Foto tidak dapat disimpan"
+    "photoFailed": "Foto tidak dapat disimpan",
+    "role": "Peran",
+    "language": "Bahasa",
+    "platform": "Platform",
+    "desktop": "Desktop",
+    "realtime": "Langsung (SSE)",
+    "preferences": "Preferensi",
+    "preferencesHint": "Pengaturan lingkungan saat ini",
+    "permissions": "Izin",
+    "permissionCount": "{{count}} izin melalui peran",
+    "permissionsLoading": "Memuat izin...",
+    "noPermissions": "Peran ini tidak memiliki izin",
+    "passwordFailed": "Gagal mengubah kata sandi",
+    "technologies": "{{count}} teknologi",
+    "testing": "Pengujian"
   },
   "users": {
     "title": "Pengguna",
     "manage": "Kelola akun pengguna dan peran",
     "roleUpdated": "Peran berhasil diperbarui",
     "userDeleted": "Pengguna berhasil dihapus",
-    "deleteConfirm": "Apakah Anda yakin ingin menghapus pengguna ini? Tindakan ini tidak dapat dibatalkan."
+    "deleteConfirm": "Apakah Anda yakin ingin menghapus pengguna ini? Tindakan ini tidak dapat dibatalkan.",
+    "registry": "Daftar Pengguna",
+    "systemAccess": "Akses Sistem",
+    "allRoles": "Semua Peran",
+    "allAccounts": "Semua Akun",
+    "list": "Daftar",
+    "user": "Pengguna",
+    "joined": "Bergabung",
+    "default": "Bawaan",
+    "you": "Anda",
+    "protected": "Dilindungi",
+    "roleFailed": "Gagal memperbarui peran",
+    "deleteFailed": "Gagal menghapus pengguna",
+    "noUsers": "Belum ada pengguna",
+    "noUsersDescription": "Belum ada akun pengguna yang dibuat.",
+    "notFound": "Pengguna tidak ditemukan",
+    "notFoundDescription": "Tidak ada pengguna yang cocok dengan \"{{query}}\"."
   },
   "map": {
     "title": "Peta Stasiun",
@@ -145,13 +266,16 @@
     "active": "Aktif",
     "maintenance": "Pemeliharaan",
     "inactive": "Nonaktif",
-    "routeOrder": "Urutan Rute"
+    "routeOrder": "Urutan Rute",
+    "noStations": "Tidak ada stasiun yang cocok dengan pencarian Anda."
   },
   "notFound": {
     "title": "Halaman Tidak Ditemukan",
     "description": "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
     "goBack": "Kembali",
-    "dashboard": "Dasbor"
+    "dashboard": "Dasbor",
+    "route": "RUTE TIDAK DITEMUKAN",
+    "message": "Stasiun yang Anda minta tidak ada di lintas ini."
   },
   "feedback": {
     "title": "Kirim Masukan",
@@ -190,13 +314,296 @@
     "status": "Status",
     "station": "Stasiun",
     "systemWide": "Seluruh Sistem",
-    "reporter": "Pelapor"
+    "reporter": "Pelapor",
+    "allSeverities": "Semua Tingkat",
+    "incidentTitle": "Judul",
+    "description": "Deskripsi",
+    "time": "Waktu",
+    "resolve": "Selesaikan",
+    "resolving": "Menyelesaikan...",
+    "reporting": "Melaporkan...",
+    "saveChanges": "Simpan Perubahan",
+    "deleting": "Menghapus...",
+    "createFailed": "Gagal melaporkan insiden",
+    "updateFailed": "Gagal memperbarui insiden",
+    "resolveFailed": "Gagal menyelesaikan insiden",
+    "deleteFailed": "Gagal menghapus insiden"
   },
   "activity": {
     "title": "Log Aktivitas",
     "subtitle": "Lacak semua perubahan pada stasiun dan jadwal",
     "noActivity": "Belum ada aktivitas",
     "noActivityDesc": "Aktivitas akan muncul di sini saat stasiun atau jadwal dibuat, diperbarui, atau dihapus.",
-    "allTypes": "Semua Tipe"
+    "allTypes": "Semua Tipe",
+    "event": {
+      "CREATE": "{{user}} membuat {{entity}}",
+      "UPDATE": "{{user}} memperbarui {{entity}}",
+      "DELETE": "{{user}} menghapus {{entity}}"
+    },
+    "did": {
+      "CREATE": "Membuat",
+      "UPDATE": "Memperbarui",
+      "DELETE": "Menghapus"
+    },
+    "audit": "Jejak Audit · Peristiwa Sistem",
+    "events": "Peristiwa",
+    "newestFirst": "Terbaru Lebih Dulu",
+    "filter": "Saring menurut tipe",
+    "exported": "Log aktivitas diekspor"
+  },
+  "time": {
+    "justNow": "baru saja",
+    "minutesAgo": "{{count}} mnt lalu",
+    "hoursAgo": "{{count}} jam lalu",
+    "daysAgo": "{{count}} hari lalu"
+  },
+  "status": {
+    "ACTIVE": "Aktif",
+    "MAINTENANCE": "Pemeliharaan",
+    "INACTIVE": "Nonaktif",
+    "DELAYED": "Tertunda",
+    "CANCELLED": "Dibatalkan",
+    "OPEN": "Terbuka",
+    "MONITORING": "Dipantau",
+    "RESOLVED": "Selesai"
+  },
+  "severity": {
+    "CRITICAL": "Kritis",
+    "HIGH": "Tinggi",
+    "MEDIUM": "Sedang",
+    "LOW": "Rendah"
+  },
+  "dayType": {
+    "WEEKDAY": "Hari kerja",
+    "WEEKEND": "Akhir pekan",
+    "HOLIDAY": "Hari libur"
+  },
+  "role": {
+    "ADMIN": "Admin",
+    "OPERATOR": "Operator",
+    "VIEWER": "Pengamat"
+  },
+  "entity": {
+    "Station": "Stasiun",
+    "Schedule": "Jadwal",
+    "User": "Pengguna",
+    "Incident": "Insiden"
+  },
+  "errors": {
+    "loadTitle": "Data tidak dapat dimuat",
+    "loadDescription": "Server tidak dapat dihubungi atau tidak menjawab. Tidak ada data yang hilang; coba lagi sebentar lagi.",
+    "retry": "Coba lagi",
+    "crashTitle": "Terjadi kesalahan",
+    "crashDescription": "Terjadi kesalahan yang tidak terduga.",
+    "reload": "Muat Ulang Halaman"
+  },
+  "validation": {
+    "email": "Alamat email tidak valid",
+    "passwordRequired": "Kata sandi wajib diisi",
+    "passwordLength": "Kata sandi minimal 12 karakter",
+    "passwordConfirm": "Konfirmasi kata sandi Anda",
+    "passwordMatch": "Kata sandi tidak cocok",
+    "currentPassword": "Kata sandi saat ini wajib diisi",
+    "name": "Nama minimal 2 karakter",
+    "stationCode": "Gunakan 2 sampai 10 karakter",
+    "location": "Lokasi wajib diisi",
+    "order": "Gunakan bilangan bulat mulai dari 1",
+    "trainNumber": "Nomor kereta wajib diisi",
+    "departureStation": "Pilih stasiun keberangkatan",
+    "arrivalStation": "Pilih stasiun tujuan",
+    "time": "Format: JJ:mm",
+    "incidentTitle": "Gunakan 1 sampai 200 karakter"
+  },
+  "system": {
+    "unknown": "STATUS TIDAK DIKETAHUI",
+    "checking": "MEMERIKSA…",
+    "short": {
+      "ACTIVE": "BEROPERASI",
+      "DEGRADED": "TERGANGGU",
+      "INCIDENT": "INSIDEN"
+    },
+    "label": {
+      "ACTIVE": "Semua Sistem Beroperasi",
+      "DEGRADED": "Kinerja Menurun",
+      "INCIDENT": "Gangguan Layanan"
+    },
+    "detail": {
+      "ACTIVE": "Jaringan berjalan normal",
+      "DEGRADED": "Sebagian layanan terdampak",
+      "INCIDENT": "Insiden sedang berlangsung"
+    },
+    "incidents_other": "insiden",
+    "maintenance": "pemeliharaan",
+    "cancelled": "dibatalkan",
+    "stationsActive": "{{count}}/{{count}} stasiun aktif"
+  },
+  "csvImport": {
+    "title": "Impor CSV Stasiun",
+    "description": "Unggah berkas CSV dengan kolom name, code, location, order.",
+    "columns": "CSV harus memiliki kolom name, code, location",
+    "done": "{{count}} stasiun diimpor",
+    "doneWithFailures": "{{count}} stasiun diimpor, {{failed}} gagal",
+    "preview": "Menampilkan {{count}} baris pertama",
+    "importing": "Mengimpor..."
+  },
+  "command": {
+    "terminal": "Terminal Operasi",
+    "demo": "Demo",
+    "live": "LANGSUNG",
+    "reconnecting": "MENYAMBUNG ULANG",
+    "offline": "TERPUTUS",
+    "allGo": "SEMUA SISTEM SIAP",
+    "systemStatus": "Status Sistem",
+    "stations": "STASIUN",
+    "operational": "beroperasi",
+    "maintenance": "PEMELIHARAAN",
+    "cancelled": "DIBATALKAN",
+    "feed": "Umpan Aktivitas",
+    "waiting": "Menunggu aktivitas…",
+    "grid": "Kisi Stasiun",
+    "stationCount": "{{count}} stasiun"
+  },
+  "planner": {
+    "subtitle": "Cari jadwal yang tersedia antar stasiun",
+    "plan": "Rencanakan Rute Anda",
+    "planHint": "Pilih asal dan tujuan",
+    "from": "DARI",
+    "to": "KE",
+    "schedules": "{{count}} JADWAL",
+    "results": "Hasil jadwal langsung",
+    "none": "Rute Tidak Ditemukan",
+    "noneHint": "Tidak ada jadwal langsung dari {{from}} ke {{to}}"
+  },
+  "compare": {
+    "pageTitle": "Bandingkan Stasiun",
+    "title": "Perbandingan Stasiun",
+    "subtitle": "Analisis stasiun berdampingan",
+    "stationA": "Stasiun A",
+    "stationB": "Stasiun B",
+    "select": "Pilih Stasiun",
+    "selectHint": "Pilih dari menu di atas"
+  },
+  "access": {
+    "title": "Kendali Akses",
+    "subtitle": "RBAC · Matriks Izin",
+    "assigned": "{{count}} izin diberikan",
+    "matrix": "Matriks Izin",
+    "matrixHint": "Perbandingan rinci antar modul",
+    "module": "Modul",
+    "permission": "Izin",
+    "about": {
+      "ADMIN": "Akses penuh ke semua fitur dan pengelolaan",
+      "OPERATOR": "Membaca data operasional dan melaporkan insiden",
+      "VIEWER": "Hanya membaca; setiap akun baru mulai di sini"
+    }
+  },
+  "permissionLabels": {
+    "stations": {
+      "view": "Lihat Stasiun",
+      "create": "Buat Stasiun",
+      "edit": "Edit Stasiun",
+      "delete": "Hapus Stasiun"
+    },
+    "schedules": {
+      "view": "Lihat Jadwal",
+      "create": "Buat Jadwal",
+      "edit": "Edit Jadwal",
+      "delete": "Hapus Jadwal"
+    },
+    "users": {
+      "view": "Lihat Pengguna",
+      "edit_role": "Ubah Peran Pengguna",
+      "delete": "Hapus Pengguna"
+    },
+    "activity_logs": {
+      "view": "Lihat Log Aktivitas"
+    },
+    "dashboard": {
+      "view": "Lihat Dasbor",
+      "export": "Ekspor Laporan (CSV/PDF)"
+    },
+    "map": {
+      "view": "Lihat Peta Stasiun"
+    },
+    "incidents": {
+      "view": "Lihat Insiden",
+      "create": "Laporkan Insiden",
+      "edit": "Edit Insiden",
+      "resolve": "Selesaikan Insiden",
+      "delete": "Hapus Insiden"
+    },
+    "settings": {
+      "view": "Lihat Pengaturan",
+      "edit": "Ubah Pengaturan"
+    }
+  },
+  "settings": {
+    "subtitle": "Konfigurasi Sistem · Preferensi",
+    "languageHint": "Pengaturan bahasa",
+    "activeLanguage": "Bahasa Aktif",
+    "appearance": "Tampilan",
+    "appearanceHint": "Sesuaikan tampilan",
+    "theme": "Tema Warna",
+    "light": "Terang",
+    "dark": "Gelap",
+    "notifications": "Notifikasi",
+    "notificationsHint": "Preferensi notifikasi langsung",
+    "realtime": "Pembaruan Langsung",
+    "realtimeHint": "Terima notifikasi lewat SSE saat data berubah",
+    "enabled": "AKTIF",
+    "about": "Tentang",
+    "aboutHint": "Informasi sistem",
+    "version": "VERSI",
+    "database": "BASIS DATA",
+    "auth": "AUTENTIKASI",
+    "tests": "UJI E2E",
+    "testsValue": "Playwright, pada setiap pull request"
+  },
+  "changelog": {
+    "subtitle": "Riwayat Rilis",
+    "latest": "TERBARU"
+  },
+  "search": {
+    "title": "Cari",
+    "placeholder": "Cari halaman, stasiun...",
+    "pages": "Halaman",
+    "none": "Tidak ada hasil."
+  },
+  "shortcuts": {
+    "title": "Pintasan Papan Ketik",
+    "search": "Cari halaman dan stasiun",
+    "show": "Tampilkan pintasan papan ketik"
+  },
+  "notifications": {
+    "none": "Belum ada notifikasi"
+  },
+  "tour": {
+    "sidebar": "Berpindah halaman lewat menu samping.",
+    "search": "Cari halaman dan stasiun dengan ⌘K.",
+    "notifications": "Notifikasi langsung muncul di sini.",
+    "language": "Ganti antara bahasa Inggris dan Indonesia.",
+    "theme": "Ganti mode terang dan gelap.",
+    "user": "Buka profil dan keluar.",
+    "back": "Kembali",
+    "close": "Tutup",
+    "last": "Selesai",
+    "next": "Lanjut",
+    "skip": "Lewati"
+  },
+  "report": {
+    "title": "MRT Station Dashboard - Laporan Demo",
+    "generated": "Dibuat: {{time}}",
+    "overview": "Ringkasan",
+    "metric": "Metrik",
+    "value": "Nilai",
+    "maintenanceStations": "Stasiun Dalam Pemeliharaan",
+    "inactiveStations": "Stasiun Nonaktif",
+    "delayedSchedules": "Jadwal Tertunda",
+    "cancelledSchedules": "Jadwal Dibatalkan",
+    "from": "Dari",
+    "to": "Ke",
+    "departure": "Berangkat",
+    "arrival": "Tiba",
+    "day": "Hari"
   }
 }

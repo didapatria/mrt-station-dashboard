@@ -42,12 +42,14 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/EmptyState";
+import { ErrorState } from "@/components/ErrorState";
 import { PageHeader } from "@/components/PageHeader";
 import { SortableTableHead } from "@/components/SortableTableHead";
 import { useUsers, useUpdateUserRole, useDeleteUser } from "@/hooks/use-users";
 import { useSortable } from "@/hooks/use-sortable";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useAuthStore } from "@/store/auth.store";
+import { dateLocale } from "@/lib/format";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import type { User } from "@/types";
 
@@ -57,8 +59,8 @@ const PROTECTED_EMAILS = [
 ];
 
 export default function UsersPage() {
-  usePageMeta({ title: "Users", path: "/users" });
   const { t } = useTranslation();
+  usePageMeta({ title: t("nav.users"), path: "/users" });
   const currentUser = useAuthStore((s) => s.user);
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(searchParams.get("q") ?? "");
@@ -88,7 +90,7 @@ export default function UsersPage() {
     setPage(1);
   };
 
-  const { data, isLoading } = useUsers({
+  const { data, isLoading, isLoadingError, refetch } = useUsers({
     page,
     search: debouncedSearch || undefined,
     role: roleFilter !== "ALL" ? roleFilter : undefined,
@@ -112,9 +114,9 @@ export default function UsersPage() {
   ) => {
     try {
       await updateRoleMutation.mutateAsync({ id: userId, role: newRole });
-      toast.success("Role updated successfully");
+      toast.success(t("users.roleUpdated"));
     } catch {
-      toast.error("Failed to update role");
+      toast.error(t("users.roleFailed"));
     }
   };
 
@@ -122,9 +124,9 @@ export default function UsersPage() {
     try {
       await deleteMutation.mutateAsync(id);
       setDeleteConfirm(null);
-      toast.success("User deleted successfully");
+      toast.success(t("users.userDeleted"));
     } catch {
-      toast.error("Failed to delete user");
+      toast.error(t("users.deleteFailed"));
     }
   };
 
@@ -133,8 +135,12 @@ export default function UsersPage() {
   return (
     <div>
       <PageHeader
-        title="USERS"
-        subtitle={`User Registry · System Access · ${totalCount} entries`}
+        title={t("users.title")}
+        subtitle={[
+          t("users.registry"),
+          t("users.systemAccess"),
+          ...(data ? [t("common.entries", { count: totalCount })] : []),
+        ].join(" · ")}
       />
 
       {/* Filter Bar */}
@@ -150,13 +156,13 @@ export default function UsersPage() {
         </div>
         <Select value={roleFilter} onValueChange={handleRoleFilterChange}>
           <SelectTrigger className="w-35">
-            <SelectValue placeholder="Role" />
+            <SelectValue placeholder={t("profile.role")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">All Roles</SelectItem>
-            <SelectItem value="ADMIN">Admin</SelectItem>
-            <SelectItem value="OPERATOR">Operator</SelectItem>
-            <SelectItem value="VIEWER">Viewer</SelectItem>
+            <SelectItem value="ALL">{t("users.allRoles")}</SelectItem>
+            <SelectItem value="ADMIN">{t("role.ADMIN")}</SelectItem>
+            <SelectItem value="OPERATOR">{t("role.OPERATOR")}</SelectItem>
+            <SelectItem value="VIEWER">{t("role.VIEWER")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -172,36 +178,36 @@ export default function UsersPage() {
 
           {/* Card Section Header */}
           <div className="ops-card-header flex items-baseline gap-2.5">
-            <span className="ops-card-title">REGISTRY</span>
-            <span className="ops-card-subtitle mt-0">All Accounts</span>
+            <span className="ops-card-title">{t("users.list")}</span>
+            <span className="ops-card-subtitle mt-0">{t("users.allAccounts")}</span>
           </div>
 
           <Table>
             <TableHeader>
               <TableRow className="bg-black/2">
                 <SortableTableHead<User>
-                  label="User"
+                  label={t("users.user")}
                   sortKey="name"
                   sortConfig={sortConfig}
                   onSort={requestSort}
                   className="ops-table-head"
                 />
                 <SortableTableHead<User>
-                  label="Email"
+                  label={t("auth.email")}
                   sortKey="email"
                   sortConfig={sortConfig}
                   onSort={requestSort}
                   className="ops-table-head hidden sm:table-cell"
                 />
                 <SortableTableHead<User>
-                  label="Role"
+                  label={t("profile.role")}
                   sortKey="role"
                   sortConfig={sortConfig}
                   onSort={requestSort}
                   className="ops-table-head"
                 />
                 <SortableTableHead<User>
-                  label="Joined"
+                  label={t("users.joined")}
                   sortKey="createdAt"
                   sortConfig={sortConfig}
                   onSort={requestSort}
@@ -281,7 +287,7 @@ export default function UsersPage() {
                                 <p className="ops-user-name">{user.name}</p>
                                 {isProtected && (
                                   <span className="ops-badge-default">
-                                    Default
+                                    {t("users.default")}
                                   </span>
                                 )}
                               </div>
@@ -314,19 +320,19 @@ export default function UsersPage() {
                               <SelectItem value="ADMIN">
                                 <span className="flex items-center gap-1.5">
                                   <ShieldCheck className="h-3.5 w-3.5" />
-                                  Admin
+                                  {t("role.ADMIN")}
                                 </span>
                               </SelectItem>
                               <SelectItem value="OPERATOR">
                                 <span className="flex items-center gap-1.5">
                                   <Shield className="h-3.5 w-3.5" />
-                                  Operator
+                                  {t("role.OPERATOR")}
                                 </span>
                               </SelectItem>
                               <SelectItem value="VIEWER">
                                 <span className="flex items-center gap-1.5">
                                   <Eye className="h-3.5 w-3.5" />
-                                  Viewer
+                                  {t("role.VIEWER")}
                                 </span>
                               </SelectItem>
                             </SelectContent>
@@ -334,7 +340,7 @@ export default function UsersPage() {
                         </TableCell>
                         <TableCell className="ops-mono-data hidden md:table-cell">
                           {new Date(user.createdAt).toLocaleDateString(
-                            "id-ID",
+                            dateLocale(),
                             {
                               year: "numeric",
                               month: "short",
@@ -344,10 +350,10 @@ export default function UsersPage() {
                         </TableCell>
                         <TableCell className="text-right">
                           {user.id === currentUser?.id ? (
-                            <span className="ops-badge-you">You</span>
+                            <span className="ops-badge-you">{t("users.you")}</span>
                           ) : isProtected ? (
                             <span className="ops-badge-protected">
-                              Protected
+                              {t("users.protected")}
                             </span>
                           ) : (
                             <TooltipProvider>
@@ -377,14 +383,15 @@ export default function UsersPage() {
         </div>
       </motion.div>
 
-      {sortedUsers.length === 0 && !isLoading && (
+      {isLoadingError && <ErrorState onRetry={refetch} />}
+      {data && sortedUsers.length === 0 && (
         <EmptyState
           icon={UserCog}
-          title={debouncedSearch ? "No users found" : "No users yet"}
+          title={debouncedSearch ? t("users.notFound") : t("users.noUsers")}
           description={
             debouncedSearch
-              ? `No users match "${debouncedSearch}".`
-              : "No user accounts have been created."
+              ? t("users.notFoundDescription", { query: debouncedSearch })
+              : t("users.noUsersDescription")
           }
         />
       )}

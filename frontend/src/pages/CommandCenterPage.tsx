@@ -5,9 +5,12 @@ import { useStations } from "@/hooks/use-stations";
 import { useSystemStatus } from "@/hooks/use-system-status";
 import { useRealtimeNotifications } from "@/hooks/use-sse";
 import { useActivityFeedStore, type FeedEntry } from "@/store/activity-feed.store";
+import { ErrorState } from "@/components/ErrorState";
+import { timeAgo } from "@/lib/format";
+import { operationsColors } from "@/lib/tokens";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Station, SystemStatusData, OperationsStatus } from "@/types";
+import type { Station, SystemStatusData } from "@/types";
 
 // ── Station tile ──────────────────────────────────────────────────────────────
 
@@ -18,6 +21,7 @@ const STATUS_DOT: Record<Station["status"], { color: string; glow?: string }> = 
 };
 
 function StationTile({ station }: { station: Station }) {
+  const { t } = useTranslation();
   const dot = STATUS_DOT[station.status];
   return (
     <div className="ops-card relative p-3 flex flex-col gap-1.5 cursor-default select-none hover:bg-muted/30 transition-colors">
@@ -41,7 +45,7 @@ function StationTile({ station }: { station: Station }) {
         className="font-mono text-[9px] tracking-wide mt-auto"
         style={{ color: dot.color }}
       >
-        {station.status}
+        {t(`status.${station.status}`).toUpperCase()}
       </span>
     </div>
   );
@@ -49,23 +53,18 @@ function StationTile({ station }: { station: Station }) {
 
 // ── System status panel ───────────────────────────────────────────────────────
 
-const STATUS_CONFIG: Record<
-  OperationsStatus,
-  { label: string; dot: string; glow: string }
-> = {
-  ACTIVE: { label: "ALL SYSTEMS GO", dot: "#22c55e", glow: "rgba(34,197,94,0.5)" },
-  DEGRADED: { label: "DEGRADED", dot: "#f59e0b", glow: "rgba(245,158,11,0.5)" },
-  INCIDENT: { label: "INCIDENT", dot: "#ef4444", glow: "rgba(239,68,68,0.5)" },
-};
-
 function SystemStatusPanel({
   data,
-  isLoading,
+  isError,
+  onRetry,
 }: {
   data: SystemStatusData | undefined;
-  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => unknown;
 }) {
-  if (isLoading || !data) {
+  const { t } = useTranslation();
+  if (isError) return <ErrorState onRetry={onRetry} />;
+  if (!data) {
     return (
       <div className="flex flex-col gap-3">
         <Skeleton className="h-4 w-24" />
@@ -77,24 +76,24 @@ function SystemStatusPanel({
     );
   }
 
-  const cfg = STATUS_CONFIG[data.status];
+  const cfg = operationsColors[data.status];
   const operational = data.totalStations - data.maintenanceStations;
 
   const statRows = [
     {
-      label: "STATIONS",
+      label: t("command.stations"),
       value: `${operational}/${data.totalStations}`,
-      sub: "operational",
+      sub: t("command.operational"),
       color: undefined as string | undefined,
     },
     {
-      label: "MAINTENANCE",
+      label: t("command.maintenance"),
       value: String(data.maintenanceStations),
       sub: undefined,
       color: data.maintenanceStations > 0 ? "#f59e0b" : undefined,
     },
     {
-      label: "CANCELLED",
+      label: t("command.cancelled"),
       value: String(data.cancelledSchedules),
       sub: undefined,
       color: data.cancelledSchedules > 0 ? "#ef4444" : undefined,
@@ -105,7 +104,7 @@ function SystemStatusPanel({
     <div className="flex flex-col gap-5">
       <div>
         <div className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase mb-3">
-          System Status
+          {t("command.systemStatus")}
         </div>
         <div className="flex items-center gap-2.5 mb-1">
           <span className="relative flex h-3 w-3 shrink-0">
@@ -122,7 +121,7 @@ function SystemStatusPanel({
             className="font-display text-[20px] leading-none tracking-wide"
             style={{ color: cfg.dot }}
           >
-            {cfg.label}
+            {data.status === "ACTIVE" ? t("command.allGo") : t(`system.short.${data.status}`)}
           </span>
         </div>
       </div>
@@ -153,28 +152,22 @@ function SystemStatusPanel({
 
 // ── Activity feed ─────────────────────────────────────────────────────────────
 
-function timeAgo(d: Date, now: number): string {
-  const s = Math.floor((now - d.getTime()) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
-  return `${Math.floor(s / 3600)}h ago`;
-}
-
 function ActivityFeed({ events }: { events: FeedEntry[] }) {
+  const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(timer);
   }, []);
 
   return (
     <div className="flex flex-col h-full">
       <div className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase mb-3">
-        Activity Feed
+        {t("command.feed")}
       </div>
       {events.length === 0 ? (
         <p className="text-xs text-muted-foreground italic">
-          Waiting for activity…
+          {t("command.waiting")}
         </p>
       ) : (
         <div className="flex flex-col overflow-y-auto">
@@ -203,8 +196,8 @@ function ActivityFeed({ events }: { events: FeedEntry[] }) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function CommandCenterPage() {
-  usePageMeta({ title: "Command Center", path: "/command" });
   const { t } = useTranslation();
+  usePageMeta({ title: t("nav.commandCenter"), path: "/command" });
 
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -212,8 +205,17 @@ export default function CommandCenterPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const { data: stationsData, isLoading: stationsLoading } = useStations({ limit: 50 });
-  const { data: systemStatus, isLoading: systemStatusLoading } = useSystemStatus();
+  const {
+    data: stationsData,
+    isLoading: stationsLoading,
+    isLoadingError: stationsFailed,
+    refetch: refetchStations,
+  } = useStations({ limit: 50 });
+  const {
+    data: systemStatus,
+    isError: systemStatusFailed,
+    refetch: refetchSystemStatus,
+  } = useSystemStatus();
   const { status: sseStatus } = useRealtimeNotifications();
   const feedEvents = useActivityFeedStore((s) => s.events);
 
@@ -243,7 +245,7 @@ export default function CommandCenterPage() {
       >
         <div>
           <div className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase mb-1">
-            Operations Terminal · N–S Line · Demo
+            {t("command.terminal")} · {t("common.line")} · {t("command.demo")}
           </div>
           <h1 className="font-display text-[34px] leading-none tracking-[0.04em]">
             {t("nav.commandCenter").toUpperCase()}
@@ -260,10 +262,10 @@ export default function CommandCenterPage() {
             />
             <span className="font-mono text-[10px] text-muted-foreground tracking-[0.12em]">
               {sseStatus === "connected"
-                ? "LIVE"
+                ? t("command.live")
                 : sseStatus === "reconnecting"
-                  ? "RECONNECTING"
-                  : "OFFLINE"}
+                  ? t("command.reconnecting")
+                  : t("command.offline")}
             </span>
           </div>
         </div>
@@ -275,13 +277,18 @@ export default function CommandCenterPage() {
       >
         {/* Left: System status */}
         <div>
-          <SystemStatusPanel data={systemStatus} isLoading={systemStatusLoading} />
+          <SystemStatusPanel
+            data={systemStatus}
+            isError={systemStatusFailed}
+            onRetry={refetchSystemStatus}
+          />
         </div>
 
         {/* Center: Station grid */}
         <div>
           <div className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase mb-3">
-            Station Grid · {stations.length} stations
+            {t("command.grid")}
+            {stationsData && ` · ${t("command.stationCount", { count: stations.length })}`}
           </div>
           {stationsLoading ? (
             <div className="grid grid-cols-3 gap-2">
@@ -289,6 +296,10 @@ export default function CommandCenterPage() {
                 <Skeleton key={i} className="h-20" />
               ))}
             </div>
+          ) : stationsFailed ? (
+            <ErrorState onRetry={refetchStations} />
+          ) : stations.length === 0 ? (
+            <p className="text-xs text-muted-foreground italic">{t("stations.noStations")}</p>
           ) : (
             <motion.div
               initial="hidden"

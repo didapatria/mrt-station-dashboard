@@ -11,6 +11,8 @@
  *   - Consistent magic numbers across the codebase
  */
 
+import type { OperationsStatus } from "@/types";
+
 // ─── Spacing ─────────────────────────────────────────────────────────────────
 /** 4px base unit. Use multiples: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 */
 export const space = {
@@ -87,6 +89,31 @@ export const color = {
 } as const;
 
 // ─── Status → color mapping ───────────────────────────────────────────────────
+/** State of the simulated line, from /api/public/system-status. */
+export const operationsColors: Record<OperationsStatus, { dot: string; glow: string; bg: string; border: string; text: string }> = {
+  ACTIVE: {
+    dot: "#22c55e",
+    glow: "rgba(34,197,94,0.5)",
+    bg: "rgba(34,197,94,0.06)",
+    border: "rgba(34,197,94,0.2)",
+    text: "#16a34a",
+  },
+  DEGRADED: {
+    dot: "#f59e0b",
+    glow: "rgba(245,158,11,0.5)",
+    bg: "rgba(245,158,11,0.06)",
+    border: "rgba(245,158,11,0.2)",
+    text: "#b45309",
+  },
+  INCIDENT: {
+    dot: "#ef4444",
+    glow: "rgba(239,68,68,0.5)",
+    bg: "rgba(239,68,68,0.06)",
+    border: "rgba(239,68,68,0.2)",
+    text: "#dc2626",
+  },
+};
+
 export type StationStatus = "ACTIVE" | "MAINTENANCE" | "INACTIVE";
 export type ScheduleStatus = "ON_TIME" | "DELAYED" | "CANCELLED";
 export type UserRole = "ADMIN" | "OPERATOR" | "VIEWER";
