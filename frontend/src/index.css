@@ -502,6 +502,9 @@ tbody tr:hover::after {
     color: white !important;
 }
 
+.leaflet-container .leaflet-control-attribution {
+    font-size: 10px;
+}
 .dark .leaflet-control-attribution {
     background: oklch(0.152 0.02 200 / 0.85) !important;
     color: rgba(148, 163, 184, 0.9) !important;

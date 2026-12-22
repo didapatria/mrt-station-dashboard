@@ -28,7 +28,7 @@ export function useSortable<T extends object>(
       if (aVal == null) return 1;
       if (bVal == null) return -1;
 
-      let comparison = 0;
+      let comparison: number;
       if (typeof aVal === "string" && typeof bVal === "string") {
         comparison = aVal.localeCompare(bVal);
       } else if (typeof aVal === "number" && typeof bVal === "number") {

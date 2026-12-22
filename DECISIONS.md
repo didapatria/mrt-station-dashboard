@@ -4,6 +4,7 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Positron and Dark get stronger paint in `BaseMapLayer`: yellow toll roads, clear main roads, blue water, brighter dark labels. | Plain Positron looked empty at the default zoom. Bright and Liberty paint every main road orange on beige, which hides the line. |
 | 2026-12-22 | Base map from OpenFreeMap (Positron, and Dark in the dark theme), drawn by MapLibre inside Leaflet. | The standard OpenStreetMap tiles are too busy below the stations. CARTO, the first idea, serves no raster tiles without a key since 2026-09-25. OpenFreeMap needs no key and has no limit, but no SLA either: without it the stations show on a plain background. It has vector tiles only, so MapLibre is needed (about 450 kB compressed, loaded only with a map). |
 | 2026-12-22 | The Google client ID comes from the API at run time, not from the build. | The image is public and the same for every server; the hosted build never had an ID, so the button was missing. |
 | 2026-12-22 | Somebody with a Google address but no account reads so (403). | Google has already proved that the address is theirs, so this tells nothing to strangers. |

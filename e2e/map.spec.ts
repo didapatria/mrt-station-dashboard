@@ -14,7 +14,7 @@ test.describe("Station Map Page", () => {
 
     // Base map and its credit
     await expect(page.locator(".leaflet-gl-layer canvas")).toBeVisible();
-    await expect(page.locator(".leaflet-control-attribution")).toContainText(
+    await expect(page.locator(".leaflet-control-attribution")).toHaveText(
       "OpenFreeMap © OpenMapTiles Data from OpenStreetMap",
     );
 
