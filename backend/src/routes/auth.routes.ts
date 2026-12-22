@@ -81,6 +81,20 @@ authRouter.post("/login", validate(loginSchema), authController.login);
 
 /**
  * @swagger
+ * /auth/demo:
+ *   post:
+ *     tags: [Authentication]
+ *     summary: Sign in to the shared demo account, which can only read
+ *     responses:
+ *       200:
+ *         description: Same answer as a login
+ *       404:
+ *         description: The demo account is off
+ */
+authRouter.post("/demo", authController.demoLogin);
+
+/**
+ * @swagger
  * /auth/google:
  *   post:
  *     tags: [Authentication]

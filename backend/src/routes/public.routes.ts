@@ -1,8 +1,23 @@
 import { Router } from "express";
+import { accessOptions } from "../services/auth.service";
 import { prisma } from "../config/prisma";
 
 const publicRouter = Router();
 type OperationsStatus = "ACTIVE" | "DEGRADED" | "INCIDENT";
+
+/**
+ * @swagger
+ * /public/access:
+ *   get:
+ *     tags: [Public]
+ *     summary: Which ways to sign in are open
+ *     responses:
+ *       200:
+ *         description: "registration and demo, each true or false"
+ */
+publicRouter.get("/access", (_req, res) => {
+  res.json({ success: true, data: accessOptions() });
+});
 
 /**
  * @swagger

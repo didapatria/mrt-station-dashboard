@@ -1,3 +1,4 @@
+import path from "node:path";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -29,13 +30,30 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const MAX_STREAMS = 200;
 const isDev = process.env.NODE_ENV !== "production";
 
 // Number of proxies in front (1 on Fly.io or behind Caddy), so the rate limits count per visitor.
 if (process.env.TRUST_PROXY) app.set("trust proxy", Number(process.env.TRUST_PROXY));
 
 // Middlewares
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        // Avatars, fonts and map tiles are the only things from other hosts.
+        "img-src": ["'self'", "data:", "blob:", "https://mt1.google.com", "https://api.dicebear.com", "https://*.googleusercontent.com"],
+        "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        "font-src": ["'self'", "https://fonts.gstatic.com"],
+        "connect-src": ["'self'", "https://mt1.google.com"],
+        "frame-ancestors": ["'none'"],
+        "upgrade-insecure-requests": null,
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+  }),
+);
 app.use(
   cors({
     origin: process.env.CORS_ORIGIN
@@ -51,10 +69,11 @@ morgan.token("url", (req: express.Request) => redactToken(req.originalUrl || req
 app.use(morgan(isDev ? "dev" : "combined"));
 app.use(express.json());
 
-// Rate limiting
+// Rate limiting: one page needs about 5 requests, and an open dashboard asks for its status every minute.
+const API_LIMIT = 600;
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: isDev ? 1000 : 100,
+  limit: isDev ? 1000 : API_LIMIT,
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: {
@@ -118,7 +137,7 @@ app.get("/api/system/status", authMiddleware, adminMiddleware, (_req, res) => {
       nodeVersion: process.version,
       platform: process.platform,
       rateLimit: {
-        api: { windowMs: 900000, limit: isDev ? 1000 : 100 },
+        api: { windowMs: 900000, limit: isDev ? 1000 : API_LIMIT },
         auth: { windowMs: 900000, limit: isDev ? 100 : 20 },
       },
       sseClients: sseService.getClientCount(),
@@ -189,13 +208,30 @@ app.get("/api/events", (req, res) => {
     res.status(401).json({ success: false, error: "Invalid or expired token" });
     return;
   }
+  if (sseService.getClientCount() >= MAX_STREAMS) {
+    res.status(503).json({ success: false, error: "Too many open streams" });
+    return;
+  }
   sseService.addClient(res);
 });
 
-// Redirect root to API docs
-app.get("/", (_req, res) => {
-  res.redirect("/api/docs");
+app.use("/api", (_req, res) => {
+  res.status(404).json({ success: false, error: "Not found" });
 });
+
+// The built frontend, when the image holds it. Without it the root leads to the API docs.
+const webRoot = process.env.WEB_ROOT;
+if (webRoot) {
+  app.use("/assets", express.static(path.join(webRoot, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
+  app.use(express.static(webRoot, { cacheControl: false, setHeaders: (res) => res.setHeader("Cache-Control", "no-cache") }));
+  app.get("/{*page}", (_req, res) => {
+    res.sendFile("index.html", { root: path.resolve(webRoot), cacheControl: false, headers: { "Cache-Control": "no-cache" } });
+  });
+} else {
+  app.get("/", (_req, res) => {
+    res.redirect("/api/docs");
+  });
+}
 
 // Error handler
 app.use(errorHandler);
