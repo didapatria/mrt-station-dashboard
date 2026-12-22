@@ -270,7 +270,7 @@ export default function UsersPage() {
                                   color:
                                     user.role === "ADMIN"
                                       ? "#10b981"
-                                      : "#5bc4c9",
+                                      : "var(--color-primary)",
                                 }}
                               >
                                 {user.name.charAt(0).toUpperCase()}

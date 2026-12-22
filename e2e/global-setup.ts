@@ -61,6 +61,8 @@ async function loginAndSave(
         await page.waitForTimeout(2000);
       });
 
+    // The first-visit tour would cover the pages under test.
+    await page.evaluate(() => localStorage.setItem("mrt-onboarding-done", "true"));
     await context.storageState({ path: storagePath });
   } catch (err) {
     const screenshotDir = path.join(

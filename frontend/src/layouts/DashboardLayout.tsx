@@ -282,7 +282,7 @@ export default function DashboardLayout() {
             <div className="w-1.25 h-1.25 rounded-full bg-[#22c55e] shadow-[0_0_4px_rgba(34,197,94,0.6)] shrink-0" />
             <span className="sidebar-sub-text">SYS ONLINE</span>
           </div>
-          <span className="font-mono text-[8px] tracking-widest text-[rgba(11,122,130,0.3)]">
+          <span className="font-mono text-[8px] tracking-widest text-muted-foreground">
             v2.18.0
           </span>
         </div>
@@ -313,7 +313,7 @@ export default function DashboardLayout() {
         </SheetContent>
       </Sheet>
 
-      <div className={cn("transition-all duration-200", sidebarPl)}>
+      <div className={cn("transition-all duration-200 flex flex-col min-h-screen", sidebarPl)}>
         <header
           className="sticky top-0 z-30 backdrop-blur-xl flex flex-row items-center gap-3 h-14 px-4 border-b border-border"
           style={{
@@ -440,7 +440,7 @@ export default function DashboardLayout() {
           </DropdownMenu>
         </header>
 
-        <main className="p-4 md:p-6">
+        <main className="flex-1 p-4 md:p-6">
           <PageBreadcrumb />
           <AnimatePresence mode="wait">
             <motion.div

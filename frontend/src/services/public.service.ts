@@ -17,11 +17,15 @@ export const publicStationService = {
   },
 };
 
+interface AccessOptions {
+  registration: boolean;
+  demo: boolean;
+  googleClientId: string | null;
+}
+
 export const publicSystemService = {
-  async getAccess(): Promise<{ registration: boolean; demo: boolean }> {
-    const response = await publicApi.get<{
-      data: { registration: boolean; demo: boolean };
-    }>("/public/access");
+  async getAccess(): Promise<AccessOptions> {
+    const response = await publicApi.get<{ data: AccessOptions }>("/public/access");
     return response.data.data;
   },
 

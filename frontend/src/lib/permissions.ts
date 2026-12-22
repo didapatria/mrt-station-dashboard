@@ -16,6 +16,11 @@ export const PERMISSION_LABELS: Record<string, string> = {
   "dashboard.view": "View Dashboard",
   "dashboard.export": "Export Reports (CSV/PDF)",
   "map.view": "View Station Map",
+  "incidents.view": "View Incidents",
+  "incidents.create": "Report Incidents",
+  "incidents.edit": "Edit Incidents",
+  "incidents.resolve": "Resolve Incidents",
+  "incidents.delete": "Delete Incidents",
   "settings.view": "View Settings",
   "settings.edit": "Change Settings",
 };
@@ -38,6 +43,16 @@ export const PERMISSION_GROUPS = [
       "schedules.create",
       "schedules.edit",
       "schedules.delete",
+    ],
+  },
+  {
+    group: "Incidents",
+    permissions: [
+      "incidents.view",
+      "incidents.create",
+      "incidents.edit",
+      "incidents.resolve",
+      "incidents.delete",
     ],
   },
   {

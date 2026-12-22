@@ -76,18 +76,18 @@ export default function RoutePlannerPage() {
             </p>
           </div>
 
-          <div className="p-[20px_24px] bg-black/4">
-            <div className="flex flex-row items-end gap-4 flex-wrap">
+          <div className="p-[20px_24px]">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-4">
               {/* FROM */}
-              <div className="flex-1 min-w-50">
+              <div className="flex-1 min-w-0">
                 <div className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-muted-foreground mb-2 flex items-center gap-1.5">
-                  <span className="bg-[rgba(11,122,130,0.12)] border border-[rgba(11,122,130,0.2)] rounded-[3px] px-1.5 py-px text-[#5bc4c9] text-[9px]">
+                  <span className="bg-[rgba(11,122,130,0.12)] border border-[rgba(11,122,130,0.2)] rounded-[3px] px-1.5 py-px text-primary text-[9px]">
                     FROM
                   </span>
                   {t("schedules.departureStation")}
                 </div>
                 <Select value={fromId} onValueChange={setFromId}>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select departure station" />
                   </SelectTrigger>
                   <SelectContent>
@@ -101,7 +101,7 @@ export default function RoutePlannerPage() {
               </div>
 
               {/* Animated dotted connector */}
-              <div className="flex items-center justify-center pt-1 pb-2.5 shrink-0">
+              <div className="flex items-center justify-center sm:pb-2.5 shrink-0 sm:-rotate-90">
                 <div className="flex flex-col items-center gap-0.5">
                   {Array.from({ length: 4 }).map((_, i) => (
                     <div
@@ -116,7 +116,7 @@ export default function RoutePlannerPage() {
               </div>
 
               {/* TO */}
-              <div className="flex-1 min-w-50">
+              <div className="flex-1 min-w-0">
                 <div className="font-mono text-[9.5px] tracking-[0.14em] uppercase text-muted-foreground mb-2 flex items-center gap-1.5">
                   <span className="bg-[rgba(34,197,94,0.1)] border border-[rgba(34,197,94,0.2)] rounded-[3px] px-1.5 py-px text-[#22c55e] text-[9px]">
                     TO
@@ -124,7 +124,7 @@ export default function RoutePlannerPage() {
                   {t("schedules.arrivalStation")}
                 </div>
                 <Select value={toId} onValueChange={setToId}>
-                  <SelectTrigger>
+                  <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select arrival station" />
                   </SelectTrigger>
                   <SelectContent>
@@ -141,20 +141,16 @@ export default function RoutePlannerPage() {
             {/* Route preview when both selected */}
             {fromStation && toStation && fromId !== toId && (
               <div className="mt-4 p-[10px_16px] bg-[rgba(11,122,130,0.06)] border border-[rgba(11,122,130,0.15)] rounded-lg flex items-center gap-2.5">
-                <span className="font-display text-[14px] tracking-widest text-[#5bc4c9]">
+                <span className="font-display text-[14px] tracking-widest text-primary">
                   {fromStation.code}
                 </span>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  ——————————————
-                </span>
+                <span className="h-px flex-1 max-w-24 bg-border" />
                 <ArrowRight size={12} className="text-primary" />
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  ——————————————
-                </span>
+                <span className="h-px flex-1 max-w-24 bg-border" />
                 <span className="font-display text-[14px] tracking-widest text-[#22c55e]">
                   {toStation.code}
                 </span>
-                <span className="ml-auto font-mono text-[10px] tracking-[0.08em] text-muted-foreground">
+                <span className="ml-auto whitespace-nowrap font-mono text-[10px] tracking-[0.08em] text-muted-foreground">
                   {results.length} SCHEDULES
                 </span>
               </div>

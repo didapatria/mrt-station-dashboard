@@ -27,17 +27,23 @@ const steps = [
 
 export function OnboardingTour() {
   const [run, setRun] = useState(false);
+  const [visible, setVisible] = useState(steps);
 
   useEffect(() => {
     if (!localStorage.getItem(TOUR_KEY)) {
-      const timer = setTimeout(() => setRun(true), 1000);
+      const timer = setTimeout(() => {
+        // On a phone the sidebar, search and language are hidden.
+        setVisible(steps.filter((s) => document.querySelector(s.target)?.checkVisibility()));
+        setRun(true);
+      }, 1000);
       return () => clearTimeout(timer);
     }
   }, []);
 
   return (
     <Joyride
-      steps={steps}
+      steps={visible}
+      options={{ skipBeacon: true, closeButtonAction: "skip", primaryColor: "#0b7a82" }}
       run={run}
       continuous
       onEvent={(event) => {

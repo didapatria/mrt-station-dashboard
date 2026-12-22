@@ -12,13 +12,10 @@ test.describe("Station Map Page", () => {
       timeout: 10000,
     });
 
-    // Tiles and credit of OpenStreetMap
-    await expect(page.locator(".leaflet-tile").first()).toHaveAttribute(
-      "src",
-      /^https:\/\/tile\.openstreetmap\.org\//,
-    );
+    // Base map and its credit
+    await expect(page.locator(".leaflet-gl-layer canvas")).toBeVisible();
     await expect(page.locator(".leaflet-control-attribution")).toContainText(
-      "© OpenStreetMap contributors",
+      "OpenFreeMap © OpenMapTiles Data from OpenStreetMap",
     );
 
     // Status indicators

@@ -41,17 +41,22 @@ app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
-        // Avatars, fonts and map tiles are the only things from other hosts.
-        "img-src": ["'self'", "data:", "blob:", "https://tile.openstreetmap.org", "https://api.dicebear.com", "https://*.googleusercontent.com"],
-        "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        // Only avatars, fonts, the map and the sign-in button of Google come from other hosts.
+        "img-src": ["'self'", "data:", "blob:", "https://api.dicebear.com", "https://*.googleusercontent.com"],
+        "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://accounts.google.com/gsi/style"],
         "font-src": ["'self'", "https://fonts.gstatic.com"],
-        "connect-src": ["'self'"],
+        "connect-src": ["'self'", "https://tiles.openfreemap.org", "https://accounts.google.com/gsi/"],
+        "script-src": ["'self'", "https://accounts.google.com/gsi/client"],
+        "frame-src": ["https://accounts.google.com/gsi/"],
+        "worker-src": ["'self'", "blob:"],
         "frame-ancestors": ["'none'"],
         "upgrade-insecure-requests": null,
       },
     },
     crossOriginEmbedderPolicy: false,
-    // OpenStreetMap refuses tiles to sites that hide where they come from.
+    // The sign-in window of Google answers through its opener.
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+    // Google checks from which site its button is loaded.
     referrerPolicy: { policy: "strict-origin-when-cross-origin" },
   }),
 );

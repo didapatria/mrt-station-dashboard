@@ -174,6 +174,7 @@ jobs:
           NODE_ENV: development
           CORS_ORIGIN: http://localhost:5173
           DEMO_LOGIN: "true"
+          GOOGLE_CLIENT_ID: e2e
         run: npm run dev &
 
       - name: Install frontend dependencies
@@ -182,8 +183,6 @@ jobs:
 
       - name: Start frontend
         working-directory: frontend
-        env:
-          VITE_GOOGLE_CLIENT_ID: e2e
         run: npm run dev &
 
       - name: Wait for services

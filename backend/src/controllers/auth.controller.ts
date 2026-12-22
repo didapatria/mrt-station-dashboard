@@ -56,6 +56,10 @@ export const authController = {
       });
     } catch (error) {
       console.error("Google sign-in refused:", error instanceof Error ? error.message : error);
+      if (error instanceof RegistrationClosedError) {
+        res.status(403).json({ success: false, error: "There is no account for this Google address, and sign-up is closed." });
+        return;
+      }
       res.status(401).json({ success: false, error: "Google sign-in failed" });
     }
   },

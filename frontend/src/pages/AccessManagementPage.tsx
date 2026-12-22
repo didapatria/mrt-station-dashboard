@@ -175,7 +175,7 @@ export default function AccessManagementPage() {
           </div>
 
           <div className="w-full overflow-x-auto">
-            <Table className="w-full table-fixed">
+            <Table className="w-full min-w-160 table-fixed">
               <colgroup>
                 <col className="w-[22%]" />
                 <col className="w-[44%]" />

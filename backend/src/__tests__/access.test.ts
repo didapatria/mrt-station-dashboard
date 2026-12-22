@@ -8,6 +8,12 @@ const db = vi.hoisted(() => ({
   modelHasRole: { findMany: vi.fn(), upsert: vi.fn() },
   modelHasPermission: { findMany: vi.fn() },
 }));
+const verifyIdToken = vi.hoisted(() => vi.fn());
+vi.mock("google-auth-library", () => ({
+  OAuth2Client: class {
+    verifyIdToken = verifyIdToken;
+  },
+}));
 vi.mock("@prisma/client", () => ({
   PrismaClient: class {
     constructor() {
@@ -106,7 +112,7 @@ describe("Hosted demo", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("REGISTRATION", "");
     vi.stubEnv("DEMO_LOGIN", "");
-    expect((await request(app).get("/api/public/access")).body.data).toEqual({ registration: false, demo: false });
+    expect((await request(app).get("/api/public/access")).body.data).toEqual({ registration: false, demo: false, googleClientId: null });
     expect((await request(app).post("/api/auth/demo")).status).toBe(404);
     const signUp = await request(app)
       .post("/api/auth/register")
@@ -126,6 +132,49 @@ describe("Hosted demo", () => {
     const res = await request(app)[method](url).set("Authorization", demo).send({});
     expect(res.status).toBe(403);
     expect(res.body.error).toBe("The demo account can only read.");
+  });
+});
+
+describe("Google sign-in while sign-up is closed", () => {
+  const google = (payload: object) => {
+    verifyIdToken.mockResolvedValue({ getPayload: () => payload });
+    return request(app).post("/api/auth/google").send({ credential: "token" });
+  };
+  beforeEach(() => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("REGISTRATION", "");
+    vi.stubEnv("GOOGLE_CLIENT_ID", "client-1");
+    vi.stubEnv("JWT_SECRET", "a-secret-only-for-this-test");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("lets an existing account in, with its own role, and checks the audience", async () => {
+    db.user.findUnique.mockResolvedValue({ id: "u1", email: "u1@example.com", name: "One", role: "ADMIN" });
+    const res = await google({ email: "u1@example.com", email_verified: true, sub: "g1" });
+    expect(res.status).toBe(200);
+    expect(res.body.data.user.role).toBe("ADMIN");
+    expect(res.body.data.token).toBeTruthy();
+    expect(verifyIdToken).toHaveBeenCalledWith({ idToken: "token", audience: "client-1" });
+    expect(db.user.findUnique.mock.calls[0][0].where).toEqual({ email: "u1@example.com" });
+    expect(db.user.create).not.toHaveBeenCalled();
+  });
+
+  it("makes no account for an unknown address", async () => {
+    db.user.findUnique.mockResolvedValue(null);
+    const res = await google({ email: "new@example.com", email_verified: true, sub: "g2" });
+    expect(res.status).toBe(403);
+    expect(res.body.error).toContain("sign-up is closed");
+    expect(db.user.create).not.toHaveBeenCalled();
+  });
+
+  it("refuses an address that Google has not verified", async () => {
+    const res = await google({ email: "u1@example.com", email_verified: false, sub: "g3" });
+    expect(res.status).toBe(401);
+    expect(db.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("tells the sign-in page the client ID", async () => {
+    expect((await request(app).get("/api/public/access")).body.data.googleClientId).toBe("client-1");
   });
 });
 

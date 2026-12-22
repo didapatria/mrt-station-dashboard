@@ -31,6 +31,8 @@ export const DEMO_EMAIL = "demo@example.com";
 export const accessOptions = () => ({
   registration: process.env.NODE_ENV !== "production" || process.env.REGISTRATION === "open",
   demo: process.env.DEMO_LOGIN === "true",
+  /** Public by design: every page with the button shows it. */
+  googleClientId: process.env.GOOGLE_CLIENT_ID || null,
 });
 
 export const authService = {

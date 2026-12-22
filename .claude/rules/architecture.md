@@ -29,7 +29,7 @@ paths:
 - Services contain business logic and database operations via Prisma
 - Validators define Zod schemas used in validation middleware
 - Auth middleware extracts JWT and attaches user to request
-- Google OAuth via google-auth-library (verify ID token, auto-register)
+- Google OAuth via google-auth-library (verify ID token; existing accounts only while sign-up is closed; client ID from `GOOGLE_CLIENT_ID` through `/api/public/access`)
 - Admin middleware checks role for protected endpoints
 - RBAC: `permissionService.getPermissionsForUser(userId)` merges role + direct permissions; called in auth.service on login/register/google-auth
 - Activity logging on all CUD operations via activityLogService

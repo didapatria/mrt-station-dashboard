@@ -77,7 +77,7 @@ export default function StationDetailPage() {
             <h1 className="font-display text-[40px] tracking-[0.04em] leading-none text-foreground m-0">
               {station.name}
             </h1>
-            <span className="bg-[rgba(11,122,130,0.12)] border border-[rgba(11,122,130,0.2)] rounded-lg px-3 py-1 font-display text-[16px] tracking-widest text-[#5bc4c9] inline-block shadow-[0_0_12px_rgba(11,122,130,0.25)]">
+            <span className="bg-[rgba(11,122,130,0.12)] border border-[rgba(11,122,130,0.2)] rounded-lg px-3 py-1 font-display text-[16px] tracking-widest text-primary inline-block shadow-[0_0_12px_rgba(11,122,130,0.25)]">
               {station.code}
             </span>
           </div>
@@ -95,7 +95,7 @@ export default function StationDetailPage() {
 
         <div className="grid gap-6 lg:grid-cols-[1fr_350px]">
           {/* Main */}
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-6 min-w-0">
             {/* Info card */}
             <div className="ops-card">
               <div className="ops-accent-line" />
@@ -192,7 +192,7 @@ export default function StationDetailPage() {
                     {t("schedules.title")}
                   </p>
                   <span className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground bg-muted rounded-lg px-1.75 py-0.5">
-                    {schedules.length}
+                    {schedules.length} / {schedulesData?.meta?.total ?? schedules.length}
                   </span>
                 </div>
                 <p className="ops-card-subtitle">
@@ -288,7 +288,7 @@ export default function StationDetailPage() {
                       navigator.clipboard.writeText(station.code);
                       toast.success(`Copied: ${station.code}`);
                     }}
-                    className="w-full bg-[rgba(11,122,130,0.08)] border border-[rgba(11,122,130,0.2)] rounded-md py-2 px-4 cursor-pointer font-mono text-[11px] tracking-widest text-[#5bc4c9] flex items-center justify-center gap-1.5"
+                    className="w-full bg-[rgba(11,122,130,0.08)] border border-[rgba(11,122,130,0.2)] rounded-md py-2 px-4 cursor-pointer font-mono text-[11px] tracking-widest text-primary flex items-center justify-center gap-1.5"
                   >
                     <Navigation size={11} />
                     COPY STATION CODE — {station.code}
