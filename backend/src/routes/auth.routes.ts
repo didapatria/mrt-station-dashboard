@@ -98,7 +98,7 @@ authRouter.post("/demo", authController.demoLogin);
  * /auth/google:
  *   post:
  *     tags: [Authentication]
- *     summary: Login or register with Google OAuth
+ *     summary: Login with Google OAuth; registers only while sign-up is open
  *     requestBody:
  *       required: true
  *       content:
@@ -122,6 +122,8 @@ authRouter.post("/demo", authController.demoLogin);
  *                     token: { type: string }
  *       401:
  *         description: Invalid Google token
+ *       403:
+ *         description: No account for this address, and sign-up is closed
  *       422:
  *         description: Validation error
  */

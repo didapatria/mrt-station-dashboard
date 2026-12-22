@@ -13,7 +13,7 @@ type OperationsStatus = "ACTIVE" | "DEGRADED" | "INCIDENT";
  *     summary: Which ways to sign in are open
  *     responses:
  *       200:
- *         description: "registration and demo, each true or false"
+ *         description: "registration and demo, each true or false, and googleClientId, or null when sign-in with Google is off"
  */
 publicRouter.get("/access", (_req, res) => {
   res.json({ success: true, data: accessOptions() });

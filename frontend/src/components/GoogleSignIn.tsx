@@ -1,15 +1,17 @@
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import { useTranslation } from "react-i18next";
+import { useAccessOptions } from "@/hooks/use-auth";
+import { useThemeStore } from "@/store/theme.store";
 
-const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-
-/** Nothing, and no script from Google, when the build has no client ID. */
+/** Nothing, and no script from Google, when the server has no client ID. */
 export function GoogleSignIn({ onCredential }: { onCredential: (credential: string) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { theme } = useThemeStore();
+  const clientId = useAccessOptions().data?.googleClientId;
   if (!clientId) return null;
 
   return (
-    <GoogleOAuthProvider clientId={clientId}>
+    <GoogleOAuthProvider clientId={clientId} locale={i18n.language}>
       <div className="flex items-center gap-3 my-7">
         <div className="auth-divider-line" />
         <span className="auth-divider-label">
@@ -23,7 +25,7 @@ export function GoogleSignIn({ onCredential }: { onCredential: (credential: stri
           onSuccess={({ credential }) => credential && onCredential(credential)}
           onError={() => {}}
           size="large"
-          width="100%"
+          theme={theme === "dark" ? "filled_black" : "outline"}
           text="continue_with"
         />
       </div>

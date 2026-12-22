@@ -4,11 +4,14 @@ Newest first.
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-22 | Base map from OpenFreeMap (Positron, and Dark in the dark theme), drawn by MapLibre inside Leaflet. | The standard OpenStreetMap tiles are too busy below the stations. CARTO, the first idea, serves no raster tiles without a key since 2026-09-25. OpenFreeMap needs no key and has no limit, but no SLA either: without it the stations show on a plain background. It has vector tiles only, so MapLibre is needed (about 450 kB compressed, loaded only with a map). |
+| 2026-12-22 | The Google client ID comes from the API at run time, not from the build. | The image is public and the same for every server; the hosted build never had an ID, so the button was missing. |
+| 2026-12-22 | Somebody with a Google address but no account reads so (403). | Google has already proved that the address is theirs, so this tells nothing to strangers. |
 | 2026-12-22 | The account command needs a role for an unknown address, and a terminal to show the password in. | Without a role it quietly made a `VIEWER`, so the owner had no admin account on the server. |
 | 2026-12-22 | Both `vercel.json` files are gone. | The Vercel project is deleted. |
 | 2026-12-22 | `glob` below `swagger-jsdoc` is raised to 15 by `overrides`. | Closes the moderate findings in `glob` and `minimatch`; the API description stays the same. It can go when `swagger-jsdoc` asks for a fixed version itself. |
 | 2026-12-22 | Dependabot skips TypeScript 7 and jest-dom 8 in the frontend. | `typescript-eslint` supports TypeScript below 6.1 only, and jest-dom 8 needs Vitest 5. |
-| 2026-12-22 | Map tiles from OpenStreetMap, with its credit on the map and no copies in the service worker. | Google's tiles were loaded without a key, against its terms. The usage policy of OpenStreetMap forbids offline copies and wants its cache headers followed. |
+| 2026-12-22 | (Replaced the same day, see above.) Map tiles from OpenStreetMap, with its credit on the map and no copies in the service worker. | Google's tiles were loaded without a key, against its terms. The usage policy of OpenStreetMap forbids offline copies and wants its cache headers followed. |
 | 2026-12-22 | No deploy jobs for Fly.io and Vercel any more. (The two `vercel.json` files are gone since, see above.) | The app is hosted as one image. |
 | 2026-12-22 | Hosted on the MRT3D Sim server after all, in one container of 256 MB that serves the frontend too. | The open audit points are closed, that server now has a memory limit for every service, and one container needs less than API and nginx apart. Details: `docs/HOSTING.md`. |
 | 2026-12-22 | Sign-up is closed in production; visitors use a demo account that can only read, opened with one click. | No personal data of visitors, no text from strangers, nothing to reset at night, and no published password. |

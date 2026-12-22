@@ -72,7 +72,7 @@ Full-stack web application for managing the stations and schedules of a simulate
 - Docker + docker-compose (PostgreSQL, backend, frontend)
 - Hosted as one image (root `Dockerfile`, `docs/HOSTING.md`): Express serves the built frontend; sign-up closed, read-only demo account
 - GitHub Actions (lint, type check, test, build, E2E, image to GHCR on `main`). Nothing deploys on push; run by hand with `deploy: report`, the workflow publishes the E2E report on GitHub Pages
-- PWA (manifest, service worker without a cache). Map tiles: OpenStreetMap, within its usage policy
+- PWA (manifest, service worker without a cache). Base map: OpenFreeMap (Positron/Dark) through MapLibre in Leaflet, credit always visible
 - Playwright (E2E testing)
 
 ## Architecture

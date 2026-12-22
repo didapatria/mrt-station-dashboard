@@ -15,6 +15,7 @@ At start it applies the migrations, runs the seed when `RUN_SEED=true` (it only 
 | `CORS_ORIGIN` | The public address |
 | `TRUST_PROXY` | Number of proxies in front, so that the rate limits count per visitor |
 | `DEMO_LOGIN=true` | Shows "Open the demo" on the sign-in page |
+| `GOOGLE_CLIENT_ID` | Client ID of the OAuth client at Google Cloud. Shows the Google button and is the only audience the API accepts. Empty: no button. Not a secret |
 | `REGISTRATION=open` | Lets anybody sign up, as a viewer. Closed in production without it |
 | `RUN_SEED=true` | Adds missing demo data at every start |
 
@@ -30,6 +31,17 @@ node dist/scripts/account.js you@example.com         # only a new password; the 
 ```
 
 The password is shown once and never written to a log; without a terminal the command stops and changes nothing. An address counts with its capitals: the first line says `New account` or `Existing account`, so a typing mistake shows. To promote somebody without a new password, use the Users page.
+
+## Sign in with Google
+
+Only for accounts that already exist: the address that Google has verified must be the address of an account, with the same capitals. Nobody gets a new account this way while sign-up is closed; they read that there is no account.
+
+It needs four things:
+
+1. **Google Cloud**, APIs & Services → Credentials: an OAuth client of the type "Web application" with the public address (for example `https://mrt-dashboard.didapatria.com`, without a path) under "Authorized JavaScript origins". No redirect URI, because the button uses a window and not a redirect. While the consent screen is in "Testing", only its test users can sign in.
+2. **`GOOGLE_CLIENT_ID`** in the environment of the container. The page asks the API for it, so the image needs no new build. The client secret is not used.
+3. **A way out to `www.googleapis.com`**: the API reads the public keys of Google there. On a network without a way out every sign-in ends with 401, and the log says `Failed to retrieve verification certificates`.
+4. **Headers**: the app sends them itself (`Content-Security-Policy` allows `accounts.google.com/gsi/`, `Cross-Origin-Opener-Policy` is `same-origin-allow-popups`). A proxy must not replace them.
 
 Every page has the notice "Concept/demo — not an official MRT Jakarta product. All operational data is simulated."
 

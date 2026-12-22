@@ -273,7 +273,7 @@ Everybody who signs up starts as `VIEWER` and can only read. An admin promotes o
 |--------|----------|-------------|
 | POST | `/api/auth/register` | Register new user |
 | POST | `/api/auth/login` | Login |
-| POST | `/api/auth/google` | Login/Register with Google OAuth |
+| POST | `/api/auth/google` | Login with Google OAuth (registers only while sign-up is open) |
 | POST | `/api/auth/demo` | Open the read-only demo account, when `DEMO_LOGIN=true` |
 | GET | `/api/auth/profile` | Get current user profile |
 
