@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { authService } from "@/services/auth.service";
+import { publicSystemService } from "@/services/public.service";
 import { useAuthStore } from "@/store/auth.store";
 import { userKeys } from "@/hooks/use-users";
 
@@ -51,6 +52,21 @@ export function useRegister() {
       email: string;
       password: string;
     }) => register(name, email, password),
+  });
+}
+
+export function useDemoLogin() {
+  const { demoLogin } = useAuthStore();
+
+  return useMutation({ mutationFn: demoLogin });
+}
+
+/** Which ways to sign in this server has open. */
+export function useAccessOptions() {
+  return useQuery({
+    queryKey: [...authKeys.all, "access"],
+    queryFn: publicSystemService.getAccess,
+    retry: false,
   });
 }
 

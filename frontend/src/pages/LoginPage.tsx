@@ -4,8 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { GoogleLogin } from "@react-oauth/google";
-import { useLogin, useGoogleLogin } from "@/hooks/use-auth";
+import { GoogleSignIn } from "@/components/GoogleSignIn";
+import { useAccessOptions, useDemoLogin, useLogin, useGoogleLogin } from "@/hooks/use-auth";
 import { Eye, EyeOff, Train } from "lucide-react";
 
 const loginSchema = z.object({
@@ -19,6 +19,8 @@ export default function LoginPage() {
   const { t } = useTranslation();
   const loginMutation = useLogin();
   const googleLoginMutation = useGoogleLogin();
+  const demoLoginMutation = useDemoLogin();
+  const { data: access } = useAccessOptions();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -42,12 +44,9 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse: {
-    credential?: string;
-  }) => {
-    if (!credentialResponse.credential) return;
+  const handleGoogleCredential = async (credential: string) => {
     try {
-      await googleLoginMutation.mutateAsync(credentialResponse.credential);
+      await googleLoginMutation.mutateAsync(credential);
       navigate("/dashboard");
     } catch {
       /* handled by mutation */
@@ -97,6 +96,22 @@ export default function LoginPage() {
           onClick={() => googleLoginMutation.reset()}
         >
           {googleError}
+        </div>
+      )}
+
+      {access?.demo && (
+        <div className="mb-9">
+          <button
+            type="button"
+            disabled={demoLoginMutation.isPending}
+            onClick={() => demoLoginMutation.mutate(undefined, { onSuccess: () => navigate("/dashboard") })}
+            className="auth-submit-btn"
+          >
+            {t("auth.openDemo")}
+          </button>
+          <p className="mt-3 text-center text-sm text-muted-foreground" role={demoLoginMutation.isError ? "alert" : undefined}>
+            {demoLoginMutation.isError ? t("auth.demoError") : t("auth.demoHint")}
+          </p>
         </div>
       )}
 
@@ -155,31 +170,16 @@ export default function LoginPage() {
         </button>
       </form>
 
-      {/* Divider */}
-      <div className="flex items-center gap-3 my-7">
-        <div className="auth-divider-line" />
-        <span className="auth-divider-label">
-          {t("auth.orContinueWith").toUpperCase()}
-        </span>
-        <div className="auth-divider-line" />
-      </div>
+      <GoogleSignIn onCredential={handleGoogleCredential} />
 
-      <div className="flex justify-center mb-6">
-        <GoogleLogin
-          onSuccess={handleGoogleSuccess}
-          onError={() => {}}
-          size="large"
-          width="100%"
-          text="continue_with"
-        />
-      </div>
-
-      <p className="auth-footer-text">
-        {t("auth.noAccount")}{" "}
-        <Link to="/register" className="auth-link">
-          {t("auth.signUp")}
-        </Link>
-      </p>
+      {access?.registration && (
+        <p className="auth-footer-text">
+          {t("auth.noAccount")}{" "}
+          <Link to="/register" className="auth-link">
+            {t("auth.signUp")}
+          </Link>
+        </p>
+      )}
     </>
   );
 }

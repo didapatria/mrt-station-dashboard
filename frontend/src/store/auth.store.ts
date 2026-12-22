@@ -12,6 +12,7 @@ interface AuthState {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   googleLogin: (credential: string) => Promise<void>;
+  demoLogin: () => Promise<void>;
   logout: () => void;
   clearError: () => void;
   initFromStorage: () => void;
@@ -70,6 +71,17 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   googleLogin: async (credential) => {
     const response = await authService.googleAuth(credential);
+    if (response.success && response.data) {
+      const { user, token, permissions } = response.data;
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+      localStorage.setItem("permissions", JSON.stringify(permissions ?? []));
+      set({ user, token, permissions: permissions ?? [] });
+    }
+  },
+
+  demoLogin: async () => {
+    const response = await authService.demo();
     if (response.success && response.data) {
       const { user, token, permissions } = response.data;
       localStorage.setItem("token", token);

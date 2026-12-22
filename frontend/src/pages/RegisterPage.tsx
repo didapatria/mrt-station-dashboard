@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { GoogleLogin } from "@react-oauth/google";
-import { useRegister, useGoogleLogin } from "@/hooks/use-auth";
+import { GoogleSignIn } from "@/components/GoogleSignIn";
+import { useAccessOptions, useRegister, useGoogleLogin } from "@/hooks/use-auth";
 import { Eye, EyeOff, Train } from "lucide-react";
 
 const registerSchema = z
@@ -26,6 +26,7 @@ export default function RegisterPage() {
   const { t } = useTranslation();
   const registerMutation = useRegister();
   const googleLoginMutation = useGoogleLogin();
+  const { data: access } = useAccessOptions();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
 
@@ -50,12 +51,9 @@ export default function RegisterPage() {
     }
   };
 
-  const handleGoogleSuccess = async (credentialResponse: {
-    credential?: string;
-  }) => {
-    if (!credentialResponse.credential) return;
+  const handleGoogleCredential = async (credential: string) => {
     try {
-      await googleLoginMutation.mutateAsync(credentialResponse.credential);
+      await googleLoginMutation.mutateAsync(credential);
       navigate("/dashboard");
     } catch {
       /* handled by mutation */
@@ -73,6 +71,8 @@ export default function RegisterPage() {
     ? (googleLoginMutation.error as ApiError)?.response?.data?.error ||
       googleLoginMutation.error.message
     : null;
+
+  if (access && !access.registration) return <Navigate to="/login" replace />;
 
   return (
     <>
@@ -197,24 +197,7 @@ export default function RegisterPage() {
         </button>
       </form>
 
-      {/* Divider */}
-      <div className="flex items-center gap-3 my-7">
-        <div className="auth-divider-line" />
-        <span className="auth-divider-label">
-          {t("auth.orContinueWith").toUpperCase()}
-        </span>
-        <div className="auth-divider-line" />
-      </div>
-
-      <div className="flex justify-center mb-6">
-        <GoogleLogin
-          onSuccess={handleGoogleSuccess}
-          onError={() => {}}
-          size="large"
-          width="100%"
-          text="continue_with"
-        />
-      </div>
+      <GoogleSignIn onCredential={handleGoogleCredential} />
 
       <p className="auth-footer-text">
         {t("auth.hasAccount")}{" "}

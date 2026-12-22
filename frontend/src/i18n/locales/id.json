@@ -36,6 +36,9 @@
     "actions": "Aksi"
   },
   "auth": {
+    "openDemo": "Buka demo",
+    "demoHint": "Akun demo hanya bisa membaca. Tidak perlu mendaftar.",
+    "demoError": "Demo sedang tidak tersedia. Silakan coba lagi nanti.",
     "signIn": "Masuk",
     "signUp": "Daftar",
     "email": "Email",

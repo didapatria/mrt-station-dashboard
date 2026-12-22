@@ -36,6 +36,9 @@
     "actions": "Actions"
   },
   "auth": {
+    "openDemo": "Open the demo",
+    "demoHint": "The demo account can only read. No sign-up needed.",
+    "demoError": "The demo is not available right now. Please try again later.",
     "signIn": "Sign In",
     "signUp": "Sign Up",
     "email": "Email",

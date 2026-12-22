@@ -11,7 +11,7 @@
 import { useEffect } from "react";
 
 const SITE_NAME = "MRT Station Dashboard (demo)";
-const BASE_URL = "https://mrt-station-dashboard.vercel.app";
+const BASE_URL = "https://mrt-dashboard.didapatria.com";
 const DEFAULT_DESCRIPTION =
   "Concept/demo — not an official MRT Jakarta product. All operational data is simulated. A station operations dashboard built as a personal project.";
 const DEFAULT_IMAGE = `${BASE_URL}/og-image.png`;
