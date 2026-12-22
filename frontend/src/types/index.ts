@@ -1,8 +1,10 @@
+import type { UserRole } from "@/lib/tokens";
+
 export interface User {
   id: string;
   name: string;
   email: string;
-  role: "ADMIN" | "OPERATOR";
+  role: UserRole;
   createdAt: string;
   avatarUrl?: string;
 }

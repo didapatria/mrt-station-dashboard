@@ -1,3 +1,4 @@
+import type { UserRole } from "@/lib/tokens";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { userService } from "@/services/user.service";
 
@@ -28,7 +29,7 @@ export function useUpdateUserRole() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, role }: { id: string; role: "ADMIN" | "OPERATOR" }) =>
+    mutationFn: ({ id, role }: { id: string; role: UserRole }) =>
       userService.updateRole(id, role),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: userKeys.lists() });
